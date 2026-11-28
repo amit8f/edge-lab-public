@@ -42,3 +42,15 @@ All four caps on both periods (score, per-trade net, picks per day, days with a 
 NX3-HI rarely has more than 3 high-confidence events a side, so caps 4-5 change few days there; for NX3, later
 slots are later in the day and weaker, so the per-trade net falls as the cap rises. Probability a cap other than 3
 passes for either arm: about 0.15.
+
+## Amendment 1 (2026-11-28, before any CAP1 number exists)
+
+Amit, 2026-11-28: "dont try just 3 vs 4 vs 5 try other mixing more short more long in general not just thoise
+numbers maybe 6 maybe 2 etc". The grid becomes L long slots and S short slots, each 0 to 10, with 1 <= L + S <= 10
+(65 mixes; 10 trades of $500 fill the $5,000 book). Long-only (S = 0) and short-only mixes are included, which
+matters for a cash account that can't short. Each day's fired events are taken uncapped once with their paired
+random controls, and a mix keeps the first L longs and first S shorts in time order with their controls, so every
+mix is scored on the same draws. Choice on 2019-2023: highest mean daily score; any mix within 5% of the best goes
+to the fewest slots. The one test on 2024-01..2025-09 is unchanged, with 3+3 as the baseline. With 65 mixes the
+choice will flatter the winner on 2019-2023; that's why only the untouched 2024-2025 test counts. Still one idea
+(count 207). Prediction: probability a mix other than 3+3 passes for either arm, about 0.2.
