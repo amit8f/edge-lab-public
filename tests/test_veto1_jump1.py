@@ -71,3 +71,16 @@ def test_jump_book_keeps_only_preopen_big_jump_buys(tmp_path):
     (sd / "2026-11-27.json").write_text(js.dumps({"day": "2026-11-27", "trades": tr}))   # before the start: ignored
     (card,) = B.jump_books(tmp_path)
     assert card["closed"] == 1 and card["skipped"] == 2 and abs(card["realized"] - 10.0) < 1e-9
+
+
+def test_wire_check_finds_same_symbol_copy_with_a_different_title():
+    from tracks.news import wire_speed as W
+    t0 = pd.Timestamp("2026-11-20 14:00", tz="UTC")
+    w = pd.DataFrame({"source": ["PR Newswire"], "sha": ["x"], "first_seen": [t0], "window_s": [20.0], "tickers": ["ABCD"]})
+    bz = pd.DataFrame({"id": [1, 2], "created_at": [(t0 + pd.Timedelta(seconds=40)).isoformat(),
+                                                    (t0 + pd.Timedelta(hours=2)).isoformat()],
+                       "headline": ["other words", "a later write-up"], "symbols": ["ABCD", "ABCD"],
+                       "author": ["PRNewswire", "Benzinga Newsdesk"], "source": ["benzinga", "benzinga"]})
+    c = W.check(w, bz, W.leads(w, bz))
+    s = c["same_symbol_any_title"]
+    assert s["with_a_benzinga_article"] == 1 and s["median_lead_s"] == 40.0 and s["share_within_2min_after"] == 1.0
