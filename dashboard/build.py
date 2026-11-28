@@ -52,7 +52,7 @@ AI = [("AI-B", "K2", "state-ai", "ai/books.json", "B"), ("COMBO-B", "K6", "state
 LIVE_IDEAS = {"JUMP1", "NX3", "NX1", "P1", "P2", "P4", "M3", "M4", "M6", "M8", "M10", "P3", "R1", "I1F", "A1F", "META3",
               "SYS1", "SYS2", "SYS2B", "K3", "L1", "NXM", "NXR", "NXK", "NXK2", "NX3-ALL", "NX3-HI", "NX3-ALL-HI", "NX3-AGENT", "NX2", "SP1", "CHR-P", "DAY1", "BOOM-SHORT", "BOOM1", "CRY-TREND", "CRY-TREND-VT", "CRY-BIG", "CRY-MEME", "CRY-NEWMEME", "CRY-DAY-FWD", "CRY-WIDE", "CRY-MOM", "PICK2-BAD",
               "K4", "K5", "K6", "K7", "K8", "CR1", "SM1", "FLIP1", "SURV1-LONG", "COST1", "NXM-VOTE", "NUM1",
-              "AUTO1", "AUTO2", "AUTO3", "AUTO4", "NX3-FRESH"}
+              "AUTO1", "AUTO2", "AUTO3", "AUTO4", "NX3-FRESH", "CAP1"}
 
 
 def _json(p):
@@ -272,6 +272,20 @@ def jump_books(st, first_day=JUMP_FIRST_DAY):
     return [_book("JUMP1-FWD", "JUMP1", 30, len(kept), 0, realized=usd(kept), size=5000.0, first_day=first_day,
                   base="NX3-HI other buys", note="NX3-HI buys on news by 9:31 that already jumped over 9.3%",
                   base_usd=usd(rest), skipped=len(rest))]
+
+
+def x5_books(st):
+    """NX3-5X5 (research/prereg/CAP1.md): NX3 with 5 long + 5 short slots, $500 a trade, from 2026-11-30; the card
+    also carries NX3's own book over the same days."""
+    root = st / "state-nx3" / "nx3"
+    sett = [x for x in (_json(f) for f in sorted((root / "nx3x5" / "settled").glob("*.json"))) if x]
+    tr = [t for x in sett for t in x.get("trades", []) if t.get("role") == "picks"]
+    days = {x["day"] for x in sett}
+    base = [t for f in sorted((root / "nx3" / "settled").glob("*.json")) for x in [_json(f)]
+            if x and x.get("day") in days for t in x.get("trades", []) if t.get("role") == "picks"]
+    return [_book("NX3-5X5", "CAP1", 30, len(tr), 0, realized=sum(500 * (t.get("net") or 0) for t in tr), size=5000.0,
+                  first_day="2026-11-30", base="NX3", note="NX3 with 5 buys + 5 shorts a day instead of 3 + 3",
+                  base_usd=sum(500 * (t.get("net") or 0) for t in base))]
 
 
 def mark_open_nx3(books, days):
@@ -1229,7 +1243,7 @@ def last_change(repo_root, names):
 def build(states, out, repo_root=".", repo=None, token=None):
     st = Path(states)
     b1days = _safe(boom1_days, st)
-    books = (nx3_books(st) + _safe(fresh_books, st) + _safe(jump_books, st) + paper_books(st) + nx1_book(st) + _safe(chrp_book, st) + _safe(day1_book, st) + _safe(boomshort_book, st) + _safe(crytrend_book, st) + _safe(crytrendvt_book, st) + _safe(crybasket_books, st) + _safe(newmeme_book, st) + _safe(pick2bad_book, st) + _safe(crydayfwd_book, st) + _safe(cryslow_books, st) + _safe(boom1_book, st, None, b1days) + watch_books(st) + log_books(st) + _safe(fwd_books, st)
+    books = (nx3_books(st) + _safe(fresh_books, st) + _safe(jump_books, st) + _safe(x5_books, st) + paper_books(st) + nx1_book(st) + _safe(chrp_book, st) + _safe(day1_book, st) + _safe(boomshort_book, st) + _safe(crytrend_book, st) + _safe(crytrendvt_book, st) + _safe(crybasket_books, st) + _safe(newmeme_book, st) + _safe(pick2bad_book, st) + _safe(crydayfwd_book, st) + _safe(cryslow_books, st) + _safe(boom1_book, st, None, b1days) + watch_books(st) + log_books(st) + _safe(fwd_books, st)
              + ai_books(st))
     for b in books:
         if b["name"] in SIM_FILES:

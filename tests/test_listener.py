@@ -52,7 +52,8 @@ def test_session_window():
     assert L.session(et(3)) == "before"
     assert L.session(et(4)) == "open"
     assert L.session(et(19)) == "open"
-    assert L.session(et(20)) == "over"
+    assert L.session(et(21)) == "open"          # EDGAR's evening batches
+    assert L.session(et(22)) == "over"
     assert L.session(et(10, d=24)) == "over"          # Saturday
 
 
@@ -62,7 +63,7 @@ def test_cycle_logs_new_items_once_without_titles(tmp_path):
     kw = dict(get=lambda url: RSS, get_sec=lambda url: Resp(ATOM), clock=clock, outlets=[])
     first = L.cycle(log, 0, {123: ["ACME"]}, **kw)
     st["t"] += timedelta(seconds=20)
-    second = L.cycle(log, 1, {123: ["ACME"]}, **kw)
+    second = L.cycle(log, L.WIRE_EVERY, {123: ["ACME"]}, **kw)
     assert first == 1 + 2 * len(L.WIRES) and second == 0
     lines = [json.loads(x) for x in log.path.read_text().splitlines()]
     items = [x for x in lines if x["kind"] == "item"]
@@ -87,7 +88,7 @@ def test_restart_keeps_keys_windows_and_chain(tmp_path):
     rss2 = RSS.replace(b"https://wire.example/b", b"https://wire.example/c")
     log = L.DayLog(tmp_path, "2026-10-23", st["t"])     # a new job picks up the day in a new chunk
     assert len(L.chunks(tmp_path, "2026-10-23")) == 1 + (log.path.exists())
-    assert L.cycle(log, 1, {}, **dict(kw, get=lambda url: rss2)) == len(L.WIRES)
+    assert L.cycle(log, L.WIRE_EVERY, {}, **dict(kw, get=lambda url: rss2)) == len(L.WIRES)
     new = [json.loads(x) for x in log.path.read_text().splitlines()][-2]
     assert new["url"] == "https://wire.example/c" and new["window_s"] == 45.0
     assert L.verify_day(tmp_path, "2026-10-23") == []
@@ -116,7 +117,7 @@ def test_failed_source_is_logged_and_others_go_on(tmp_path):
     assert list(poll["failed"]) == ["PR Newswire"] and "EDGAR" in poll["ok"] and len(poll["ok"]) == len(L.WIRES)
 
 
-def test_outlets_every_third_cycle(tmp_path):
+def test_outlets_every_minute_wires_every_twenty_seconds(tmp_path):
     clock, _ = clock_at(datetime(2026, 10, 23, 12, 0, tzinfo=timezone.utc))
     log, urls = L.DayLog(tmp_path, "2026-10-23"), []
 
@@ -124,9 +125,10 @@ def test_outlets_every_third_cycle(tmp_path):
         urls.append(url)
         return RSS
     outlets = [("Outlet", "small", "https://outlet.example/rss")]
-    for n in range(4):
+    for n in range(13):
         L.cycle(log, n, {}, get=get, get_sec=lambda url: Resp(ATOM), clock=clock, outlets=outlets)
-    assert urls.count("https://outlet.example/rss") == 2      # cycles 0 and 3
+    assert urls.count("https://outlet.example/rss") == 2      # cycles 0 and 12
+    assert urls.count(L.WIRES[0][1]) == 4                     # wires every 4th cycle: 0, 4, 8, 12
 
 
 def test_run_seals_the_day_when_session_ends(tmp_path):
@@ -160,3 +162,11 @@ def test_run_waits_before_four(tmp_path):
     rc = L.run(tmp_path, 0.01, clock=clock, sleep=sleep, by_cik={}, get=lambda url: calls.append(clock()) or RSS,
                get_sec=lambda url: Resp(ATOM), outlets=[])
     assert rc == 0 and calls and min(calls) >= datetime(2026, 10, 23, 8, 0, tzinfo=timezone.utc)
+
+
+def test_evening_reads_only_edgar(tmp_path):
+    clock, _ = clock_at(datetime(2026, 10, 23, 1, 0, tzinfo=timezone.utc) + timedelta(days=1))   # 9pm EDT
+    log, urls = L.DayLog(tmp_path, "2026-10-23"), []
+    L.cycle(log, 0, {}, get=lambda u: urls.append(u) or RSS, get_sec=lambda url: Resp(ATOM), clock=clock, outlets=[])
+    poll = json.loads(log.path.read_text().splitlines()[-1])
+    assert urls == [] and poll["ok"] == ["EDGAR"]

@@ -30,3 +30,16 @@ def test_vote_and_allhi_copies_before_settlement(tmp_path):
     _w(tmp_path / "nx3allhi/days" / f"{d}.json", {"picks": [{"symbol": "EEE", "side": 1, "w": 0.08}]})
     out = B.arm_picks(tmp_path, d)
     assert out["COST1"]["EEE"]["net"] is None and out["SURV1"]["EEE"]["side"] == 1
+
+
+def test_x5_book_card_counts_settled_picks(tmp_path):
+    import json
+    from dashboard import build as B
+    root = tmp_path / "state-nx3" / "nx3"
+    (root / "nx3x5" / "settled").mkdir(parents=True)
+    (root / "nx3" / "settled").mkdir(parents=True)
+    t = [{"symbol": "A", "role": "picks", "side": 1, "net": 0.02}, {"symbol": "B", "role": "control", "side": 1, "net": 0.0}]
+    (root / "nx3x5" / "settled" / "2026-11-30.json").write_text(json.dumps({"day": "2026-11-30", "trades": t}))
+    (root / "nx3" / "settled" / "2026-11-30.json").write_text(json.dumps({"day": "2026-11-30", "trades": t[:1]}))
+    b = B.x5_books(tmp_path)[0]
+    assert b["name"] == "NX3-5X5" and b["idea"] == "CAP1"

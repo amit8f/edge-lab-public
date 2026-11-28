@@ -188,7 +188,51 @@ def dod_sources():
     return "\n".join(out)
 
 
+WIRE_CANDIDATES = [   # WIRE1 (research/prereg/WIRE1.md): which press-release feeds answer from GitHub
+    ("Business Wire home feed (listener's)", "https://feed.businesswire.com/rss/home/?rss=G1QFDERJXkJeEFpRWQ=="),
+    ("Business Wire home feed, no query", "https://feed.businesswire.com/rss/home/"),
+    ("Business Wire newsroom page", "https://www.businesswire.com/newsroom"),
+    ("GlobeNewswire public companies RSS", "https://www.globenewswire.com/RssFeed/orgclass/1/feedTitle/"
+     "GlobeNewswire%20-%20News%20about%20Public%20Companies"),
+    ("GlobeNewswire latest sitemap", "https://sitemaps.globenewswire.com/news/en/latest.xml"),
+    ("ACCESS Newswire RSS", "https://www.accessnewswire.com/newsroom/rss"),
+    ("Newsfile RSS", "https://feeds.newsfilecorp.com/feed/"),
+    ("PR Newswire all releases (listener's)", "https://www.prnewswire.com/rss/news-releases-list.rss"),
+]
+
+
+def shape(body):
+    """Tag names and text lengths of the first item (never the text): how a feed's items are built."""
+    m = re.search(r"<(item|entry|url)[ >].*?</\1>", body, re.S)
+    if not m:
+        return "no item"
+    tags = re.findall(r"<([A-Za-z][\w:.-]*)([^>]*)>([^<]*)", m.group(0))
+    return "; ".join(f"{t}{'+attrs' if a.strip() else ''}={len(x.strip())}" for t, a, x in tags[:20])
+
+
+def wire_candidates():
+    """Status, type, number of items and the newest item time of each candidate feed; never any title."""
+    out = []
+    for name, url in WIRE_CANDIDATES:
+        try:
+            r = requests.get(url, headers=UA, timeout=30)
+            body = r.text
+            n = len(re.findall(r"<item[ >]|<entry[ >]|<url>", body))
+            times = re.findall(r"<(?:pubDate|updated|lastmod|news:publication_date)>([^<]{8,40})<", body)
+            out.append(f"-- {name}: HTTP {r.status_code} {r.headers.get('content-type')} bytes {len(body)} "
+                       f"items {n} newest {times[0] if times else None}")
+            if r.status_code == 200 and n:
+                out.append("   shape: " + shape(body))
+        except Exception as e:  # noqa: BLE001
+            out.append(f"-- {name}: FAILED {type(e).__name__}: {str(e)[:150]}")
+    return "\n".join(out)
+
+
 def main():
+    import sys
+    if "--wires" in sys.argv:
+        show("Press-release wire candidates (WIRE1)", wire_candidates)
+        return
     show("DOD1 contract sources", dod_sources)
     show("News listener sources", listener_sources)
     show("SYS2B lanes 15-20 on live sources", sys2b_lanes)

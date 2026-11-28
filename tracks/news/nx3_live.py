@@ -42,6 +42,7 @@ from tracks.news import nx3_orders as O
 from tracks.news import nx3all_orders as OA
 from tracks.news import nx3all_live as A
 from tracks.news import nx3hi_live as HI
+from tracks.news import nx3x5_live as X5
 from tracks.news import nx3sds_live as SDS
 from tracks.news import surv1long_live as SL
 from tracks.news import cost1_live as CL
@@ -444,6 +445,10 @@ def close_day(root, day, d, api=None):
         HI.close_day_all(root, day.decisions, d, day_seed(d), day.ctx["cut"])
     except Exception as ex:
         print(f"[nx3hi] day not logged: {type(ex).__name__}: {ex}")
+    try:    # NX3-5X5 (research/prereg/CAP1.md): 5 + 5 slots; it never stops NX3
+        X5.close_day(root, day.decisions, d, day_seed(d), day.ctx["cut"])
+    except Exception as ex:
+        print(f"[nx3x5] day not logged: {type(ex).__name__}: {ex}")
     try:    # the final-decision agent's book (research/prereg/NX3AGENT.md); it never stops NX3
         AG.close_day(root, day.decisions, d, day_seed(d), day.ctx["cut"])
     except Exception as ex:
@@ -504,6 +509,10 @@ def settle(root, api, cal, today):
         HI.settle_all(root, api, cal, today)
     except Exception as ex:
         print(f"[nx3hi] settle failed: {type(ex).__name__}: {ex}")
+    try:
+        X5.settle(root, api, cal, today)
+    except Exception as ex:
+        print(f"[nx3x5] settle failed: {type(ex).__name__}: {ex}")
     try:
         AG.settle(root, api, cal, today)
     except Exception as ex:

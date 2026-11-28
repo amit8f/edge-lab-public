@@ -38,10 +38,13 @@ from core import edgar_live
 from core.ledger import GENESIS, Ledger
 
 ET_TZ = "America/New_York"
-START_H, END_H = 4, 20        # 4am to 8pm ET, weekdays
-POLL_S = 20                   # SEC feed and wires
-OUTLET_EVERY = 3              # outlets every 3rd cycle (one minute)
-EDGAR_PAGES = 3               # 100 filings a page; paged until a page holds one already seen
+START_H, END_H = 4, 22        # 4am to 10pm ET, weekdays (EDGAR's evening 8-K batches; WIRE1 change 2026-11-28)
+WIRES_END_H = 20              # wires and outlets until 8pm ET
+EDGAR_START_H = 6             # EDGAR accepts filings from 6am ET; nothing to see before
+POLL_S = 5                    # SEC feed every 5 s (SEC's limit is 10 requests a second in all)
+WIRE_EVERY = 4                # wires every 4th cycle (20 s)
+OUTLET_EVERY = 12             # outlets every 12th cycle (one minute)
+EDGAR_PAGES = 10              # 100 filings a page; paged until a page holds one already seen
 UA = {"User-Agent": "edge-lab research (RSS reader)"}
 
 # Press-release wires that answer from GitHub (probe-sources.yml, 2026-10-24). GlobeNewswire (Akamai) and
@@ -51,6 +54,8 @@ UA = {"User-Agent": "edge-lab research (RSS reader)"}
 WIRES = [
     ("PR Newswire", "https://www.prnewswire.com/rss/news-releases-list.rss"),
     ("Business Wire", "https://feed.businesswire.com/rss/home/?rss=G1QFDERJXkJeEFpRWQ=="),
+    # Newsfile's latest-25 feed (research 2026-11-28, /mnt/project-files/reports/Instant news sources 2026-11-28.md)
+    ("Newsfile", "https://feeds.newsfilecorp.com/global/Last25Stories"),
 ]
 # Outlet feeds of SYS2B lane 19 that failed or came back empty in the same probe.
 DEAD_OUTLETS = {"Betaville", "StreetInsider", "Calcalist", "Les Echos", "Caixin", "Nikkei Asia"}
@@ -266,7 +271,11 @@ def cycle(log, n, by_cik, get=http_get, get_sec=sec_get, clock=now_utc, outlets=
     """One read of every due source. Writes the new items, then one poll line. Returns the new-item count."""
     from adaptive.scouts import OUTLETS
     outlets = [o for o in OUTLETS if o[0] not in DEAD_OUTLETS] if outlets is None else outlets
-    sources = [("EDGAR", None)] + WIRES + ([(o, u) for o, _, u in outlets] if n % OUTLET_EVERY == 0 else [])
+    h = pd.Timestamp(clock()).tz_convert(ET_TZ).hour
+    late = h >= WIRES_END_H
+    sources = ([("EDGAR", None)] if h >= EDGAR_START_H else []) \
+        + (WIRES if n % WIRE_EVERY == 0 and not late else []) \
+        + ([(o, u) for o, _, u in outlets] if n % OUTLET_EVERY == 0 and not late else [])
     ok, failed, sizes, total = [], {}, {}, 0
     for source, url in sources:
         t = clock().isoformat()
