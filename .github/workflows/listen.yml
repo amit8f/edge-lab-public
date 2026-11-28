@@ -1,7 +1,7 @@
 # News listener (core/listener.py; failure review 2026-10-24, decisions 8.3 and 9). Logging only, no orders.
-# One job reads SEC's live filing feed and the press-release wires every ~20 seconds (outlets every minute)
-# for up to 5h30m, saving to the orphan branch `state-listen` every 5 minutes, then queues the next job until
-# 8pm ET. The crons only start the day (DST-proof: the code waits for 4am ET). Free on a public repo.
+# One job reads SEC's live filing feed every ~5 seconds from 6am to 10pm ET and the press-release wires every
+# ~20 seconds (outlets every minute) until 8pm ET, for up to 5h30m, saving to the orphan branch `state-listen`
+# every 5 minutes, then queues the next job until 10pm ET. The crons only start the day (DST-proof: the code waits for 4am ET). Free on a public repo.
 name: listen
 
 on:
