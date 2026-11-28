@@ -3,6 +3,11 @@ name: probe-sources
 
 on:
   workflow_dispatch:
+    inputs:
+      only:
+        description: "blank = every source; wires = only the press-release wire candidates (WIRE1)"
+        required: false
+        default: ""
 
 permissions: {}
 
@@ -21,4 +26,5 @@ jobs:
       - name: Probe
         env:
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
-        run: pip install -q -r requirements.txt && python -m core.probe
+          ONLY: ${{ inputs.only }}
+        run: pip install -q -r requirements.txt && python -m core.probe ${ONLY:+--$ONLY}
