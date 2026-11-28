@@ -74,3 +74,13 @@ largest download and runs after DIR-FLOW's trade download.
 - DIR-SSTOP's reported "D6's most bearish tenth" uses D6's walk-forward score (each year scored by a model trained
   on earlier years' picks, `boom2_study.side_d6`), never the frozen 2025 model on earlier years.
 - DIR-AGE's move is the last bar at or before 9:35 against the previous session's raw close (BOOM2's `c`).
+
+## Amendment 1 (2026-11-28, before any NX3-EXIT number): NX3-EXIT build notes
+
+NX3-EXIT was registered on 2026-11-13 but never built; built 2026-11-28 as `tracks/news/nx3_exit_study.py` (nx3-study
+stage `nx3exit`). Choices fixed before any result: every exit, the next-close baseline included, is priced from the
+same raw SIP 1-minute bars (entry = open of the first bar at or after NX3's entry time, within 5 minutes; next open =
+the next session's first bar; next close = its last bar), so all six share one price basis. NX3's own next-close net
+is reported beside it. A trade whose next open is more than 50% from the last close on raw bars is dropped as a split.
+Holm: one-sided bootstrap p (share of draws <= 0), step-down levels 0.05/5, 0.05/4, ...; the lower bound is the
+draws' quantile at that level. Shorts are reported with the same table, no rule.
