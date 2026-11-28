@@ -38,3 +38,14 @@ Most of NX3's picks are pre-open news entered at 9:31, and a wire release seen a
 so the gain is only where Benzinga's article landed after the open or the release came out in the session. Wire
 titles are written by the company (more upbeat) and the model was trained on Benzinga's headlines, so the firing
 mix will shift. Probability the primary test passes: about 0.3.
+
+## Amendment 1 (2026-11-28, build notes, before any WIRE1 day exists)
+
+- WIRE1 runs as its own job (`tracks/news/wire1_live.py`, workflow wire1-live.yml, state branch state-wire1),
+  because the wire feeds hold only their newest 20-25 releases and NX3's job starts 15 minutes before the open.
+  So it decides independently of NX3: a stock NX3 decided from Benzinga is still decided by WIRE1 when a wire
+  release names it. The "same stocks" comparison with NX3-HI is reported as planned.
+- A release with more than one ticker is left out (NX3's headline rows are single-symbol). A release whose wire
+  time is before the previous close is dropped as feed backlog.
+- Seeds: WIRE1-NX3 control default_rng(SEED + yyyymmdd + 400), WIRE1-HI's own draw + 500.
+- First day: the first session wire1-live logs after this merges (the dashboard card shows it).

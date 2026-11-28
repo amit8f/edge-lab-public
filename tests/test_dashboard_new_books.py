@@ -43,3 +43,14 @@ def test_x5_book_card_counts_settled_picks(tmp_path):
     (root / "nx3" / "settled" / "2026-11-30.json").write_text(json.dumps({"day": "2026-11-30", "trades": t[:1]}))
     b = B.x5_books(tmp_path)[0]
     assert b["name"] == "NX3-5X5" and b["idea"] == "CAP1"
+
+
+def test_wire1_cards_show_both_arms(tmp_path):
+    import json
+    from dashboard import build as B
+    sd = tmp_path / "state-wire1" / "wire1" / "settled"
+    sd.mkdir(parents=True)
+    rec = {"day": "2026-12-01", "arms": {"HI": {"trades": [{"role": "picks", "net": 0.01}]}, "NX3": {"trades": []}}}
+    (sd / "2026-12-01.json").write_text(json.dumps(rec))
+    b = B.wire1_books(tmp_path)
+    assert [x["name"] for x in b] == ["WIRE1-HI", "WIRE1-NX3"] and b[0]["idea"] == "WIRE1"
