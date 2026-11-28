@@ -54,3 +54,15 @@ mix is scored on the same draws. Choice on 2019-2023: highest mean daily score; 
 to the fewest slots. The one test on 2024-01..2025-09 is unchanged, with 3+3 as the baseline. With 65 mixes the
 choice will flatter the winner on 2019-2023; that's why only the untouched 2024-2025 test counts. Still one idea
 (count 207). Prediction: probability a mix other than 3+3 passes for either arm, about 0.2.
+
+## Result and forward book (2026-11-28)
+
+Run 46184218139. NX3 arm passed: 5+5 chosen on 2019-2023; on 2024-01..2025-09 its daily score was +5.95% of a
+$500 slot over the random control (NW t 4.39) and beat 3+3 by +2.16% (t 2.44); own net +0.14% a trade on 8.8
+trades a day (3+3: +0.17% on 5.7). NX3-HI arm failed (3+2 chosen, vs 3+3 t 0.38): it keeps 3+3.
+
+Forward shadow book NX3-5X5 (`tracks/news/nx3x5_live.py`, ledger kinds nx3x5_day / nx3x5_settle on state-nx3, no
+orders), from 2026-11-30: NX3's decided events, first 5 fired longs and 5 fired shorts in time order (shorts only
+where easy to borrow), $500 a trade, control seed offset 300. Verdict at 4 weeks and 30 trades: NX3-5X5 minus
+NX3's daily book P&L on the same days > 0 with NW t >= 1.5, and NX3-5X5's own net > 0. Written before any
+forward NX3-5X5 day exists. Count stays 207.
