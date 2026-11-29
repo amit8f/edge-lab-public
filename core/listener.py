@@ -57,6 +57,21 @@ WIRES = [
     # Newsfile's latest-25 feed (research 2026-11-28, /mnt/project-files/reports/Instant news sources 2026-11-28.md)
     ("Newsfile", "https://feeds.newsfilecorp.com/global/Last25Stories"),
 ]
+# Topic feeds of the same wires, read once a minute (Amit 2026-11-28 "just add them"; sources report
+# /mnt/project-files/reports/Instant news sources 2026-11-28.md): Business Wire's home feed is empty and PR
+# Newswire's all-releases feed keeps only 20 items, so bursts at 8:00, 8:30 and 16:00 ET overflow it. Same source
+# names as WIRES, so a release seen on two feeds is logged once.
+BW = "https://feed.businesswire.com/rss/home/?rss="
+PRN = "https://www.prnewswire.com/rss/{0}/{0}-list.rss"
+TOPIC_FEEDS = [("Business Wire", BW + c) for c in (
+    "G1QFDERJXkJcFVJYWQ==",      # all news (code used by a third-party tool; may be stale)
+    "G1QFDERJXkJeEFpQWg==",      # Technology
+    "G1QFDERJXkJeEFxRXA==",      # Personnel
+    "G1QFDERJXkJeEFtRWA==",      # Merger/Acquisition
+    "G1QFDERJXkJeGFNXWA==",      # Health: FDA news
+)] + [("PR Newswire", PRN.format(c)) for c in (
+    "financial-services-latest-news", "health-latest-news", "business-technology-latest-news",
+    "energy-latest-news", "heavy-industry-manufacturing-latest-news", "general-business-latest-news")]
 # Outlet feeds of SYS2B lane 19 that failed or came back empty in the same probe.
 DEAD_OUTLETS = {"Betaville", "StreetInsider", "Calcalist", "Les Echos", "Caixin", "Nikkei Asia"}
 
@@ -275,7 +290,7 @@ def cycle(log, n, by_cik, get=http_get, get_sec=sec_get, clock=now_utc, outlets=
     late = h >= WIRES_END_H
     sources = ([("EDGAR", None)] if h >= EDGAR_START_H else []) \
         + (WIRES if n % WIRE_EVERY == 0 and not late else []) \
-        + ([(o, u) for o, _, u in outlets] if n % OUTLET_EVERY == 0 and not late else [])
+        + ([(o, u) for o, _, u in outlets] + TOPIC_FEEDS if n % OUTLET_EVERY == 0 and not late else [])
     ok, failed, sizes, total = [], {}, {}, 0
     for source, url in sources:
         t = clock().isoformat()
@@ -290,8 +305,9 @@ def cycle(log, n, by_cik, get=http_get, get_sec=sec_get, clock=now_utc, outlets=
         for rec in new:
             log.add(rec)
         log.last_read[source] = t
-        sizes[source] = len(new)
-        ok.append(source)
+        sizes[source] = sizes.get(source, 0) + len(new)      # a wire's topic feeds add to the same source
+        if source not in ok:
+            ok.append(source)
         total += len(new)
     log.add({"kind": "poll", "t": clock().isoformat(), "ok": ok, "failed": failed, "new": total, "by_source": sizes})
     return total
