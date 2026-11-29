@@ -1,4 +1,4 @@
-"""AUTO1 candidate: engineered features + binary XGBoost classifier with stricter buy rule."""
+"""AUTO1 candidate: engineered features + binary XGBoost classifier with stricter positive label."""
 import numpy as np
 import xgboost as xgb
 
@@ -55,8 +55,8 @@ PARAMS = {
 BUY_THRESHOLD = 0.7
 
 def fit(train):
-    # Binary target: 1 if net return positive, else 0
-    y = (train["net"] > 0).astype(int).to_numpy()
+    # Binary target: 1 if net return exceeds a small positive threshold (≈cost), else 0
+    y = (train["net"] > 0.001).astype(int).to_numpy()
     X = _build_features(train)
     model = xgb.XGBClassifier(**PARAMS)
     model.fit(X, y)
