@@ -1,15 +1,48 @@
 """AUTO2 start: NX3-HI as frozen (NX3's XGBoost news model; trade at confidence |e|/cut >= 1.5, 3 buys and 3
 shorts a day). The harness trades score >= 1 / <= -1, so score = e / (1.5 * cut)."""
-import numpy as np
 
-INPUTS = ["n_articles", "lm_neg", "lm_pos", "lm_net", "fb_pos", "fb_neg", "fb_max_neg", "fb_max_pos", "fb_neu",
-          "head_len", "f_earnings", "f_guidance", "f_analyst_up", "f_analyst_down", "f_offering", "f_merger", "f_fda",
-          "f_contract", "f_legal", "f_bankruptcy", "f_dividend", "f_executive", "time_bucket", "novelty", "r1", "r5",
-          "r20", "vol20", "log_dv", "log_px", "spy_r1", "spy_r5", "mins_open", "r_open", "r_react", "rv30", "spy_open"]
-NEWS = INPUTS[:23]                       # set to 0 for the "no news" twin of an event
-BASE = ["r1", "r5", "r20", "vol20", "log_dv", "log_px", "spy_r1", "spy_r5", "mins_open", "r_open", "r_react", "rv30",
-        "spy_open"]
+import numpy as np
+import pandas as pd
+
+# ----------------------------------------------------------------------
+# Original input columns
+_ORIG_INPUTS = [
+    "n_articles", "lm_neg", "lm_pos", "lm_net", "fb_pos", "fb_neg", "fb_max_neg",
+    "fb_max_pos", "fb_neu", "head_len", "f_earnings", "f_guidance",
+    "f_analyst_up", "f_analyst_down", "f_offering", "f_merger", "f_fda",
+    "f_contract", "f_legal", "f_bankruptcy", "f_dividend", "f_executive",
+    "time_bucket", "novelty", "r1", "r5", "r20", "vol20", "log_dv",
+    "log_px", "spy_r1", "spy_r5", "mins_open", "r_open", "r_react",
+    "rv30", "spy_open",
+]
+
+# Engineered features that help capture the entry price jump
+_NEW_FEATURES = ["entry_gap", "entry_gap_vol"]
+
+# Full list of inputs used by the model
+INPUTS = _ORIG_INPUTS + _NEW_FEATURES
+
+# News‑only columns (zeroed for the placebo twin)
+_NEWS_ORIG = _ORIG_INPUTS[:23]          # first 23 are news‑related in the original design
+NEWS = _NEWS_ORIG + _NEW_FEATURES
+
+# Baseline (placebo) columns – never include news features
+BASE = [
+    "r1", "r5", "r20", "vol20", "log_dv", "log_px",
+    "spy_r1", "spy_r5", "mins_open", "r_open", "r_react",
+    "rv30", "spy_open",
+]
+
 FIRE_Q, Z_CLIP, HOLD_SCALE = 0.90, 6.0, 1.5 ** 0.5
+
+
+def _add_engineered(df: pd.DataFrame) -> pd.DataFrame:
+    """Add entry_gap and entry_gap_vol to a DataFrame."""
+    df = df.copy()
+    # avoid division by zero – vol20 may be zero for malformed rows; those rows will be ignored later
+    df["entry_gap"] = df["entry"] / df["prev_ac"] - 1.0
+    df["entry_gap_vol"] = df["entry_gap"] / df["vol20"]
+    return df
 
 
 def zlabel(f):
@@ -29,36 +62,59 @@ def no_news(X):
 
 
 class NewsModel:
-    """NX3's design: a baseline fitted on placebo (no-news) events, a news model on real events' label minus the
+    """NX3's design: a baseline fitted on placebo (no‑news) events, a news model on real events' label minus the
     baseline; effect = news(x) - news(x with the news inputs at 0); fires at the training 90th percentile."""
-
     def __init__(self, train, learner):
+        # augment training data with engineered features
+        train = _add_engineered(train)
+
         z = zlabel(train)
         t = train.assign(z=z)[np.isfinite(z)]
+
         pl, re = t[t["kind"] == "placebo"], t[t["kind"] == "real"]
+        # baseline model uses only BASE columns
         self.base = learner(pl[BASE].to_numpy(float), pl["z"].to_numpy(float))
-        X = re[INPUTS].to_numpy(float)
-        self.news = learner(X, re["z"].to_numpy(float) - self.base.predict(re[BASE].to_numpy(float)))
-        self.cut = float(np.quantile(np.abs(self.effect(X)), FIRE_Q))
-        self.real_X = X
+
+        X_real = re[INPUTS].to_numpy(float)
+        # train news model on residual (real label – baseline prediction)
+        residual = re["z"].to_numpy(float) - self.base.predict(re[BASE].to_numpy(float))
+        self.news = learner(X_real, residual)
+
+        # cut is the FIRE_Q‑quantile of absolute effect on the training real set
+        self.cut = float(np.quantile(np.abs(self.effect(X_real)), FIRE_Q))
+        self.real_X = X_real
 
     def effect(self, X):
+        """Predicted news effect for a set of rows (X must follow INPUTS order)."""
         return self.news.predict(X) - self.news.predict(no_news(X))
 
 
 def xgb_learner(X, y):
     import xgboost as xgb
-    return xgb.XGBRegressor(n_estimators=400, max_depth=4, learning_rate=0.05, subsample=0.8, colsample_bytree=0.8,
-                            min_child_weight=50, objective="reg:pseudohubererror", huber_slope=1.0, tree_method="hist",
-                            random_state=20261024, n_jobs=4).fit(X, y)
+    return xgb.XGBRegressor(
+        n_estimators=400,
+        max_depth=4,
+        learning_rate=0.05,
+        subsample=0.8,
+        colsample_bytree=0.8,
+        min_child_weight=50,
+        objective="reg:pseudohubererror",
+        huber_slope=1.0,
+        tree_method="hist",
+        random_state=20261024,
+        n_jobs=4,
+    ).fit(X, y)
 
 
 BAR = 1.5
 
 
 def fit(train):
+    """Fit the model on the supplied training DataFrame."""
     return NewsModel(train, xgb_learner)
 
 
 def score(model, frame):
+    """Return the scaled effect score for each row in *frame*."""
+    frame = _add_engineered(frame)
     return model.effect(frame[INPUTS].to_numpy(float)) / (BAR * model.cut)
