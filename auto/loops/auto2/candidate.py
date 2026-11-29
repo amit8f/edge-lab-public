@@ -16,8 +16,13 @@ _ORIG_INPUTS = [
     "rv30", "spy_open",
 ]
 
-# Engineered features that help capture the entry price jump
-_NEW_FEATURES = ["entry_gap", "entry_gap_vol"]
+# Engineered features that help capture the entry price jump and its non‑linear effects
+_NEW_FEATURES = [
+    "entry_gap",          # (entry / prev_ac) - 1
+    "entry_gap_vol",      # entry_gap / vol20
+    "entry_gap_sq",       # entry_gap squared
+    "entry_gap_nov",      # entry_gap * novelty
+]
 
 # Full list of inputs used by the model
 INPUTS = _ORIG_INPUTS + _NEW_FEATURES
@@ -37,11 +42,17 @@ FIRE_Q, Z_CLIP, HOLD_SCALE = 0.90, 6.0, 1.5 ** 0.5
 
 
 def _add_engineered(df: pd.DataFrame) -> pd.DataFrame:
-    """Add entry_gap and entry_gap_vol to a DataFrame."""
+    """Add engineered entry‑gap features to a DataFrame."""
     df = df.copy()
-    # avoid division by zero – vol20 may be zero for malformed rows; those rows will be ignored later
+    # basic gap
     df["entry_gap"] = df["entry"] / df["prev_ac"] - 1.0
-    df["entry_gap_vol"] = df["entry_gap"] / df["vol20"]
+    # volatility‑scaled gap (protect against zero vol)
+    df["entry_gap_vol"] = np.where(df["vol20"] > 0,
+                                   df["entry_gap"] / df["vol20"],
+                                   0.0)
+    # non‑linear terms
+    df["entry_gap_sq"] = df["entry_gap"] ** 2
+    df["entry_gap_nov"] = df["entry_gap"] * df["novelty"]
     return df
 
 
