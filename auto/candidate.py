@@ -1,4 +1,4 @@
-"""AUTO1 candidate: engineered features + binary XGBoost classifier with stricter buy threshold."""
+"""AUTO1 candidate: engineered features + binary XGBoost classifier with stricter buy rule."""
 import numpy as np
 import xgboost as xgb
 
@@ -19,13 +19,16 @@ def _engineered(df):
     gap_vol = gap / df["vol20"].replace(0, np.nan)
     # Interaction of news reaction with prior trend
     react_trend = df["r_react"] - df["r5"]
-    # Log of dollar volume (already present as log_dv, but keep raw dv20 for possible scaling)
+    # Log dollar volume (raw dv20)
     log_dv20 = np.log1p(df["dv20"])
+    # Log novelty (captures news staleness)
+    log_nov = np.log1p(df["novelty"])
     return np.column_stack([
         gap,
         gap_vol,
         react_trend,
         log_dv20,
+        log_nov,
     ])
 
 def _build_features(df):
@@ -48,8 +51,8 @@ PARAMS = {
     "eval_metric": "logloss",
 }
 
-# Threshold for buying: only scores > 0 are taken, so we subtract 0.6
-BUY_THRESHOLD = 0.6
+# Stricter buy rule: higher probability threshold and reject non‑positive gaps
+BUY_THRESHOLD = 0.7
 
 def fit(train):
     # Binary target: 1 if net return positive, else 0
@@ -61,6 +64,10 @@ def fit(train):
 
 def score(model, frame):
     X = _build_features(frame)
-    # Predict probability of positive net; shift by threshold so that >0 indicates a buy
     prob = model.predict_proba(X)[:, 1]
-    return prob - BUY_THRESHOLD
+    # Basic thresholded score
+    score = prob - BUY_THRESHOLD
+    # Penalize rows where the entry gap is non‑positive (unlikely to be profitable)
+    gap = frame["entry"] / frame["prev_ac"] - 1.0
+    score = np.where(gap > 0, score, score - 1.0)
+    return score
