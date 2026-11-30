@@ -1,23 +1,24 @@
 # $10,000 AI bot C: whole market, up to 5 stocks (paper, K4)
 
-Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-11-30 12:27 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
+Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-11-30 12:37 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
 
 | Book | Equity | Return | Closed trades | Won | Holding now |
 |---|---|---|---|---|---|
-| AI bot C (whole market, up to 5 stocks) | $7073.26 | -29.27% | 314 | 101 | long BE, long MU, long PANW, long STX, long WDC |
-| Coin flip on C's picks | $7367.82 | -26.32% | 312 | 149 | short BE, short MU, long PANW, short STX, short WDC |
-| C's prompt on Groq (K7) | $4893.77 | -51.06% | 653 | 164 | long COHR, long NET, long PANW, long STX, long ZS |
-| Coin flip on C-groq's picks | $8774.19 | -12.26% | 650 | 307 | short COHR, long NET, short PANW, short STX, long ZS |
-| C-groq's answers, acted on once a day (K8) | $7804.57 | -21.95% | 69 | 30 | short ADI, short AXTI, short HPE, long MRNA, long RVMD |
-| Coin flip on C-groq-slow's picks | $12375.19 | +23.75% | 69 | 42 | long ADI, long AXTI, short HPE, long MRNA, long RVMD |
-| C's answers, acted on once a day (K8) | $8849.84 | -11.50% | 57 | 32 | short ADI, short DELL, short HPE, short MRVL, short MU |
-| Coin flip on C-slow's picks | $11345.41 | +13.45% | 57 | 31 | short ADI, long DELL, long HPE, long MRVL, long MU |
-| Just hold SPY | $9543.27 | -4.57% | 0 | 0 | long SPY |
+| AI bot C (whole market, up to 5 stocks) | $7043.55 | -29.56% | 314 | 101 | long BE, long MU, long PANW, long STX, long WDC |
+| Coin flip on C's picks | $7389.88 | -26.10% | 312 | 149 | short BE, short MU, long PANW, short STX, short WDC |
+| C's prompt on Groq (K7) | $4870.80 | -51.29% | 654 | 164 | long ASTS, long COHR, long NET, long PANW, long ZS |
+| Coin flip on C-groq's picks | $8773.57 | -12.26% | 651 | 308 | short ASTS, short COHR, long NET, short PANW, long ZS |
+| C-groq's answers, acted on once a day (K8) | $7829.27 | -21.71% | 69 | 30 | short ADI, short AXTI, short HPE, long MRNA, long RVMD |
+| Coin flip on C-groq-slow's picks | $12363.91 | +23.64% | 69 | 42 | long ADI, long AXTI, short HPE, long MRNA, long RVMD |
+| C's answers, acted on once a day (K8) | $8900.03 | -11.00% | 57 | 32 | short ADI, short DELL, short HPE, short MRVL, short MU |
+| Coin flip on C-slow's picks | $11306.75 | +13.07% | 57 | 31 | short ADI, long DELL, long HPE, long MRVL, long MU |
+| Just hold SPY | $9535.78 | -4.64% | 0 | 0 | long SPY |
 
 ## C's decisions, newest first
 
 | Time (ET) | Wants | Trades | Why |
 |---|---|---|---|
+| 2026-11-30 12:37 | long BE, long MU, long PANW, long STX, long WDC | none | Maintaining all existing long positions due to continued strong upward momentum and positive news for several holdings. |
 | 2026-11-30 12:27 | long BE, long MU, long PANW, long STX, long WDC | sold SNDK @ $90.08; bought PANW @ $407.93 | Maintaining core positions with strong momentum and adding PANW for its strong daily performance and sector leadership, while exiting SNDK due to extreme long-term underperformance despite recent gains. |
 | 2026-11-30 12:17 | no answer, nothing changed | none | unreadable answer |
 | 2026-11-30 12:07 | no answer, nothing changed | none | unreadable answer |
@@ -77,4 +78,3 @@ Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-11-30 12:2
 | 2026-11-24 14:17 | no answer, nothing changed | none | unreadable answer |
 | 2026-11-24 14:07 | no answer, nothing changed | none | unreadable answer |
 | 2026-11-24 13:57 | no answer, nothing changed | none | unreadable answer |
-| 2026-11-24 13:47 | short ADI, short DELL, short HPE, short MRVL, short MU | bought AXTI @ $32.14; bought IREN @ $12.82; sold DELL @ $297.31; sold MRVL @ $133.33 | Maintained profitable short positions in ADI, HPE, and MU, and initiated new short positions in DELL and MRVL due to strong negative momentum and bearish news/analyst sentiment. |
