@@ -1,23 +1,24 @@
 # $10,000 AI bot C: whole market, up to 5 stocks (paper, K4)
 
-Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-11-30 15:57 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
+Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-11-30 15:59 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
 
 | Book | Equity | Return | Closed trades | Won | Holding now |
 |---|---|---|---|---|---|
-| AI bot C (whole market, up to 5 stocks) | $7021.29 | -29.79% | 317 | 101 | long MU, long NET, long PANW, long STX, long WDC |
-| Coin flip on C's picks | $7399.67 | -26.00% | 315 | 151 | short MU, long NET, long PANW, short STX, short WDC |
-| C's prompt on Groq (K7) | $4835.96 | -51.64% | 663 | 167 | long ANT, long COHR, long MRNA, long NET, long PANW |
-| Coin flip on C-groq's picks | $8849.01 | -11.51% | 660 | 314 | long ANT, long COHR, short MRNA, long NET, short PANW |
-| C-groq's answers, acted on once a day (K8) | $8032.23 | -19.68% | 73 | 30 | long ANT, long COHR, long MRNA, long NET, long PANW |
-| Coin flip on C-groq-slow's picks | $12413.98 | +24.14% | 73 | 44 | long ANT, long COHR, long MRNA, long NET, short PANW |
-| C's answers, acted on once a day (K8) | $8943.25 | -10.57% | 62 | 32 | long MU, long NET, long PANW, long STX, long WDC |
-| Coin flip on C-slow's picks | $11164.80 | +11.65% | 61 | 34 | long MU, long NET, long PANW, short STX, short WDC |
-| Just hold SPY | $9558.44 | -4.42% | 0 | 0 | long SPY |
+| AI bot C (whole market, up to 5 stocks) | $7038.88 | -29.61% | 317 | 101 | long MU, long NET, long PANW, long STX, long WDC |
+| Coin flip on C's picks | $7391.56 | -26.08% | 315 | 151 | short MU, long NET, long PANW, short STX, short WDC |
+| C's prompt on Groq (K7) | $4851.77 | -51.48% | 663 | 167 | long ANT, long COHR, long MRNA, long NET, long PANW |
+| Coin flip on C-groq's picks | $8873.68 | -11.26% | 660 | 314 | long ANT, long COHR, short MRNA, long NET, short PANW |
+| C-groq's answers, acted on once a day (K8) | $8057.85 | -19.42% | 73 | 30 | long ANT, long COHR, long MRNA, long NET, long PANW |
+| Coin flip on C-groq-slow's picks | $12454.90 | +24.55% | 73 | 44 | long ANT, long COHR, long MRNA, long NET, short PANW |
+| C's answers, acted on once a day (K8) | $8965.24 | -10.35% | 62 | 32 | long MU, long NET, long PANW, long STX, long WDC |
+| Coin flip on C-slow's picks | $11186.11 | +11.86% | 61 | 34 | long MU, long NET, long PANW, short STX, short WDC |
+| Just hold SPY | $9579.02 | -4.21% | 0 | 0 | long SPY |
 
 ## C's decisions, newest first
 
 | Time (ET) | Wants | Trades | Why |
 |---|---|---|---|
+| 2026-11-30 15:59 | no answer, nothing changed | none | unreadable answer |
 | 2026-11-30 15:57 | long MU, long NET, long PANW, long STX, long WDC | none | Maintaining all current long positions as they are generally performing well today and show good momentum, with no compelling reason to rotate into new names at this time. |
 | 2026-11-30 15:47 | long MU, long NET, long PANW, long STX, long WDC | sold BE @ $173.47; bought PANW @ $407.77 | Maintaining profitable positions in NET, MU, STX, and WDC, while closing BE due to recent weakness and opening a new long position in PANW for its strong daily momentum and sector relevance. |
 | 2026-11-30 15:37 | no answer, nothing changed | none | unreadable answer |
@@ -77,4 +78,3 @@ Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-11-30 15:5
 | 2026-11-27 10:07 | long COHR, long DELL, short MU, long SNDK, short VRTX | bought MRVL @ $134.13; bought NVDA @ $146.23; bought COHR @ $211.88; bought DELL @ $312.31; bought SNDK @ $80.01 | Closed losing short positions in MRVL and NVDA. Maintained short positions in MU and VRTX due to continued weakness. Opened new long positions in SNDK, COHR, and DELL, targeting short-term rebounds in stocks showing strong daily and hourly momentum. |
 | 2026-11-27 09:57 | short MRVL, short MU, short NVDA, short VRTX | sold VRTX @ $511.84 | Closed losing MRVL short, maintained profitable MU and NVDA shorts, and opened a new short on VRTX due to strong negative momentum. Re-entered MRVL short based on overall negative trend and analyst downgrade. |
 | 2026-11-27 09:47 | short MRVL, short MU, short NVDA | bought DELL @ $306.44; bought HPE @ $41.73 | Closed losing short positions in DELL and HPE due to strong upward trends. Maintained profitable shorts in MRVL, MU, and NVDA, with NVDA's position reinforced by new export controls and a downward trend. |
-| 2026-11-25 10:47 | no answer, nothing changed | none | unreadable answer |
