@@ -1,10 +1,10 @@
 # SYS2 all-day picker (shadow books, no orders)
 
-Last pass 2026-11-30T11:00 ET: 77 flagged of 3385, 10 sent to the agents. research/prereg/SYS2.md
+Last pass 2026-11-30T11:05 ET: 100 flagged of 3385, 10 sent to the agents. research/prereg/SYS2.md
 
 | Book | Equity | Return | Closed trades | Won | Holding | Status |
 |---|---|---|---|---|---|---|
 | PICK-MAIN | $4,676.67 | -6.47% | 71 | 32 | cash | paused |
-| PICK-MAIN-coin | $4,972.07 | -0.56% | 70 | 32 | short BXDC | ok |
+| PICK-MAIN-coin | $4,970.67 | -0.59% | 70 | 32 | short BXDC | ok |
 | PICK-PENNY | $435.82 | -12.84% | 73 | 28 | cash | paused |
 | PICK-PENNY-coin | $512.30 | +2.46% | 73 | 34 | cash | ok |
