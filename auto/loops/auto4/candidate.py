@@ -8,7 +8,8 @@ INPUTS = ["n_articles", "lm_neg", "lm_pos", "lm_net", "fb_pos", "fb_neg", "fb_ma
 NEWS = INPUTS[:23]                       # set to 0 for the "no news" twin of an event
 BASE = ["r1", "r5", "r20", "vol20", "log_dv", "log_px", "spy_r1", "spy_r5", "mins_open", "r_open", "r_react", "rv30",
         "spy_open"]
-FIRE_Q, Z_CLIP, HOLD_SCALE = 0.90, 6.0, 1.5 ** 0.5
+# Stricter firing threshold: only top 5% absolute effects trigger trades
+FIRE_Q, Z_CLIP, HOLD_SCALE = 0.95, 6.0, 1.5 ** 0.5
 
 
 def zlabel(f):
@@ -47,10 +48,23 @@ class NewsModel:
 
 def lgbm_learner(X, y):
     import lightgbm as lgb
-    return lgb.LGBMRegressor(n_estimators=400, num_leaves=15, max_depth=4, learning_rate=0.05, subsample=0.8,
-                             subsample_freq=1, colsample_bytree=0.8, min_child_samples=50, objective="huber",
-                             alpha=1.0, random_state=20261024, deterministic=True, force_col_wise=True,
-                             verbose=-1, n_jobs=4).fit(X, y)
+    return lgb.LGBMRegressor(
+        n_estimators=400,
+        num_leaves=15,
+        max_depth=4,
+        learning_rate=0.05,
+        subsample=0.8,
+        subsample_freq=1,
+        colsample_bytree=0.8,
+        min_child_samples=50,
+        objective="huber",
+        alpha=1.0,
+        random_state=20261024,
+        deterministic=True,
+        force_col_wise=True,
+        verbose=-1,
+        n_jobs=4,
+    ).fit(X, y)
 
 
 def fit(train):
