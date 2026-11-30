@@ -1,23 +1,24 @@
 # $10,000 AI bot C: whole market, up to 5 stocks (paper, K4)
 
-Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-11-30 12:07 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
+Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-11-30 12:17 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
 
 | Book | Equity | Return | Closed trades | Won | Holding now |
 |---|---|---|---|---|---|
-| AI bot C (whole market, up to 5 stocks) | $7038.71 | -29.61% | 313 | 100 | long BE, long MU, long SNDK, long STX, long WDC |
-| Coin flip on C's picks | $7394.81 | -26.05% | 311 | 148 | short BE, short MU, long SNDK, short STX, short WDC |
-| C's prompt on Groq (K7) | $4879.95 | -51.20% | 653 | 164 | long COHR, long NET, long PANW, long STX, long ZS |
-| Coin flip on C-groq's picks | $8790.23 | -12.10% | 650 | 307 | short COHR, long NET, short PANW, short STX, long ZS |
-| C-groq's answers, acted on once a day (K8) | $7820.30 | -21.80% | 69 | 30 | short ADI, short AXTI, short HPE, long MRNA, long RVMD |
-| Coin flip on C-groq-slow's picks | $12317.27 | +23.17% | 69 | 42 | long ADI, long AXTI, short HPE, long MRNA, long RVMD |
-| C's answers, acted on once a day (K8) | $8913.35 | -10.87% | 57 | 32 | short ADI, short DELL, short HPE, short MRVL, short MU |
-| Coin flip on C-slow's picks | $11296.09 | +12.96% | 57 | 31 | short ADI, long DELL, long HPE, long MRVL, long MU |
-| Just hold SPY | $9535.98 | -4.64% | 0 | 0 | long SPY |
+| AI bot C (whole market, up to 5 stocks) | $7083.94 | -29.16% | 313 | 100 | long BE, long MU, long SNDK, long STX, long WDC |
+| Coin flip on C's picks | $7372.39 | -26.28% | 311 | 148 | short BE, short MU, long SNDK, short STX, short WDC |
+| C's prompt on Groq (K7) | $4895.67 | -51.04% | 653 | 164 | long COHR, long NET, long PANW, long STX, long ZS |
+| Coin flip on C-groq's picks | $8768.28 | -12.32% | 650 | 307 | short COHR, long NET, short PANW, short STX, long ZS |
+| C-groq's answers, acted on once a day (K8) | $7817.39 | -21.83% | 69 | 30 | short ADI, short AXTI, short HPE, long MRNA, long RVMD |
+| Coin flip on C-groq-slow's picks | $12356.63 | +23.57% | 69 | 42 | long ADI, long AXTI, short HPE, long MRNA, long RVMD |
+| C's answers, acted on once a day (K8) | $8864.11 | -11.36% | 57 | 32 | short ADI, short DELL, short HPE, short MRVL, short MU |
+| Coin flip on C-slow's picks | $11333.78 | +13.34% | 57 | 31 | short ADI, long DELL, long HPE, long MRVL, long MU |
+| Just hold SPY | $9546.59 | -4.53% | 0 | 0 | long SPY |
 
 ## C's decisions, newest first
 
 | Time (ET) | Wants | Trades | Why |
 |---|---|---|---|
+| 2026-11-30 12:17 | no answer, nothing changed | none | unreadable answer |
 | 2026-11-30 12:07 | no answer, nothing changed | none | unreadable answer |
 | 2026-11-30 11:57 | no answer, nothing changed | none | unreadable answer |
 | 2026-11-30 11:47 | no answer, nothing changed | none | unreadable answer |
@@ -77,4 +78,3 @@ Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-11-30 12:0
 | 2026-11-24 13:57 | no answer, nothing changed | none | unreadable answer |
 | 2026-11-24 13:47 | short ADI, short DELL, short HPE, short MRVL, short MU | bought AXTI @ $32.14; bought IREN @ $12.82; sold DELL @ $297.31; sold MRVL @ $133.33 | Maintained profitable short positions in ADI, HPE, and MU, and initiated new short positions in DELL and MRVL due to strong negative momentum and bearish news/analyst sentiment. |
 | 2026-11-24 13:37 | no answer, nothing changed | none | unreadable answer |
-| 2026-11-24 13:27 | short ADI, short AXTI, short HPE, short IREN, short MU | none | Maintaining all existing short positions as they are profitable or near breakeven after significant daily drops, indicating continued weakness in these stocks. |
