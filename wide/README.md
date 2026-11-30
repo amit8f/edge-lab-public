@@ -1,23 +1,24 @@
 # $10,000 AI bot C: whole market, up to 5 stocks (paper, K4)
 
-Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-11-30 10:07 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
+Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-11-30 10:17 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
 
 | Book | Equity | Return | Closed trades | Won | Holding now |
 |---|---|---|---|---|---|
-| AI bot C (whole market, up to 5 stocks) | $7052.96 | -29.47% | 312 | 100 | long MU, long PANW, long SNDK, long STX, long WDC |
-| Coin flip on C's picks | $7403.09 | -25.97% | 310 | 147 | short MU, short PANW, long SNDK, short STX, short WDC |
-| C's prompt on Groq (K7) | $4884.49 | -51.16% | 645 | 161 | long APP, long BE, long MPWR, long RIOT, long STX |
-| Coin flip on C-groq's picks | $8893.79 | -11.06% | 642 | 305 | short APP, long BE, long MPWR, long RIOT, long STX |
-| C-groq's answers, acted on once a day (K8) | $7915.77 | -20.84% | 69 | 30 | short ADI, short AXTI, short HPE, long MRNA, long RVMD |
-| Coin flip on C-groq-slow's picks | $12379.55 | +23.80% | 69 | 42 | long ADI, long AXTI, short HPE, long MRNA, long RVMD |
-| C's answers, acted on once a day (K8) | $8992.92 | -10.07% | 57 | 32 | short ADI, short DELL, short HPE, short MRVL, short MU |
-| Coin flip on C-slow's picks | $11247.24 | +12.47% | 57 | 31 | short ADI, long DELL, long HPE, long MRVL, long MU |
-| Just hold SPY | $9523.54 | -4.76% | 0 | 0 | long SPY |
+| AI bot C (whole market, up to 5 stocks) | $7041.83 | -29.58% | 313 | 100 | long BE, long MU, long SNDK, long STX, long WDC |
+| Coin flip on C's picks | $7401.66 | -25.98% | 311 | 148 | short BE, short MU, long SNDK, short STX, short WDC |
+| C's prompt on Groq (K7) | $4876.04 | -51.24% | 645 | 161 | long APP, long BE, long MPWR, long RIOT, long STX |
+| Coin flip on C-groq's picks | $8887.95 | -11.12% | 642 | 305 | short APP, long BE, long MPWR, long RIOT, long STX |
+| C-groq's answers, acted on once a day (K8) | $7934.01 | -20.66% | 69 | 30 | short ADI, short AXTI, short HPE, long MRNA, long RVMD |
+| Coin flip on C-groq-slow's picks | $12345.57 | +23.46% | 69 | 42 | long ADI, long AXTI, short HPE, long MRNA, long RVMD |
+| C's answers, acted on once a day (K8) | $9012.88 | -9.87% | 57 | 32 | short ADI, short DELL, short HPE, short MRVL, short MU |
+| Coin flip on C-slow's picks | $11242.59 | +12.43% | 57 | 31 | short ADI, long DELL, long HPE, long MRVL, long MU |
+| Just hold SPY | $9524.32 | -4.76% | 0 | 0 | long SPY |
 
 ## C's decisions, newest first
 
 | Time (ET) | Wants | Trades | Why |
 |---|---|---|---|
+| 2026-11-30 10:17 | long BE, long MU, long SNDK, long STX, long WDC | sold PANW @ $391.51; bought BE @ $175.67 | Maintaining existing long positions in STX, WDC, MU, and SNDK due to strong daily performance and positive news, and adding BE based on strong daily performance and positive analyst upgrade. |
 | 2026-11-30 10:07 | long MU, long PANW, long SNDK, long STX, long WDC | sold BE @ $176.51; bought PANW @ $392.49 | Maintaining profitable positions in MU, SNDK, and WDC, and STX due to strong momentum and news. Exiting BE due to underperformance. Initiating a new long position in PANW based on strong momentum and positive long-term performance. |
 | 2026-11-30 09:57 | long BE, long MU, long SNDK, long STX, long WDC | none | Maintaining all existing long positions due to strong positive momentum today and supportive news where available, indicating continued upward potential. |
 | 2026-11-30 09:47 | long BE, long MU, long SNDK, long STX, long WDC | sold ANT @ $99.75; sold COHR @ $241.09; sold TSLA @ $407.77; bought BE @ $178.49; bought STX @ $563.85; bought WDC @ $320.01 | Initiated new long positions in STX, WDC, and BE based on strong daily and hourly momentum, with additional support from analyst upgrades. Maintained existing long positions in MU and SNDK due to continued strong performance. Sold ANT and TSLA to reallocate capital to higher conviction opportunities |
@@ -77,4 +78,3 @@ Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-11-30 10:0
 | 2026-11-24 11:57 | no answer, nothing changed | none | unreadable answer |
 | 2026-11-24 11:47 | no answer, nothing changed | none | unreadable answer |
 | 2026-11-24 11:37 | short ADI, short AMD, short DELL, short HPE, short MU | none | All existing profitable short positions are maintained due to continued strong downward momentum across the semiconductor and tech sectors, with many stocks experiencing significant drops today. |
-| 2026-11-24 11:27 | no answer, nothing changed | none | unreadable answer |
