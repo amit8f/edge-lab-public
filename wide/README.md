@@ -1,23 +1,24 @@
 # $10,000 AI bot C: whole market, up to 5 stocks (paper, K4)
 
-Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-11-30 13:47 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
+Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-11-30 13:57 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
 
 | Book | Equity | Return | Closed trades | Won | Holding now |
 |---|---|---|---|---|---|
-| AI bot C (whole market, up to 5 stocks) | $7044.11 | -29.56% | 315 | 101 | long BE, long MU, long NET, long PANW, long WDC |
-| Coin flip on C's picks | $7399.04 | -26.01% | 313 | 150 | short BE, short MU, long NET, long PANW, short WDC |
-| C's prompt on Groq (K7) | $4872.92 | -51.27% | 655 | 164 | short CLS, long COHR, long NET, long PANW, long ZS |
-| Coin flip on C-groq's picks | $8784.21 | -12.16% | 652 | 309 | short CLS, short COHR, long NET, short PANW, long ZS |
-| C-groq's answers, acted on once a day (K8) | $7872.55 | -21.27% | 69 | 30 | short ADI, short AXTI, short HPE, long MRNA, long RVMD |
-| Coin flip on C-groq-slow's picks | $12355.45 | +23.55% | 69 | 42 | long ADI, long AXTI, short HPE, long MRNA, long RVMD |
-| C's answers, acted on once a day (K8) | $8932.12 | -10.68% | 57 | 32 | short ADI, short DELL, short HPE, short MRVL, short MU |
-| Coin flip on C-slow's picks | $11266.97 | +12.67% | 57 | 31 | short ADI, long DELL, long HPE, long MRVL, long MU |
-| Just hold SPY | $9550.24 | -4.50% | 0 | 0 | long SPY |
+| AI bot C (whole market, up to 5 stocks) | $7043.05 | -29.57% | 315 | 101 | long BE, long MU, long NET, long PANW, long WDC |
+| Coin flip on C's picks | $7396.24 | -26.04% | 313 | 150 | short BE, short MU, long NET, long PANW, short WDC |
+| C's prompt on Groq (K7) | $4874.79 | -51.25% | 655 | 164 | short CLS, long COHR, long NET, long PANW, long ZS |
+| Coin flip on C-groq's picks | $8781.53 | -12.18% | 652 | 309 | short CLS, short COHR, long NET, short PANW, long ZS |
+| C-groq's answers, acted on once a day (K8) | $7880.95 | -21.19% | 69 | 30 | short ADI, short AXTI, short HPE, long MRNA, long RVMD |
+| Coin flip on C-groq-slow's picks | $12367.70 | +23.68% | 69 | 42 | long ADI, long AXTI, short HPE, long MRNA, long RVMD |
+| C's answers, acted on once a day (K8) | $8936.00 | -10.64% | 57 | 32 | short ADI, short DELL, short HPE, short MRVL, short MU |
+| Coin flip on C-slow's picks | $11259.33 | +12.59% | 57 | 31 | short ADI, long DELL, long HPE, long MRVL, long MU |
+| Just hold SPY | $9551.02 | -4.49% | 0 | 0 | long SPY |
 
 ## C's decisions, newest first
 
 | Time (ET) | Wants | Trades | Why |
 |---|---|---|---|
+| 2026-11-30 13:57 | long BE, long MU, long NET, long PANW, long WDC | none | Maintaining all existing long positions due to strong daily performance and positive hourly momentum across the board, with no clear reason to rotate out of any current holdings. |
 | 2026-11-30 13:47 | no answer, nothing changed | none | unreadable answer |
 | 2026-11-30 13:37 | no answer, nothing changed | none | unreadable answer |
 | 2026-11-30 13:27 | no answer, nothing changed | none | unreadable answer |
@@ -77,4 +78,3 @@ Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-11-30 13:4
 | 2026-11-24 15:37 | no answer, nothing changed | none | unreadable answer |
 | 2026-11-24 15:27 | no answer, nothing changed | none | unreadable answer |
 | 2026-11-24 15:17 | no answer, nothing changed | none | unreadable answer |
-| 2026-11-24 15:07 | no answer, nothing changed | none | unreadable answer |
