@@ -22,6 +22,8 @@ _NEW_FEATURES = [
     "entry_gap_vol",      # entry_gap / vol20
     "entry_gap_sq",       # entry_gap squared
     "entry_gap_nov",      # entry_gap * novelty
+    "novelty_sq",         # novelty squared
+    "early_entry_gap",    # entry_gap weighted by early‑day flag
 ]
 
 # Full list of inputs used by the model
@@ -53,6 +55,11 @@ def _add_engineered(df: pd.DataFrame) -> pd.DataFrame:
     # non‑linear terms
     df["entry_gap_sq"] = df["entry_gap"] ** 2
     df["entry_gap_nov"] = df["entry_gap"] * df["novelty"]
+    # additional engineered features
+    df["novelty_sq"] = df["novelty"] ** 2
+    # early‑day flag: treat news arriving within first 30 minutes as pre‑open
+    early_flag = (df["mins_open"] < 30).astype(float)
+    df["early_entry_gap"] = df["entry_gap"] * early_flag
     return df
 
 
