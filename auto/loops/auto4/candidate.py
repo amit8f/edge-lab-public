@@ -7,10 +7,12 @@ INPUTS = [
     "head_len", "f_earnings", "f_guidance", "f_analyst_up", "f_analyst_down", "f_offering", "f_merger", "f_fda",
     "f_contract", "f_legal", "f_bankruptcy", "f_dividend", "f_executive", "time_bucket", "novelty", "r1", "r5",
     "r20", "vol20", "log_dv", "log_px", "spy_r1", "spy_r5", "mins_open", "r_open", "r_react", "rv30", "spy_open",
-    "entry_jump",  # new feature: gap between entry price and previous adjusted close
+    "entry_jump",          # gap between entry price and previous adjusted close
+    "entry_jump_vol",      # gap scaled by 20‑day dollar volume (volatility proxy)
 ]
 # News‑specific inputs (zeroed for the no‑news baseline)
-NEWS = INPUTS[:23] + ["entry_jump"]  # first 23 are original news inputs; add the new one
+# first 23 are original news inputs; add the two new gap features
+NEWS = INPUTS[:23] + ["entry_jump", "entry_jump_vol"]
 # Baseline inputs (no news features, unchanged)
 BASE = [
     "r1", "r5", "r20", "vol20", "log_dv", "log_px", "spy_r1", "spy_r5",
@@ -80,14 +82,17 @@ def lgbm_learner(X, y):
 
 
 def fit(train):
-    # add gap feature used only by the news model
+    # add gap features used only by the news model
     train = train.copy()
     train["entry_jump"] = train["entry"] / train["prev_ac"] - 1.0
+    # scale the gap by 20‑day dollar volume (vol20) to normalise by liquidity/volatility
+    train["entry_jump_vol"] = train["entry_jump"] / (train["vol20"] + 1e-9)
     return NewsModel(train, lgbm_learner)
 
 
 def score(model, frame):
-    # compute the same gap feature for scoring data
+    # compute the same gap features for scoring data
     frame = frame.copy()
     frame["entry_jump"] = frame["entry"] / frame["prev_ac"] - 1.0
+    frame["entry_jump_vol"] = frame["entry_jump"] / (frame["vol20"] + 1e-9)
     return model.effect(frame[INPUTS].to_numpy(float)) / model.cut
