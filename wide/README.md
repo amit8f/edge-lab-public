@@ -1,23 +1,24 @@
 # $10,000 AI bot C: whole market, up to 5 stocks (paper, K4)
 
-Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-11-30 12:47 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
+Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-11-30 12:57 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
 
 | Book | Equity | Return | Closed trades | Won | Holding now |
 |---|---|---|---|---|---|
-| AI bot C (whole market, up to 5 stocks) | $7043.54 | -29.56% | 315 | 101 | long BE, long MU, long NET, long PANW, long WDC |
-| Coin flip on C's picks | $7393.77 | -26.06% | 313 | 150 | short BE, short MU, long NET, long PANW, short WDC |
-| C's prompt on Groq (K7) | $4873.88 | -51.26% | 654 | 164 | long ASTS, long COHR, long NET, long PANW, long ZS |
-| Coin flip on C-groq's picks | $8792.38 | -12.08% | 651 | 308 | short ASTS, short COHR, long NET, short PANW, long ZS |
-| C-groq's answers, acted on once a day (K8) | $7855.25 | -21.45% | 69 | 30 | short ADI, short AXTI, short HPE, long MRNA, long RVMD |
-| Coin flip on C-groq-slow's picks | $12389.42 | +23.89% | 69 | 42 | long ADI, long AXTI, short HPE, long MRNA, long RVMD |
-| C's answers, acted on once a day (K8) | $8901.15 | -10.99% | 57 | 32 | short ADI, short DELL, short HPE, short MRVL, short MU |
-| Coin flip on C-slow's picks | $11296.48 | +12.96% | 57 | 31 | short ADI, long DELL, long HPE, long MRVL, long MU |
-| Just hold SPY | $9544.05 | -4.56% | 0 | 0 | long SPY |
+| AI bot C (whole market, up to 5 stocks) | $7073.14 | -29.27% | 315 | 101 | long BE, long MU, long NET, long PANW, long WDC |
+| Coin flip on C's picks | $7379.38 | -26.21% | 313 | 150 | short BE, short MU, long NET, long PANW, short WDC |
+| C's prompt on Groq (K7) | $4896.46 | -51.04% | 654 | 164 | long ASTS, long COHR, long NET, long PANW, long ZS |
+| Coin flip on C-groq's picks | $8781.31 | -12.19% | 651 | 308 | short ASTS, short COHR, long NET, short PANW, long ZS |
+| C-groq's answers, acted on once a day (K8) | $7838.78 | -21.61% | 69 | 30 | short ADI, short AXTI, short HPE, long MRNA, long RVMD |
+| Coin flip on C-groq-slow's picks | $12427.89 | +24.28% | 69 | 42 | long ADI, long AXTI, short HPE, long MRNA, long RVMD |
+| C's answers, acted on once a day (K8) | $8869.77 | -11.30% | 57 | 32 | short ADI, short DELL, short HPE, short MRVL, short MU |
+| Coin flip on C-slow's picks | $11309.00 | +13.09% | 57 | 31 | short ADI, long DELL, long HPE, long MRVL, long MU |
+| Just hold SPY | $9560.13 | -4.40% | 0 | 0 | long SPY |
 
 ## C's decisions, newest first
 
 | Time (ET) | Wants | Trades | Why |
 |---|---|---|---|
+| 2026-11-30 12:57 | no answer, nothing changed | none | unreadable answer |
 | 2026-11-30 12:47 | long BE, long MU, long NET, long PANW, long WDC | sold STX @ $553.42; bought NET @ $326.15 | Maintaining profitable long positions in BE, MU, PANW, and WDC due to strong momentum and positive news where applicable. Selling STX due to underperformance and replacing it with a new long position in NET, which shows strong daily and hourly momentum and positive performance across multiple timefr |
 | 2026-11-30 12:37 | long BE, long MU, long PANW, long STX, long WDC | none | Maintaining all existing long positions due to continued strong upward momentum and positive news for several holdings. |
 | 2026-11-30 12:27 | long BE, long MU, long PANW, long STX, long WDC | sold SNDK @ $90.08; bought PANW @ $407.93 | Maintaining core positions with strong momentum and adding PANW for its strong daily performance and sector leadership, while exiting SNDK due to extreme long-term underperformance despite recent gains. |
@@ -77,4 +78,3 @@ Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-11-30 12:4
 | 2026-11-24 14:37 | short ADI, short DELL, short HPE, short MRVL, short MU | none | All existing short positions are profitable and the market is broadly down today, reinforcing the bearish sentiment. Maintaining all five short positions to capitalize on the current market weakness. |
 | 2026-11-24 14:27 | no answer, nothing changed | none | unreadable answer |
 | 2026-11-24 14:17 | no answer, nothing changed | none | unreadable answer |
-| 2026-11-24 14:07 | no answer, nothing changed | none | unreadable answer |
