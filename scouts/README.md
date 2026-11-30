@@ -1,10 +1,10 @@
 # SYS2B scout picker (shadow books, no orders)
 
-Last pass 2026-11-30T09:55 ET: 172 events touched, 0 scout calls, 0 finalists. research/prereg/SYS2B.md
+Last pass 2026-11-30T10:00 ET: 217 events touched, 0 scout calls, 0 finalists. research/prereg/SYS2B.md
 
 | Book | Equity | Return | Closed trades | Won | Holding | Status |
 |---|---|---|---|---|---|---|
-| SCOUT-MAIN | $4,743.07 | -5.14% | 108 | 47 | long CRWD, long GNL, long NVS | paused |
-| SCOUT-MAIN-coin | $4,665.40 | -6.69% | 107 | 40 | long CRWD, short DXYZ, short GNL, long NVS | ok |
+| SCOUT-MAIN | $4,740.23 | -5.20% | 108 | 47 | long CRWD, long GNL, long NVS | paused |
+| SCOUT-MAIN-coin | $4,662.72 | -6.75% | 107 | 40 | long CRWD, short DXYZ, short GNL, long NVS | ok |
 | SCOUT-PENNY | $446.58 | -10.68% | 34 | 9 | cash | paused |
 | SCOUT-PENNY-coin | $461.84 | -7.63% | 34 | 12 | cash | ok |
