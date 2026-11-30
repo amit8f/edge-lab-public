@@ -1,13 +1,22 @@
 """AUTO4 start: NXM-LGBM as frozen (NX3's design with LightGBM; plain firing line, 3 buys and 3 shorts a day)."""
 import numpy as np
 
-INPUTS = ["n_articles", "lm_neg", "lm_pos", "lm_net", "fb_pos", "fb_neg", "fb_max_neg", "fb_max_pos", "fb_neu",
-          "head_len", "f_earnings", "f_guidance", "f_analyst_up", "f_analyst_down", "f_offering", "f_merger", "f_fda",
-          "f_contract", "f_legal", "f_bankruptcy", "f_dividend", "f_executive", "time_bucket", "novelty", "r1", "r5",
-          "r20", "vol20", "log_dv", "log_px", "spy_r1", "spy_r5", "mins_open", "r_open", "r_react", "rv30", "spy_open"]
-NEWS = INPUTS[:23]                       # set to 0 for the "no news" twin of an event
-BASE = ["r1", "r5", "r20", "vol20", "log_dv", "log_px", "spy_r1", "spy_r5", "mins_open", "r_open", "r_react", "rv30",
-        "spy_open"]
+# ----- Feature definitions -----
+INPUTS = [
+    "n_articles", "lm_neg", "lm_pos", "lm_net", "fb_pos", "fb_neg", "fb_max_neg", "fb_max_pos", "fb_neu",
+    "head_len", "f_earnings", "f_guidance", "f_analyst_up", "f_analyst_down", "f_offering", "f_merger", "f_fda",
+    "f_contract", "f_legal", "f_bankruptcy", "f_dividend", "f_executive", "time_bucket", "novelty", "r1", "r5",
+    "r20", "vol20", "log_dv", "log_px", "spy_r1", "spy_r5", "mins_open", "r_open", "r_react", "rv30", "spy_open",
+    "entry_jump",  # new feature: gap between entry price and previous adjusted close
+]
+# News‑specific inputs (zeroed for the no‑news baseline)
+NEWS = INPUTS[:23] + ["entry_jump"]  # first 23 are original news inputs; add the new one
+# Baseline inputs (no news features, unchanged)
+BASE = [
+    "r1", "r5", "r20", "vol20", "log_dv", "log_px", "spy_r1", "spy_r5",
+    "mins_open", "r_open", "r_react", "rv30", "spy_open",
+]
+
 # Stricter firing threshold: only top 5% absolute effects trigger trades
 FIRE_Q, Z_CLIP, HOLD_SCALE = 0.95, 6.0, 1.5 ** 0.5
 
@@ -38,7 +47,10 @@ class NewsModel:
         pl, re = t[t["kind"] == "placebo"], t[t["kind"] == "real"]
         self.base = learner(pl[BASE].to_numpy(float), pl["z"].to_numpy(float))
         X = re[INPUTS].to_numpy(float)
-        self.news = learner(X, re["z"].to_numpy(float) - self.base.predict(re[BASE].to_numpy(float)))
+        self.news = learner(
+            X,
+            re["z"].to_numpy(float) - self.base.predict(re[BASE].to_numpy(float))
+        )
         self.cut = float(np.quantile(np.abs(self.effect(X)), FIRE_Q))
         self.real_X = X
 
@@ -68,8 +80,14 @@ def lgbm_learner(X, y):
 
 
 def fit(train):
+    # add gap feature used only by the news model
+    train = train.copy()
+    train["entry_jump"] = train["entry"] / train["prev_ac"] - 1.0
     return NewsModel(train, lgbm_learner)
 
 
 def score(model, frame):
+    # compute the same gap feature for scoring data
+    frame = frame.copy()
+    frame["entry_jump"] = frame["entry"] / frame["prev_ac"] - 1.0
     return model.effect(frame[INPUTS].to_numpy(float)) / model.cut
