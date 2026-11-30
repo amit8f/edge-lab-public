@@ -1,23 +1,24 @@
 # $10,000 AI bot C: whole market, up to 5 stocks (paper, K4)
 
-Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-11-30 11:37 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
+Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-11-30 11:47 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
 
 | Book | Equity | Return | Closed trades | Won | Holding now |
 |---|---|---|---|---|---|
-| AI bot C (whole market, up to 5 stocks) | $6980.88 | -30.19% | 313 | 100 | long BE, long MU, long SNDK, long STX, long WDC |
-| Coin flip on C's picks | $7428.86 | -25.71% | 311 | 148 | short BE, short MU, long SNDK, short STX, short WDC |
-| C's prompt on Groq (K7) | $4855.69 | -51.44% | 653 | 164 | long COHR, long NET, long PANW, long STX, long ZS |
-| Coin flip on C-groq's picks | $8793.24 | -12.07% | 650 | 307 | short COHR, long NET, short PANW, short STX, long ZS |
-| C-groq's answers, acted on once a day (K8) | $7885.62 | -21.14% | 69 | 30 | short ADI, short AXTI, short HPE, long MRNA, long RVMD |
-| Coin flip on C-groq-slow's picks | $12300.84 | +23.01% | 69 | 42 | long ADI, long AXTI, short HPE, long MRNA, long RVMD |
-| C's answers, acted on once a day (K8) | $9013.47 | -9.87% | 57 | 32 | short ADI, short DELL, short HPE, short MRVL, short MU |
-| Coin flip on C-slow's picks | $11218.20 | +12.18% | 57 | 31 | short ADI, long DELL, long HPE, long MRVL, long MU |
-| Just hold SPY | $9519.50 | -4.80% | 0 | 0 | long SPY |
+| AI bot C (whole market, up to 5 stocks) | $7001.09 | -29.99% | 313 | 100 | long BE, long MU, long SNDK, long STX, long WDC |
+| Coin flip on C's picks | $7423.97 | -25.76% | 311 | 148 | short BE, short MU, long SNDK, short STX, short WDC |
+| C's prompt on Groq (K7) | $4862.31 | -51.38% | 653 | 164 | long COHR, long NET, long PANW, long STX, long ZS |
+| Coin flip on C-groq's picks | $8784.45 | -12.16% | 650 | 307 | short COHR, long NET, short PANW, short STX, long ZS |
+| C-groq's answers, acted on once a day (K8) | $7892.32 | -21.08% | 69 | 30 | short ADI, short AXTI, short HPE, long MRNA, long RVMD |
+| Coin flip on C-groq-slow's picks | $12312.62 | +23.13% | 69 | 42 | long ADI, long AXTI, short HPE, long MRNA, long RVMD |
+| C's answers, acted on once a day (K8) | $9007.90 | -9.92% | 57 | 32 | short ADI, short DELL, short HPE, short MRVL, short MU |
+| Coin flip on C-slow's picks | $11222.67 | +12.23% | 57 | 31 | short ADI, long DELL, long HPE, long MRVL, long MU |
+| Just hold SPY | $9515.60 | -4.84% | 0 | 0 | long SPY |
 
 ## C's decisions, newest first
 
 | Time (ET) | Wants | Trades | Why |
 |---|---|---|---|
+| 2026-11-30 11:47 | no answer, nothing changed | none | unreadable answer |
 | 2026-11-30 11:37 | no answer, nothing changed | none | unreadable answer |
 | 2026-11-30 11:27 | no answer, nothing changed | none | unreadable answer |
 | 2026-11-30 11:17 | no answer, nothing changed | none | unreadable answer |
@@ -77,4 +78,3 @@ Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-11-30 11:3
 | 2026-11-24 13:27 | short ADI, short AXTI, short HPE, short IREN, short MU | none | Maintaining all existing short positions as they are profitable or near breakeven after significant daily drops, indicating continued weakness in these stocks. |
 | 2026-11-24 13:17 | short ADI, short AXTI, short HPE, short IREN, short MU | bought AMD @ $409.54; bought DELL @ $297.36; sold AXTI @ $31.96; sold IREN @ $12.68 | Maintaining profitable short positions in ADI, HPE, and MU, while closing out AMD and DELL to free up capital. Initiating new short positions in AXTI and IREN, which exhibit strong negative momentum and appear to be in significant downtrends, aligning with the current market weakness. |
 | 2026-11-24 13:07 | no answer, nothing changed | none | unreadable answer |
-| 2026-11-24 12:57 | no answer, nothing changed | none | unreadable answer |
