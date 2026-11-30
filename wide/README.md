@@ -1,23 +1,24 @@
 # $10,000 AI bot C: whole market, up to 5 stocks (paper, K4)
 
-Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-11-30 10:47 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
+Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-11-30 10:57 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
 
 | Book | Equity | Return | Closed trades | Won | Holding now |
 |---|---|---|---|---|---|
-| AI bot C (whole market, up to 5 stocks) | $6977.20 | -30.23% | 313 | 100 | long BE, long MU, long SNDK, long STX, long WDC |
-| Coin flip on C's picks | $7407.62 | -25.92% | 311 | 148 | short BE, short MU, long SNDK, short STX, short WDC |
-| C's prompt on Groq (K7) | $4865.58 | -51.34% | 651 | 164 | long ASTS, long MRNA, long PANW, long STX, long ZS |
-| Coin flip on C-groq's picks | $8755.57 | -12.44% | 648 | 306 | long ASTS, short MRNA, short PANW, short STX, long ZS |
-| C-groq's answers, acted on once a day (K8) | $7985.08 | -20.15% | 69 | 30 | short ADI, short AXTI, short HPE, long MRNA, long RVMD |
-| Coin flip on C-groq-slow's picks | $12365.34 | +23.65% | 69 | 42 | long ADI, long AXTI, short HPE, long MRNA, long RVMD |
-| C's answers, acted on once a day (K8) | $9077.35 | -9.23% | 57 | 32 | short ADI, short DELL, short HPE, short MRVL, short MU |
-| Coin flip on C-slow's picks | $11191.18 | +11.91% | 57 | 31 | short ADI, long DELL, long HPE, long MRVL, long MU |
-| Just hold SPY | $9522.89 | -4.77% | 0 | 0 | long SPY |
+| AI bot C (whole market, up to 5 stocks) | $7027.18 | -29.73% | 313 | 100 | long BE, long MU, long SNDK, long STX, long WDC |
+| Coin flip on C's picks | $7399.39 | -26.01% | 311 | 148 | short BE, short MU, long SNDK, short STX, short WDC |
+| C's prompt on Groq (K7) | $4889.11 | -51.11% | 651 | 164 | long ASTS, long MRNA, long PANW, long STX, long ZS |
+| Coin flip on C-groq's picks | $8782.10 | -12.18% | 648 | 306 | long ASTS, short MRNA, short PANW, short STX, long ZS |
+| C-groq's answers, acted on once a day (K8) | $7924.19 | -20.76% | 69 | 30 | short ADI, short AXTI, short HPE, long MRNA, long RVMD |
+| Coin flip on C-groq-slow's picks | $12427.60 | +24.28% | 69 | 42 | long ADI, long AXTI, short HPE, long MRNA, long RVMD |
+| C's answers, acted on once a day (K8) | $9013.93 | -9.86% | 57 | 32 | short ADI, short DELL, short HPE, short MRVL, short MU |
+| Coin flip on C-slow's picks | $11243.89 | +12.44% | 57 | 31 | short ADI, long DELL, long HPE, long MRVL, long MU |
+| Just hold SPY | $9533.50 | -4.66% | 0 | 0 | long SPY |
 
 ## C's decisions, newest first
 
 | Time (ET) | Wants | Trades | Why |
 |---|---|---|---|
+| 2026-11-30 10:57 | long BE, long MU, long SNDK, long STX, long WDC | none | Maintaining all current long positions due to strong upward momentum today, positive news catalysts, and robust hourly price action across the board. |
 | 2026-11-30 10:47 | long BE, long MU, long SNDK, long STX, long WDC | none | Maintaining all existing long positions due to strong positive momentum today and supportive news for several holdings. |
 | 2026-11-30 10:37 | no answer, nothing changed | none | unreadable answer |
 | 2026-11-30 10:27 | long BE, long MU, long SNDK, long STX, long WDC | none | Maintaining all five existing long positions (BE, MU, SNDK, STX, WDC) due to strong daily momentum and positive news where applicable, despite some being slightly underwater from entry. No new positions are opened as the account is at its maximum of 5 holdings. |
@@ -77,4 +78,3 @@ Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-11-30 10:4
 | 2026-11-24 12:37 | short ADI, short AMD, short DELL, short HPE, short MU | none | Maintaining all existing short positions as the market shows broad bearish sentiment, with several stocks experiencing significant drops today due to earnings or downgrades. |
 | 2026-11-24 12:27 | no answer, nothing changed | none | unreadable answer |
 | 2026-11-24 12:17 | no answer, nothing changed | none | unreadable answer |
-| 2026-11-24 12:07 | no answer, nothing changed | none | unreadable answer |
