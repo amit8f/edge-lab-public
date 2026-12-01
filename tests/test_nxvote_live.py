@@ -42,3 +42,18 @@ def test_only_unanimous_events_trade(tmp_path, monkeypatch):
 
 def test_before_first_day(tmp_path):
     assert VL.close_day(tmp_path, [], pd.Timestamp("2026-11-24"), 1, models={}) is None
+
+
+def test_enshi_takes_only_high_confidence_ensemble_events(tmp_path, monkeypatch):
+    from tracks.news import enshi_live as EH
+    monkeypatch.setattr(EH.M, "shas", lambda: {})
+    models = {"ENS": Fixed(1.0)}                   # ENS effect / ENS cut = first input
+    decisions = [dec("AAA", 1.6, 1), dec("BBB", 1.2, 2), dec("CCC", -2.0, 3), dec("DDD", -2.0, 4, etb=False),
+                 dec("EEE", 1.5, 5), dec("FFF", 3.0, 6), dec("GGG", 2.0, 7)]
+    EH.close_day(tmp_path, decisions, pd.Timestamp("2026-12-02"), 1, models=models)
+    rec = json.loads((tmp_path / "enshi/days/2026-12-02.json").read_text())
+    got = [(p["symbol"], p["side"]) for p in rec["picks"]]
+    assert got == [("AAA", 1), ("CCC", -1), ("EEE", 1), ("FFF", 1)]   # BBB < 1.5; DDD hard to borrow; GGG: 4th long
+    assert len(rec["control"]) == 4
+    assert EH.close_day(tmp_path, decisions, pd.Timestamp("2026-12-02"), 1, models=models) is None
+    assert EH.close_day(tmp_path, decisions, pd.Timestamp("2026-12-01"), 1, models=models) is None

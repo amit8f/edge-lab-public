@@ -51,7 +51,7 @@ AI = [("AI-B", "K2", "state-ai", "ai/books.json", "B"), ("COMBO-B", "K6", "state
       ("WIDE-C-groq", "K7", "state-wide", "wide/books.json", "C-groq")]
 LIVE_IDEAS = {"P2-OWN", "NXE-EXL", "JUMP1", "NX3", "NX1", "P1", "P2", "P4", "M3", "M4", "M6", "M8", "M10", "P3", "R1", "I1F", "A1F", "META3",
               "SYS1", "SYS2", "SYS2B", "K3", "L1", "NXM", "NXR", "NXK", "NXK2", "NX3-ALL", "NX3-HI", "NX3-ALL-HI", "NX3-AGENT", "NX2", "SP1", "CHR-P", "DAY1", "BOOM-SHORT", "BOOM1", "CRY-TREND", "CRY-TREND-VT", "CRY-BIG", "CRY-MEME", "CRY-NEWMEME", "CRY-DAY-FWD", "CRY-WIDE", "CRY-MOM", "PICK2-BAD",
-              "K4", "K5", "K6", "K7", "K8", "CR1", "SM1", "FLIP1", "SURV1-LONG", "COST1", "NXM-VOTE", "NUM1",
+              "K4", "K5", "K6", "K7", "K8", "CR1", "SM1", "FLIP1", "SURV1-LONG", "COST1", "NXM-VOTE", "ENS-HI", "NUM1",
               "AUTO1", "AUTO2", "AUTO3", "AUTO4", "NX3-FRESH", "CAP1", "WIRE1"}
 
 
@@ -175,6 +175,13 @@ def nx3_books(st):
     out.append(_book("NXM-VOTE", "NXM-VOTE", 100, len(vtr), len((vlast or {}).get("picks", [])),
                      realized=sum(x.get("book_pnl") or 0 for x in vsettled), size=5000.0, first_day="2026-11-25",
                      note="Trades a news event only when LGBM, MLP, ENS and RFR all fire the same way"))
+    esettled = [x for x in (_json(f) for f in sorted((root / "enshi" / "settled").glob("*.json"))) if x]
+    edays = sorted((root / "enshi" / "days").glob("*.json"))
+    etr = [t for x in esettled for t in x.get("trades", []) if t.get("role") == "picks"]
+    elast = _json(edays[-1]) if edays and edays[-1].stem > max((x["day"] for x in esettled), default="") else None
+    out.append(_book("ENS-HI", "ENS-HI", 100, len(etr), len((elast or {}).get("picks", [])),
+                     realized=sum(x.get("book_pnl") or 0 for x in esettled), size=5000.0, first_day="2026-12-02",
+                     note="NXM-ENS (5-model blend) with NX3-HI's high bar: 3 longs + 3 shorts a day, $500 each"))
     ssettled = [_json(f) for f in sorted((root / "nx3sds" / "settled").glob("*.json"))]
     str_ = [t for x in ssettled if x for t in x.get("trades", []) if t.get("role") == "picks"]
     sopen = len((alast or {}).get("picks", [])) if (alast or {}).get("day", "") >= "2026-11-10" else 0

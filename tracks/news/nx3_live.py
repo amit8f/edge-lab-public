@@ -46,6 +46,7 @@ from tracks.news import nx3x5_live as X5
 from tracks.news import nx3sds_live as SDS
 from tracks.news import surv1long_live as SL
 from tracks.news import cost1_live as CL
+from tracks.news import enshi_live as EH
 from tracks.news import nxvote_live as VL
 from tracks.news import nx3agent_live as AG
 from tracks.news import nxe_live as XL
@@ -436,6 +437,10 @@ def close_day(root, day, d, api=None):
         VL.close_day(root, day.decisions, d, day_seed(d))
     except Exception as ex:
         print(f"[nxvote] day not logged: {type(ex).__name__}: {ex}")
+    try:    # ENS-HI (research/prereg/ENSHI.md): NXM's ensemble with NX3-HI's bar; it never stops NX3
+        EH.close_day(root, day.decisions, d, day_seed(d))
+    except Exception as ex:
+        print(f"[enshi] day not logged: {type(ex).__name__}: {ex}")
     try:    # the NX3-ALL book and NXS-LLM sizes (research/prereg/NX3ALL.md, NXS.md); they never stop NX3
         A.close_day(root, day.decisions, d, day_seed(d), day.ctx["cut"])
     except Exception as ex:
@@ -525,6 +530,10 @@ def settle(root, api, cal, today):
         VL.settle(root, api, cal, today)
     except Exception as ex:
         print(f"[nxvote] settle failed: {type(ex).__name__}: {ex}")
+    try:
+        EH.settle(root, api, cal, today)
+    except Exception as ex:
+        print(f"[enshi] settle failed: {type(ex).__name__}: {ex}")
     try:    # COST1 (research/prereg/COST1.md): NX3-ALL-HI with quoted spreads, skipping wide entries
         CL.settle(root, api, cal, today)
     except Exception as ex:
