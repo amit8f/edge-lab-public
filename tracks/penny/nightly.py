@@ -35,6 +35,7 @@ from tracks.penny.frozen import rules as R
 
 ET = "America/New_York"
 START = pd.Timestamp("2026-10-19")      # first signal day (entries from the open of 2026-10-20; P1 clarification 12)
+P2OWN_START = pd.Timestamp("2026-12-01")  # P2-OWN (research/prereg/P2OWN.md): first signal night after it was built
 WARMUP = pd.Timedelta(days=30)
 RUN_AFTER = pd.Timedelta(hours=23, minutes=30)
 LOOKBACK_FIRST = pd.Timedelta(days=3)
@@ -361,6 +362,16 @@ def make_signals(api, d, events, u, store, raw, adj, tdays):
     return sig, skipped
 
 
+def p2own_day(ostate, ocstate, cfg, ccfg, ds, d, bars, sig, u, store, tdays, tds):
+    """P2-OWN: the night's P2 signals (copies) through a book that holds only P2, and its same-day random control."""
+    mine = [copy.deepcopy(x) for x in sig if x.get("idea") == "P2"]
+    ostate = B.process_day(ostate, cfg, ds, bars, mine, tds)
+    accepted = [x for x in ostate["pending_entries"] if x["signal_date"] == ds]
+    ctrl = draw_controls(d, accepted, u, store, tdays, ocstate)
+    ocstate = B.process_day(ocstate, ccfg, ds, bars, [c for c in ctrl if c.get("symbol")], tds)
+    return ostate, ocstate, ctrl
+
+
 def draw_controls(d, accepted, u, store, tdays, control_state):
     """One control per accepted signal, drawn per idea from that night's pool with the registered seed,
     without replacement within the night and skipping names the control book already holds."""
@@ -504,6 +515,9 @@ def run(state_dir, now=None, api=None, start=START, mirror=True):
     state = last["book"] if last and last.get("book") else B.new_state(cfg)
     cstate = last["control_book"] if last and last.get("control_book") else B.new_state(ccfg)
     lstate = last["limit_book"] if last and last.get("limit_book") else B.new_state(cfg)
+    # P2-OWN (research/prereg/P2OWN.md): P2's signals in a book of their own, with its own control book
+    ostate = last["p2own_book"] if last and last.get("p2own_book") else B.new_state(cfg)
+    ocstate = last["p2own_control_book"] if last and last.get("p2own_control_book") else B.new_state(ccfg)
     if todo:
         assets = api.assets()
         common = assets[assets["excl_reason"].isna()]
@@ -511,7 +525,8 @@ def run(state_dir, now=None, api=None, start=START, mirror=True):
         tk = api.tickers()
         ciks = dict(zip(tk["symbol"], tk["cik"]))
         names = R.symbol_names(dict(zip(common["symbol"], common["name"])), dict(zip(tk["symbol"], tk["title"])))
-        held = {x["symbol"] for s in (state, cstate, lstate) for x in s["open"] + s["pending_entries"]}
+        held = {x["symbol"] for s in (state, cstate, lstate, ostate, ocstate)
+                for x in s["open"] + s["pending_entries"]}
         raw = api.bars(set(common["symbol"]) | held, todo[0] - BARS_BACK, todo[-1], "raw")
         ann = annotate(raw)
         unis = {d: universe_on(ann, d, ciks) for d in todo}
@@ -540,7 +555,7 @@ def run(state_dir, now=None, api=None, start=START, mirror=True):
                    "assets_fetched_utc": f"{pd.Timestamp.now(tz='UTC'):%Y-%m-%dT%H:%M:%SZ}"}
             if d >= start:
                 splits = []
-                for st in (state, cstate, lstate):
+                for st in (state, cstate, lstate, ostate, ocstate):
                     for sym in sorted({p["symbol"] for p in st["open"]}):
                         k = split_ratio(raw, adj, sym, d)
                         if k:
@@ -550,6 +565,8 @@ def run(state_dir, now=None, api=None, start=START, mirror=True):
                         state = B.apply_split(state, x["symbol"], x["ratio"])
                         cstate = B.apply_split(cstate, x["symbol"], x["ratio"])
                         lstate = B.apply_split(lstate, x["symbol"], x["ratio"])
+                        ostate = B.apply_split(ostate, x["symbol"], x["ratio"])
+                        ocstate = B.apply_split(ocstate, x["symbol"], x["ratio"])
                 bars = {(r.symbol, ds): {"o": float(r.o), "h": float(r.h), "l": float(r.l), "c": float(r.c)}
                         for r in raw[raw["date"] == d].itertuples(index=False)}
                 sig, skipped = make_signals(api, d, events, u, store, raw, adj, tdays)
@@ -564,6 +581,9 @@ def run(state_dir, now=None, api=None, start=START, mirror=True):
                 lsig = [dict(x, limit=round(x["close"] * (1 + LIMIT_OFFSET if x["side"] == "long" else 1 - LIMIT_OFFSET), 4))
                         for x in sig]
                 lstate = B.process_day(lstate, cfg, ds, bars, lsig, tds)
+                if d >= P2OWN_START:
+                    ostate, ocstate, octrl = p2own_day(ostate, ocstate, cfg, ccfg, ds, d, bars, sig, u, store, tdays, tds)
+                    rec.update(p2own_book=ostate, p2own_control_book=ocstate, p2own_controls=octrl)
                 rec.update(signals=sig, skipped=skipped, controls=ctrl, splits=splits, book=state, control_book=cstate, limit_book=lstate,
                            summary=B.summary(state, cfg))
             led.write_json("paper_day", ds, f"days/{ds}.json", rec)

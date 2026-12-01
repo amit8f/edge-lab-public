@@ -40,3 +40,14 @@ Forward rule: at 100 closed trades, book minus control NW t (5 lags) >= 2 and ow
 
 The ensemble's average confidence is more compressed than one model's, so c >= 1.5 will keep fewer events than
 NX3-HI. Probability the primary test passes: about 0.45; probability it beats NX3-HI with paired t >= 2: about 0.1.
+
+## Clarification 2026-12-01 (before any ENS-HI number exists)
+
+- The bar is NX3-HI's, read the same way: confidence c = |ENS effect| / ENS fire cut >= 1.5, where the ENS effect is
+  the mean of the five members' e_i / cut_i and the ENS fire cut is NXM's (the training years' 90th percentile of
+  |ENS effect|). This is the "1.5x the yearly fire cut" of the review; the formula under Rules left out the ENS cut.
+- The test-year effects come from NXM-VOTE's stored walk-forward (`cache/nxvote`, the same `nxm_study.fit_arms`
+  ensemble, refitted each test year; recomputed the same way if the cache is gone). NX3-HI on the same events is
+  XGBoost's e / cut >= 1.5 from the same file.
+- Rule 21: the in-sample score isn't recomputed (the stored file has test years only); NXM's ENS in-sample vs
+  out-of-sample check is in `results/NXM/NXM_walkforward.json`. Reported as such.

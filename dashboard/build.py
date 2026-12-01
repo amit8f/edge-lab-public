@@ -49,7 +49,7 @@ WATCH = [("PICK-MAIN", "SYS2", "state-watch", "watch/books.json", 30), ("PICK-PE
 AI = [("AI-B", "K2", "state-ai", "ai/books.json", "B"), ("COMBO-B", "K6", "state-ai", "combo/books.json", "B"),
       ("WIDE-C", "K4", "state-wide", "wide/books.json", "C"),
       ("WIDE-C-groq", "K7", "state-wide", "wide/books.json", "C-groq")]
-LIVE_IDEAS = {"JUMP1", "NX3", "NX1", "P1", "P2", "P4", "M3", "M4", "M6", "M8", "M10", "P3", "R1", "I1F", "A1F", "META3",
+LIVE_IDEAS = {"P2-OWN", "JUMP1", "NX3", "NX1", "P1", "P2", "P4", "M3", "M4", "M6", "M8", "M10", "P3", "R1", "I1F", "A1F", "META3",
               "SYS1", "SYS2", "SYS2B", "K3", "L1", "NXM", "NXR", "NXK", "NXK2", "NX3-ALL", "NX3-HI", "NX3-ALL-HI", "NX3-AGENT", "NX2", "SP1", "CHR-P", "DAY1", "BOOM-SHORT", "BOOM1", "CRY-TREND", "CRY-TREND-VT", "CRY-BIG", "CRY-MEME", "CRY-NEWMEME", "CRY-DAY-FWD", "CRY-WIDE", "CRY-MOM", "PICK2-BAD",
               "K4", "K5", "K6", "K7", "K8", "CR1", "SM1", "FLIP1", "SURV1-LONG", "COST1", "NXM-VOTE", "NUM1",
               "AUTO1", "AUTO2", "AUTO3", "AUTO4", "NX3-FRESH", "CAP1", "WIRE1"}
@@ -703,6 +703,22 @@ def paper_books(st):
                          size=None, account="EL-P1P2", checks="early checks at 50 and 75 trades",
                          positions=[{"symbol": x["symbol"], "side": x.get("side"), "entry": x.get("entry_price"),
                                      "last": x.get("last_price"), "stop": x.get("stop_price")} for x in op]))
+    # P2-OWN (research/prereg/P2OWN.md): P2's signals with their own slots, ledger only
+    last = _json(days[-1]) or {} if days else {}
+    ob, oc = last.get("p2own_book") or {}, last.get("p2own_control_book") or {}
+    cl, op = ob.get("closed", []), ob.get("open", [])
+    un = sum((x.get("notional") or 0) * (x["last_price"] / x["entry_price"] - 1)
+             for x in op if x.get("last_price") and x.get("entry_price"))
+    ccl = oc.get("closed", [])
+    mean = lambda xs: sum((x.get("pnl") or 0) / x["notional"] for x in xs if x.get("notional")) / len(xs) if xs else None
+    m, mc = mean(cl), mean(ccl)
+    note = "Ledger only, from 2026-12-01. Judged at 60 trading days and 30 closed trades (rule 20)."
+    if m is not None:
+        note += f" Mean {m * 100:+.2f}% a trade" + (f"; random control {mc * 100:+.2f}%." if mc is not None else ".")
+    out.append(_book("P2-OWN", "P2-OWN", 30, len(cl), len(op), realized=sum(x.get("pnl") or 0 for x in cl), unreal=un,
+                     size=None, note=note,
+                     positions=[{"symbol": x["symbol"], "side": x.get("side"), "entry": x.get("entry_price"),
+                                 "last": x.get("last_price"), "stop": x.get("stop_price")} for x in op]))
     return out
 
 
