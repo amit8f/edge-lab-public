@@ -1,23 +1,24 @@
 # $10,000 AI bot C: whole market, up to 5 stocks (paper, K4)
 
-Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-01 12:57 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
+Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-01 13:07 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
 
 | Book | Equity | Return | Closed trades | Won | Holding now |
 |---|---|---|---|---|---|
-| AI bot C (whole market, up to 5 stocks) | $7043.04 | -29.57% | 324 | 105 | long BE, long COHR, long CRWV, long NBIS, long PLTR |
-| Coin flip on C's picks | $7406.41 | -25.94% | 322 | 153 | short BE, long COHR, short CRWV, short NBIS, long PLTR |
-| C's prompt on Groq (K7) | $4816.11 | -51.84% | 676 | 172 | long APP, long BE, long CBRS, long COHR, long MPWR |
-| Coin flip on C-groq's picks | $8941.90 | -10.58% | 673 | 321 | short APP, short BE, long CBRS, long COHR, short MPWR |
-| C-groq's answers, acted on once a day (K8) | $8242.58 | -17.57% | 73 | 30 | long ANT, long COHR, long MRNA, long NET, long PANW |
-| Coin flip on C-groq-slow's picks | $12825.70 | +28.26% | 73 | 44 | long ANT, long COHR, long MRNA, long NET, short PANW |
-| C's answers, acted on once a day (K8) | $9114.64 | -8.85% | 62 | 32 | long MU, long NET, long PANW, long STX, long WDC |
-| Coin flip on C-slow's picks | $11117.83 | +11.18% | 61 | 34 | long MU, long NET, long PANW, short STX, short WDC |
-| Just hold SPY | $9619.78 | -3.80% | 0 | 0 | long SPY |
+| AI bot C (whole market, up to 5 stocks) | $6999.16 | -30.01% | 324 | 105 | long BE, long COHR, long CRWV, long NBIS, long PLTR |
+| Coin flip on C's picks | $7440.06 | -25.60% | 322 | 153 | short BE, long COHR, short CRWV, short NBIS, long PLTR |
+| C's prompt on Groq (K7) | $4784.43 | -52.16% | 676 | 172 | long APP, long BE, long CBRS, long COHR, long MPWR |
+| Coin flip on C-groq's picks | $8912.69 | -10.87% | 673 | 321 | short APP, short BE, long CBRS, long COHR, short MPWR |
+| C-groq's answers, acted on once a day (K8) | $8206.57 | -17.93% | 73 | 30 | long ANT, long COHR, long MRNA, long NET, long PANW |
+| Coin flip on C-groq-slow's picks | $12799.50 | +28.00% | 73 | 44 | long ANT, long COHR, long MRNA, long NET, short PANW |
+| C's answers, acted on once a day (K8) | $9096.82 | -9.03% | 62 | 32 | long MU, long NET, long PANW, long STX, long WDC |
+| Coin flip on C-slow's picks | $11095.10 | +10.95% | 61 | 34 | long MU, long NET, long PANW, short STX, short WDC |
+| Just hold SPY | $9619.39 | -3.81% | 0 | 0 | long SPY |
 
 ## C's decisions, newest first
 
 | Time (ET) | Wants | Trades | Why |
 |---|---|---|---|
+| 2026-12-01 13:07 | no answer, nothing changed | none | unreadable answer |
 | 2026-12-01 12:57 | long BE, long COHR, long CRWV, long NBIS, long PLTR | sold CBRS @ $119.37; bought NBIS @ $107.63 | Maintaining strong performing positions (BE, COHR, CRWV, PLTR) with positive news and replacing CBRS due to price weakness after a news-driven spike, adding NBIS for its strong AI-related news and momentum. |
 | 2026-12-01 12:47 | no answer, nothing changed | none | unreadable answer |
 | 2026-12-01 12:37 | long BE, long CBRS, long COHR, long CRWV, long PLTR | none | Maintaining all current long positions due to strong positive news catalysts and robust price action across the board, especially in the AI sector. |
@@ -77,4 +78,3 @@ Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-01 12:5
 | 2026-11-30 10:07 | long MU, long PANW, long SNDK, long STX, long WDC | sold BE @ $176.51; bought PANW @ $392.49 | Maintaining profitable positions in MU, SNDK, and WDC, and STX due to strong momentum and news. Exiting BE due to underperformance. Initiating a new long position in PANW based on strong momentum and positive long-term performance. |
 | 2026-11-30 09:57 | long BE, long MU, long SNDK, long STX, long WDC | none | Maintaining all existing long positions due to strong positive momentum today and supportive news where available, indicating continued upward potential. |
 | 2026-11-30 09:47 | long BE, long MU, long SNDK, long STX, long WDC | sold ANT @ $99.75; sold COHR @ $241.09; sold TSLA @ $407.77; bought BE @ $178.49; bought STX @ $563.85; bought WDC @ $320.01 | Initiated new long positions in STX, WDC, and BE based on strong daily and hourly momentum, with additional support from analyst upgrades. Maintained existing long positions in MU and SNDK due to continued strong performance. Sold ANT and TSLA to reallocate capital to higher conviction opportunities |
-| 2026-11-27 12:59 | long ANT, long COHR, long MU, long SNDK, long TSLA | none | Maintaining all current long positions due to strong daily performance, positive news, and clear upward trends in hourly closes for most holdings, indicating continued momentum. |
