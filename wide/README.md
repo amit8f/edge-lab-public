@@ -1,23 +1,24 @@
 # $10,000 AI bot C: whole market, up to 5 stocks (paper, K4)
 
-Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-01 15:57 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
+Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-01 15:59 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
 
 | Book | Equity | Return | Closed trades | Won | Holding now |
 |---|---|---|---|---|---|
-| AI bot C (whole market, up to 5 stocks) | $6959.40 | -30.41% | 327 | 105 | long BE, long COHR, long PLTR, long PWR, long TSEM |
-| Coin flip on C's picks | $7455.55 | -25.44% | 325 | 155 | short BE, long COHR, long PLTR, short PWR, long TSEM |
-| C's prompt on Groq (K7) | $4788.88 | -52.11% | 684 | 172 | long BE, long CBRS, long COHR, long MPWR, long PWR |
-| Coin flip on C-groq's picks | $8897.90 | -11.02% | 681 | 326 | short BE, short CBRS, long COHR, short MPWR, long PWR |
-| C-groq's answers, acted on once a day (K8) | $8198.42 | -18.02% | 77 | 33 | long BE, long COHR, long MPWR, long PWR, long RIOT |
-| Coin flip on C-groq-slow's picks | $12838.00 | +28.38% | 77 | 48 | short BE, long COHR, short MPWR, long PWR, short RIOT |
-| C's answers, acted on once a day (K8) | $9192.74 | -8.07% | 67 | 36 | long BE, long COHR, long PLTR, long PWR, long TSEM |
-| Coin flip on C-slow's picks | $11052.57 | +10.53% | 66 | 36 | short BE, short COHR, long PLTR, short PWR, long TSEM |
-| Just hold SPY | $9622.90 | -3.77% | 0 | 0 | long SPY |
+| AI bot C (whole market, up to 5 stocks) | $6953.53 | -30.46% | 327 | 105 | long BE, long COHR, long PLTR, long PWR, long TSEM |
+| Coin flip on C's picks | $7456.04 | -25.44% | 325 | 155 | short BE, long COHR, long PLTR, short PWR, long TSEM |
+| C's prompt on Groq (K7) | $4786.68 | -52.13% | 684 | 172 | long BE, long CBRS, long COHR, long MPWR, long PWR |
+| Coin flip on C-groq's picks | $8903.18 | -10.97% | 681 | 326 | short BE, short CBRS, long COHR, short MPWR, long PWR |
+| C-groq's answers, acted on once a day (K8) | $8193.24 | -18.07% | 77 | 33 | long BE, long COHR, long MPWR, long PWR, long RIOT |
+| Coin flip on C-groq-slow's picks | $12847.63 | +28.48% | 77 | 48 | short BE, long COHR, short MPWR, long PWR, short RIOT |
+| C's answers, acted on once a day (K8) | $9185.10 | -8.15% | 67 | 36 | long BE, long COHR, long PLTR, long PWR, long TSEM |
+| Coin flip on C-slow's picks | $11050.90 | +10.51% | 66 | 36 | short BE, short COHR, long PLTR, short PWR, long TSEM |
+| Just hold SPY | $9625.77 | -3.74% | 0 | 0 | long SPY |
 
 ## C's decisions, newest first
 
 | Time (ET) | Wants | Trades | Why |
 |---|---|---|---|
+| 2026-12-01 15:59 | no answer, nothing changed | none | unreadable answer |
 | 2026-12-01 15:57 | long BE, long COHR, long PLTR, long PWR, long TSEM | sold CBRS @ $116.48; sold NBIS @ $103.57; bought PWR @ $652.39; bought TSEM @ $148.59 | Maintaining strong long positions in BE, COHR, and PLTR due to positive news and momentum. Selling CBRS and NBIS due to fading momentum and hourly pullbacks. Initiating new long positions in TSEM and PWR, which show strong daily performance and consistent upward hourly trends. |
 | 2026-12-01 15:47 | no answer, nothing changed | none | unreadable answer |
 | 2026-12-01 15:37 | no answer, nothing changed | none | unreadable answer |
@@ -77,4 +78,3 @@ Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-01 15:5
 | 2026-11-30 13:07 | no answer, nothing changed | none | unreadable answer |
 | 2026-11-30 12:57 | no answer, nothing changed | none | unreadable answer |
 | 2026-11-30 12:47 | long BE, long MU, long NET, long PANW, long WDC | sold STX @ $553.42; bought NET @ $326.15 | Maintaining profitable long positions in BE, MU, PANW, and WDC due to strong momentum and positive news where applicable. Selling STX due to underperformance and replacing it with a new long position in NET, which shows strong daily and hourly momentum and positive performance across multiple timefr |
-| 2026-11-30 12:37 | long BE, long MU, long PANW, long STX, long WDC | none | Maintaining all existing long positions due to continued strong upward momentum and positive news for several holdings. |
