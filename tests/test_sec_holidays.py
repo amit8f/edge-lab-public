@@ -10,6 +10,13 @@ def test_federal_holidays_on_market_days():
     assert not sec.edgar_holiday("2026-10-13")
 
 
+def test_executive_order_closures():
+    # EDGAR closed 2025-12-24..26; the 24th's index request got 403 and stalled SP1's scan every night
+    assert sec.edgar_holiday("2025-12-24") and sec.edgar_holiday("2025-12-26")
+    assert sec.edgar_holiday("2025-01-09")
+    assert not sec.edgar_holiday("2025-12-23") and not sec.edgar_holiday("2025-12-29")
+
+
 def test_holiday_index_is_empty_without_a_request(monkeypatch):
     def boom(*a, **k):
         raise AssertionError("no request on a holiday")
