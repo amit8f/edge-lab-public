@@ -582,7 +582,7 @@ function renderDays() {
 let feedFilter = "all";   // all, buy, short or skip
 let selModel = "NX3";     // whose decisions the day list shows: NX3 or one of the NXM / NXR books
 const MODELS = [["NX3", "NX3"], ["LGBM", "NXM LightGBM"], ["LIN", "NXM linear"], ["MLP", "NXM neural net"],
-  ["ENS", "NXM blend"], ["XGBR", "NXR XGBoost"], ["RFR", "NXR forest"], ["KRR", "NXK kernel model"], ["CAT", "NXK2 CatBoost"], ["ALL", "NX3-ALL (no cap)"],
+  ["ENS", "NXM-ENS (blend of 5 models)"], ["XGBR", "NXR XGBoost"], ["RFR", "NXR forest"], ["KRR", "NXK kernel model"], ["CAT", "NXK2 CatBoost"], ["ALL", "NX3-ALL (no cap)"],
   ["HI", "NX3-HI"], ["ALLHI", "NX3-ALL-HI (no cap)"], ["AGENT", "NX3-AGENT (Gemini)"],
   ["VOTE", "NXM-VOTE (all four agree)"], ["COST1", "COST1 (wide spreads skipped)"], ["SURV1", "SURV1-LONG (longs held)"]];
 // the NXM / NXR / NXK arms each have an uncapped "-ALL" copy (research/prereg/NXMALL.md); the "no cap" switch shows it
