@@ -82,3 +82,14 @@ def test_nxe_exl_card_and_arm_status(tmp_path):
         "| NXM-LGBM, NXM-LIN | news | 2026-10-28 | x | y | z | PASSED |\n")
     st = {x["id"]: x["status"] for x in B.ideas(tmp_path, [{"idea": "NX3"}, {"idea": "NXM"}])}
     assert st == {"NX3": "live", "NX3-EXIT": "failed", "NXM-LGBM, NXM-LIN": "live"}
+
+
+def test_enshi_live_picks_from_logged_scores():
+    from dashboard import build as B
+    rows = [{"symbol": "AAA", "t": "2026-12-02 09:31", "ens_e": 1.6, "etb": True},
+            {"symbol": "BBB", "t": "2026-12-02 09:32", "ens_e": -2.0, "etb": False},
+            {"symbol": "CCC", "t": "2026-12-02 09:33", "ens_e": 1.4, "etb": True},
+            {"symbol": "DDD", "t": "2026-12-02 09:34", "ens_e": -1.5, "etb": True},
+            {"symbol": "EEE", "t": "2026-12-02 09:35", "ens_e": None}]
+    got = B._enshi_so_far(rows)
+    assert {k: v["side"] for k, v in got.items()} == {"AAA": 1, "DDD": -1}

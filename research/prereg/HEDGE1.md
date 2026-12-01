@@ -58,3 +58,12 @@ because Amit's real account can only buy until margin is approved.
 Most of the November forward profit came from the market's fall, and history's NX3 shorts earn about 0, so the
 hedge removes the short side's history profit while costing 0.04% a trade. Probability the primary passes:
 about 0.3.
+
+## Run log 2026-12-01 (bug, not a method change)
+
+The first run (46732594928) was dispatched on the work branch, and GitHub restored that branch's own older caches
+(nx3-v1 from 2026-11-28, nxvote-v1 from about 2026-11-24) instead of the ones rebuilt on main today that ENS-HI's
+run used. Its numbers don't match ENS-HI's on the same rule (ENS-HI 5,358 trades and +0.33%/trade there, against
+5,259 and +0.19% in ENS-HI's run), so that run doesn't count. The verdict comes from a rerun on main. The output also
+gains a descriptive table (no rule, no count) that Amit asked for: each stored model, plain and HI, as % of $5,000 per
+day and in total.

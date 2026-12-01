@@ -36,7 +36,7 @@ NX3_DAYS, STALE_DAYS = 7, 7
 NX3HI_FIRST_DAY = "2026-11-04"          # NX3-HI and NX3-ALL-HI have no picks before this day
 NX3ALL_FIRST_DAY = "2026-11-02"      # the NX3-ALL book has no picks before this day
 NX3_COST = 0.002          # NX3's round trip (config/risk.yaml news track), for the skipped stocks' moves
-SLIM = ["symbol", "t", "decided_at", "e", "fired", "side", "skip", "entry_iex", "prev_c", "dv20", "etb", "inputs", "vote_e"]
+SLIM = ["symbol", "t", "decided_at", "e", "fired", "side", "skip", "entry_iex", "prev_c", "dv20", "etb", "inputs", "vote_e", "ens_e"]
 
 # Forward books: where each one's record lives and what it is judged at (PROTOCOL / the idea's prereg).
 NX3_ARMS = ["LGBM", "LIN", "MLP", "ENS", "XGBR", "RFR", "KRR", "CAT"]   # the arms with live books (NXM-RF failed)
@@ -327,8 +327,8 @@ def wire1_books(st):
 def mark_open_nx3(books, days):
     """NX3 and NX3-ALL ledger books show settled results only; add the trades still open (days not settled yet) marked
     at the latest price against the IEX price at decision, before costs, so the card is the overall P&L."""
-    un = {"NX3": 0.0, "NX3-ALL": 0.0, "NX3-HI": 0.0, "NX3-ALL-HI": 0.0, "NXM-VOTE": 0.0, "COST1": 0.0}
-    n = {"NX3": 0, "NX3-ALL": 0, "NX3-HI": 0, "NX3-ALL-HI": 0, "NXM-VOTE": 0, "COST1": 0}
+    un = {"NX3": 0.0, "NX3-ALL": 0.0, "NX3-HI": 0.0, "NX3-ALL-HI": 0.0, "NXM-VOTE": 0.0, "COST1": 0.0, "ENS-HI": 0.0}
+    n = {"NX3": 0, "NX3-ALL": 0, "NX3-HI": 0, "NX3-ALL-HI": 0, "NXM-VOTE": 0, "COST1": 0, "ENS-HI": 0}
     for d in days:
         if d.get("settled") or d.get("excluded"):
             continue
@@ -348,6 +348,10 @@ def mark_open_nx3(books, days):
             if h and h.get("side"):
                 un["NX3-HI"] += 500 * h["side"] * mv
                 n["NX3-HI"] += 1
+            h = (e.get("arms") or {}).get("ENSHI")
+            if h and h.get("side"):
+                un["ENS-HI"] += 500 * h["side"] * mv
+                n["ENS-HI"] += 1
             g = (e.get("arms") or {}).get("ALLHI")
             if g and g.get("side") and g.get("w"):
                 un["NX3-ALL-HI"] += 5000 * g["w"] * g["side"] * mv
@@ -1124,6 +1128,15 @@ def arm_picks(root, day, rows=()):
         live = _vote_so_far(rows)
         if live:
             out["VOTE"] = live
+    er = _json(root / "enshi" / "days" / f"{day}.json") or {}        # ENS-HI (research/prereg/ENSHI.md)
+    if er.get("picks"):
+        est = _json(root / "enshi" / "settled" / f"{day}.json") or {}
+        net = {t["symbol"]: t.get("net") for t in est.get("trades", []) if t.get("role") == "picks"}
+        out["ENSHI"] = {p["symbol"]: {"side": p.get("side"), "net": net.get(p["symbol"])} for p in er["picks"]}
+    elif rows and day >= ENSHI_FIRST_DAY:     # today, before the close writes the book: from the logged ENS scores
+        live = _enshi_so_far(rows)
+        if live:
+            out["ENSHI"] = live
     allhi = out.get("ALLHI") or {}
     cst = _json(root / "cost1" / "settled" / f"{day}.json") or {}      # COST1: NX3-ALL-HI's kept trades, real spreads
     if cst.get("trades"):
@@ -1166,6 +1179,23 @@ def _hi_so_far(rows, arm):
 
 
 VOTE_FIRST_DAY = "2026-11-25"
+ENSHI_FIRST_DAY = "2026-12-02"
+
+
+def _enshi_so_far(rows):
+    """ENS-HI's picks from the ENS scores logged so far (tracks/news/enshi_live's rule: |score| >= 1.5, the first 3
+    longs and 3 shorts in time order, a short only if easy to borrow)."""
+    n, out = {1: 0, -1: 0}, {}
+    for r in sorted(rows, key=lambda x: (x.get("t") or "", x["symbol"])):
+        v = r.get("ens_e")
+        if v is None or abs(v) < 1.5:
+            continue
+        side = 1 if v > 0 else -1
+        if n[side] >= 3 or (side < 0 and not r.get("etb")):
+            continue
+        n[side] += 1
+        out[r["symbol"]] = {"side": side, "net": None, "live": True}
+    return out
 
 
 def _vote_so_far(rows):
