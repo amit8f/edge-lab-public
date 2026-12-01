@@ -1,6 +1,6 @@
 # SYS2 all-day picker (shadow books, no orders)
 
-Last pass 2026-12-01T10:25 ET: 159 flagged of 3393, 10 sent to the agents. research/prereg/SYS2.md
+Last pass 2026-12-01T10:30 ET: 152 flagged of 3393, 10 sent to the agents. research/prereg/SYS2.md
 
 | Book | Equity | Return | Closed trades | Won | Holding | Status |
 |---|---|---|---|---|---|---|
