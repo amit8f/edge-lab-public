@@ -148,6 +148,16 @@ surges that fade). Already in motion: K8 (once a day) and the proposed C-INV (re
 71% of signals can't be shorted on Alpaca (35 of 49), 16% hit the position cap. The idea is untested as much as
 failed. Proposed in the monthly review: log skipped signals as hypothetical shorts (no idea count).
 
+### CRY-NEWMEME (brand-new Solana/Base meme tokens, -36.8% a trade) - cause: 5 and a pick bias, partly shown
+
+360 closed trades at $25 by 2026-12-01: mean -36.8% a trade against -5.2% for random new tokens at the same time
+(dashboard summary, `state-newmeme`), -$3,310 in all. The 3% round trip explains only a small part (shown). Losing
+31 points more than a random token is a pick bias: the entry rule (price up over the hour, more buys than sells,
+$50k+ volume) buys tokens at the top of their first pump, and the 0.5x stop and rugs take the rest (guess; the
+rug and stop shares aren't summarised yet). The prediction written first gave it 0.1 to pass. Fix: closed. A
+model fitted on the watcher's records would be a new registered idea (the prereg allows it); Claude gives a fresh
+rule on this data low odds and suggests none now.
+
 ## B. Fixes named in the Oct 24 review that were never registered
 
 - **B0 / M10 / P3 as an "avoid" flag.** M11 then tested the filter form: it halved the share of picks falling
