@@ -54,3 +54,31 @@ def test_wire1_cards_show_both_arms(tmp_path):
     (sd / "2026-12-01.json").write_text(json.dumps(rec))
     b = B.wire1_books(tmp_path)
     assert [x["name"] for x in b] == ["WIRE1-HI", "WIRE1-NX3"] and b[0]["idea"] == "WIRE1"
+
+
+def test_p2own_card(tmp_path):
+    book = {"closed": [{"idea": "P2", "pnl": 5.0, "notional": 100.0}], "open": [], "pending_entries": []}
+    ctrl = {"closed": [{"idea": "P2c", "pnl": -1.0, "notional": 100.0}], "open": []}
+    _w(tmp_path / "state/paper/days/2026-12-02.json", {"book": {"closed": [], "open": []}, "p2own_book": book,
+                                                       "p2own_control_book": ctrl})
+    out = {b["name"]: b for b in B.paper_books(tmp_path)}
+    assert out["P2-OWN"]["closed"] == 1 and out["P2-OWN"]["realized"] == 5.0 and out["P2-OWN"]["target"] == 30
+    assert "+5.00%" in out["P2-OWN"]["note"] and "-1.00%" in out["P2-OWN"]["note"]
+    _w(tmp_path / "state/paper/days/2026-12-02.json", {"book": {"closed": [], "open": []}})
+    assert {b["name"]: b for b in B.paper_books(tmp_path)}["P2-OWN"]["closed"] == 0
+
+
+def test_nxe_exl_card_and_arm_status(tmp_path):
+    root = tmp_path / "state-nx3/nx3/nxe_exl/days"
+    _w(root / "2026-11-30.json", {"day": "2026-11-30", "trades": [{"stop_atr": 2.0, "target_atr": 3.0},
+                                                                {"stop_atr": None, "target_atr": None}]})
+    b = B.nxe_exl_book(tmp_path)[0]
+    assert b["closed"] == 1 and "1 of 2" in b["note"] and b["last_log"] == "2026-11-30"
+    (tmp_path / "research").mkdir()
+    (tmp_path / "research/IDEAS.md").write_text(
+        "| ID | Track | Registered | Idea | Source | Pre-registration | Outcome |\\n|---|---|---|---|---|---|---|\n"
+        "| NX3 | news | 2026-10-23 | x | y | z | PASSED |\n"
+        "| NX3-EXIT | news | 2026-11-13 | x | y | z | FAILED 2026-11-28 |\n"
+        "| NXM-LGBM, NXM-LIN | news | 2026-10-28 | x | y | z | PASSED |\n")
+    st = {x["id"]: x["status"] for x in B.ideas(tmp_path, [{"idea": "NX3"}, {"idea": "NXM"}])}
+    assert st == {"NX3": "live", "NX3-EXIT": "failed", "NXM-LGBM, NXM-LIN": "live"}

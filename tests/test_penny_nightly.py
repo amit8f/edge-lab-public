@@ -225,3 +225,21 @@ def test_no_headline_text_in_public_runs(tmp_path, monkeypatch):
     N.run(tmp_path, now=et("2026-11-03 05:00"), api=standard_api(), start=NIGHT)
     text = "".join(p.read_text() for p in (tmp_path / "paper").rglob("*") if p.is_file())
     assert "raises full-year revenue guidance" not in text
+
+
+def test_p2own_book_holds_only_p2_with_its_control(tmp_path, monkeypatch):
+    monkeypatch.setattr(N, "P2OWN_START", NIGHT)
+    api = standard_api()
+    N.run(tmp_path, now=et("2026-11-03 05:00"), api=api, start=NIGHT)
+    led = Ledger(tmp_path / "paper")
+    rec = N._read(led, "paper_day", "2026-11-02")
+    assert [(e["idea"], e["symbol"]) for e in rec["p2own_book"]["pending_entries"]] == [("P2", "YPEN")]
+    assert [c["idea"] for c in rec["p2own_controls"]] == ["P2c"]
+    assert len(rec["p2own_control_book"]["pending_entries"]) == 1
+    assert {e["idea"] for e in rec["book"]["pending_entries"]} == {"P1", "P2"}     # the frozen book is unchanged
+    assert len(api.sent) == 2                                                        # P2-OWN sends no orders
+    N.run(tmp_path, now=et("2026-11-04 05:00"), api=api, start=NIGHT)
+    rec2 = N._read(led, "paper_day", "2026-11-03")
+    assert [p["symbol"] for p in rec2["p2own_book"]["open"]] == ["YPEN"]
+    assert N._read(led, "paper_day", "2026-10-30").get("p2own_book") is None
+    assert led.verify() == []
