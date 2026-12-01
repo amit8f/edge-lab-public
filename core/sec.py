@@ -61,11 +61,17 @@ def parse_form_index(text):
     return df
 
 
+# One-off closures by executive order, which the holiday calendar doesn't know: the day of mourning for
+# President Carter, and the 2025 Christmas closure (sec.gov "EDGAR will be closed December 24, 2025 through
+# December 26, 2025"). Markets traded on 2025-12-24 and 2025-12-26.
+EDGAR_CLOSED = {pd.Timestamp(x) for x in ("2025-01-09", "2025-12-24", "2025-12-26")}
+
+
 def edgar_holiday(d):
     """EDGAR is closed on US federal holidays, some of which are stock-market days (Columbus Day, Veterans
     Day). No index is published for them, and SEC answers the request with 403, not 404."""
     d = pd.Timestamp(d).normalize()
-    return len(USFederalHolidayCalendar().holidays(d, d)) > 0
+    return d in EDGAR_CLOSED or len(USFederalHolidayCalendar().holidays(d, d)) > 0
 
 
 def daily_form_index(d):
