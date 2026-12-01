@@ -22,6 +22,9 @@ CAP, T_MIN, YEARS_MIN = 3, 2.0, 5
 SPY_COST, SPY_COST_STRESS = 0.0004, 0.002
 BOOKS = {"NXM-ENS": ("e_ENS", 1.0), "ENS-HI": ("e_ENS", 1.5), "NX3-HI": ("e_XGB", 1.5)}
 PRIMARY = "NXM-ENS"
+# Descriptive only (Amit 2026-12-01, "which model did best per day and overall"): every model in the stored effects,
+# plain (fired at |e| >= 1) and HI (slots at |e| >= 1.5), 3+3 a day, $500 a trade, unhedged, as % of a $5,000 book.
+RANK_COLS = ("e_XGB", "e_LGBM", "e_MLP", "e_ENS", "e_RFR")
 
 
 # ---------- pure helpers (tested) ----------
@@ -66,6 +69,26 @@ def verdict(s):
     return {"passes": ok, "result": "passed" if ok else "failed"}
 
 
+def ranking(eff):
+    out = {}
+    for col in RANK_COLS:
+        if col not in eff:
+            continue
+        for tag, hi in (("plain", 1.0), ("HI", 1.5)):
+            p = picks(eff, col, hi)
+            if p.empty:
+                continue
+            net = N.net(p).to_numpy(float)
+            usd = pd.Series(500 * net).groupby(p["d"].to_numpy()).sum()
+            yr = pd.DatetimeIndex(usd.index).year
+            out[f"{col[2:]} {tag}"] = {
+                "trades": int(len(p)), "days": int(len(usd)), "per_trade": float(net.mean()),
+                "pct_per_day": float(100 * usd.mean() / 5000), "total_pct_of_5000": float(100 * usd.sum() / 5000),
+                "day_t": X3.tstat((usd / 5000).to_numpy(float))["t_nw"],
+                "by_year_pct": {str(y): float(100 * g.sum() / 5000) for y, g in usd.groupby(yr)}}
+    return out
+
+
 def report(eff):
     eff = eff[(eff["d"] < HOLDOUT) & np.isfinite(eff["spy_ret"])].reset_index(drop=True)
     out = {"rule": "HEDGE1 passes if NXM-ENS hedged (each trade minus side x SPY's return over its window, SPY costs "
@@ -84,6 +107,7 @@ def report(eff):
              "share_of_unhedged_profit_kept": float(hd.sum() / un.sum()) if un.sum() > 0 else None}
         b["verdict"] = verdict(b["hedged"]) if name == PRIMARY else "reported"
         out["books"][name] = b
+    out["ranking_descriptive"] = ranking(eff)
     out["verdict"] = out["books"][PRIMARY]["verdict"] if out["books"].get(PRIMARY) else {"passes": False, "result": "no data"}
     return out
 

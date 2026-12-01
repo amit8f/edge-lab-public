@@ -32,3 +32,5 @@ def test_report_shape_and_holdout():
     b = r["books"]["NXM-ENS"]
     assert b["hedged"]["per_trade"] < b["unhedged"]["per_trade"]
     assert r["verdict"]["result"] in ("passed", "failed")
+    rk = r["ranking_descriptive"]["ENS plain"]
+    assert rk["trades"] == b["unhedged"]["trades"] and np.isclose(rk["per_trade"], b["unhedged"]["per_trade"])
