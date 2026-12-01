@@ -1,23 +1,24 @@
 # $10,000 AI bot C: whole market, up to 5 stocks (paper, K4)
 
-Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-01 14:47 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
+Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-01 14:57 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
 
 | Book | Equity | Return | Closed trades | Won | Holding now |
 |---|---|---|---|---|---|
-| AI bot C (whole market, up to 5 stocks) | $7066.37 | -29.34% | 325 | 105 | long BE, long CBRS, long COHR, long NBIS, long PLTR |
-| Coin flip on C's picks | $7465.13 | -25.35% | 323 | 154 | short BE, long CBRS, long COHR, short NBIS, long PLTR |
-| C's prompt on Groq (K7) | $4838.84 | -51.61% | 682 | 172 | long BE, long CBRS, long COHR, long MPWR, long RIOT |
-| Coin flip on C-groq's picks | $8904.44 | -10.96% | 679 | 325 | short BE, long CBRS, long COHR, short MPWR, short RIOT |
-| C-groq's answers, acted on once a day (K8) | $8256.21 | -17.44% | 73 | 30 | long ANT, long COHR, long MRNA, long NET, long PANW |
-| Coin flip on C-groq-slow's picks | $12837.35 | +28.37% | 73 | 44 | long ANT, long COHR, long MRNA, long NET, short PANW |
-| C's answers, acted on once a day (K8) | $9175.62 | -8.24% | 62 | 32 | long MU, long NET, long PANW, long STX, long WDC |
-| Coin flip on C-slow's picks | $11122.55 | +11.23% | 61 | 34 | long MU, long NET, long PANW, short STX, short WDC |
-| Just hold SPY | $9624.14 | -3.76% | 0 | 0 | long SPY |
+| AI bot C (whole market, up to 5 stocks) | $7072.92 | -29.27% | 325 | 105 | long BE, long CBRS, long COHR, long NBIS, long PLTR |
+| Coin flip on C's picks | $7480.79 | -25.19% | 323 | 154 | short BE, long CBRS, long COHR, short NBIS, long PLTR |
+| C's prompt on Groq (K7) | $4845.51 | -51.54% | 682 | 172 | long BE, long CBRS, long COHR, long MPWR, long RIOT |
+| Coin flip on C-groq's picks | $8901.99 | -10.98% | 679 | 325 | short BE, long CBRS, long COHR, short MPWR, short RIOT |
+| C-groq's answers, acted on once a day (K8) | $8279.50 | -17.20% | 73 | 30 | long ANT, long COHR, long MRNA, long NET, long PANW |
+| Coin flip on C-groq-slow's picks | $12861.46 | +28.61% | 73 | 44 | long ANT, long COHR, long MRNA, long NET, short PANW |
+| C's answers, acted on once a day (K8) | $9197.67 | -8.02% | 62 | 32 | long MU, long NET, long PANW, long STX, long WDC |
+| Coin flip on C-slow's picks | $11119.90 | +11.20% | 61 | 34 | long MU, long NET, long PANW, short STX, short WDC |
+| Just hold SPY | $9626.16 | -3.74% | 0 | 0 | long SPY |
 
 ## C's decisions, newest first
 
 | Time (ET) | Wants | Trades | Why |
 |---|---|---|---|
+| 2026-12-01 14:57 | no answer, nothing changed | none | unreadable answer |
 | 2026-12-01 14:47 | no answer, nothing changed | none | unreadable answer |
 | 2026-12-01 14:37 | long BE, long CBRS, long COHR, long NBIS, long PLTR | none | Maintaining all five existing long positions due to strong positive momentum today and over the past five sessions, largely driven by AI-related news and strategic partnerships. |
 | 2026-12-01 14:27 | no answer, nothing changed | none | unreadable answer |
@@ -77,4 +78,3 @@ Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-01 14:4
 | 2026-11-30 11:57 | no answer, nothing changed | none | unreadable answer |
 | 2026-11-30 11:47 | no answer, nothing changed | none | unreadable answer |
 | 2026-11-30 11:37 | no answer, nothing changed | none | unreadable answer |
-| 2026-11-30 11:27 | no answer, nothing changed | none | unreadable answer |
