@@ -51,3 +51,10 @@ NX3-HI. Probability the primary test passes: about 0.45; probability it beats NX
   XGBoost's e / cut >= 1.5 from the same file.
 - Rule 21: the in-sample score isn't recomputed (the stored file has test years only); NXM's ENS in-sample vs
   out-of-sample check is in `results/NXM/NXM_walkforward.json`. Reported as such.
+
+## Result 2026-12-01 (logged after the run)
+
+History passed (run 46726011135, `research/results/ENSHI/ENSHI_result.json`): pick minus control +0.99%/day, NW t
+5.06 over 1,527 days; own net +0.19% per trade over 5,259 trades. Own net was below 0 in 2019, 2022 and 2024. Per the
+plan, the forward $5,000 ledger book starts 2026-12-02 (`tracks/news/enshi_live.py`, kinds enshi_day / enshi_settle
+in NX3's live job), judged at 100 closed trades. Count unchanged (209 / 224).
