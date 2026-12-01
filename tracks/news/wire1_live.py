@@ -37,6 +37,9 @@ TOPIC_EVERY = 3                        # topic feeds every 3rd read (one minute)
 START = pd.Timedelta(hours=4)          # 4am ET, when the wires are read from
 SEED_ADD, HI_SEED_ADD = 400, 500
 SLIM = ["symbol", "t", "side", "e", "prev_c", "dv20"]
+# settled and kept, but left out of the forward test: the job started at 3:31pm ET (GitHub's crons fired hours late),
+# so only releases seen in the last half hour were decided (research/prereg/WIRE1.md, Amendment 2)
+BUG_DAYS = {"2026-11-30"}
 
 
 # ---------- pure helpers (tested) ----------
@@ -133,6 +136,8 @@ def settle(root, api, cal, today):
             continue
         rec = json.loads((Path(root) / e["file"]).read_text())
         res = {"day": e["date"], "arms": {}}
+        if e["date"] in BUG_DAYS:
+            res["excluded"] = "job started late, left out of the forward test (research/prereg/WIRE1.md, Amendment 2)"
         for a, v in rec["arms"].items():
             rows = [dict(p, role=role) for role in ("picks", "control") for p in v[role]]
             r = {"trades": [], "pick_minus_control": None, "book_pnl": 0.0}

@@ -49,3 +49,10 @@ mix will shift. Probability the primary test passes: about 0.3.
   time is before the previous close is dropped as feed backlog.
 - Seeds: WIRE1-NX3 control default_rng(SEED + yyyymmdd + 400), WIRE1-HI's own draw + 500.
 - First day: the first session wire1-live logs after this merges (the dashboard card shows it).
+
+## Amendment 2 (2026-12-01, before any WIRE1 day is settled)
+
+GitHub's two crons for wire1-live fired about 12 hours late on Monday 2026-11-30, so the job first ran at 3:31pm ET
+and decided only the 90 releases seen in the last half hour (2 picks). That day is settled and kept but left out of
+the forward test (`BUG_DAYS`), like NX3's bug days. From 2026-12-01 the listener's job, which runs from 4am ET,
+starts wire1-live whenever it isn't running (listen.yml), and it was started by hand for 2026-12-01.
