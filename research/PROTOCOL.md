@@ -101,3 +101,11 @@ which had no result then. Screens with results keep their verdicts; M11 keeps it
     "closed" with the reason. A fix picked from the results is a new counted idea tested forward (rule 23),
     and Amit decides whether to register it. Failures whose cause can't be read from the stored numbers get
     a post-hoc diagnosis stage first, as W2 did.
+
+## Added 2026-12-01 (Amit chose "All three" on the monthly review card, `research/notes/MONTHLY_2026-12-01.md`; his merge of this change is his signature)
+
+25. **Beating random isn't enough for money.** Every forward verdict reports the book's own mean net per trade
+    next to book minus control. A book counts as a rule 9 candidate only if both are positive. Why: in November
+    2026 uncapped books beat their controls at t 2 to 3.7 while losing money, because the random controls lost
+    more. Verdicts already given are not rewritten; their own net is written beside them.
+
