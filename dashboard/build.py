@@ -49,7 +49,7 @@ WATCH = [("PICK-MAIN", "SYS2", "state-watch", "watch/books.json", 30), ("PICK-PE
 AI = [("AI-B", "K2", "state-ai", "ai/books.json", "B"), ("COMBO-B", "K6", "state-ai", "combo/books.json", "B"),
       ("WIDE-C", "K4", "state-wide", "wide/books.json", "C"),
       ("WIDE-C-groq", "K7", "state-wide", "wide/books.json", "C-groq")]
-LIVE_IDEAS = {"P2-OWN", "JUMP1", "NX3", "NX1", "P1", "P2", "P4", "M3", "M4", "M6", "M8", "M10", "P3", "R1", "I1F", "A1F", "META3",
+LIVE_IDEAS = {"P2-OWN", "NXE-EXL", "JUMP1", "NX3", "NX1", "P1", "P2", "P4", "M3", "M4", "M6", "M8", "M10", "P3", "R1", "I1F", "A1F", "META3",
               "SYS1", "SYS2", "SYS2B", "K3", "L1", "NXM", "NXR", "NXK", "NXK2", "NX3-ALL", "NX3-HI", "NX3-ALL-HI", "NX3-AGENT", "NX2", "SP1", "CHR-P", "DAY1", "BOOM-SHORT", "BOOM1", "CRY-TREND", "CRY-TREND-VT", "CRY-BIG", "CRY-MEME", "CRY-NEWMEME", "CRY-DAY-FWD", "CRY-WIDE", "CRY-MOM", "PICK2-BAD",
               "K4", "K5", "K6", "K7", "K8", "CR1", "SM1", "FLIP1", "SURV1-LONG", "COST1", "NXM-VOTE", "NUM1",
               "AUTO1", "AUTO2", "AUTO3", "AUTO4", "NX3-FRESH", "CAP1", "WIRE1"}
@@ -286,6 +286,21 @@ def x5_books(st):
     return [_book("NX3-5X5", "CAP1", 30, len(tr), 0, realized=sum(500 * (t.get("net") or 0) for t in tr), size=5000.0,
                   first_day="2026-11-30", base="NX3", note="NX3 with 5 buys + 5 shorts a day instead of 3 + 3",
                   base_usd=sum(500 * (t.get("net") or 0) for t in base))]
+
+
+def nxe_exl_book(st):
+    """NXE-EXL (research/prereg/NXE.md, level 3): Gemini's stop and target for each NX3 pick, logged after the close
+    from 2026-11-02. A log only: no settlement is built yet, so the card counts answers, not money."""
+    days = [x for x in (_json(f) for f in sorted((st / "state-nx3" / "nx3" / "nxe_exl" / "days").glob("*.json"))) if x]
+    tr = [t for x in days for t in x.get("trades", [])]
+    ok = [t for t in tr if t.get("stop_atr") is not None and t.get("target_atr") is not None]
+    note = (f"Gemini picks a stop and a take-profit for each NX3 trade. Logged {len(days)} days, {len(ok)} of "
+            f"{len(tr)} trades answered. Log only: not scored yet.")
+    if ok:
+        note += (f" Typical stop {sorted(t['stop_atr'] for t in ok)[len(ok) // 2]:.1f} ATR, target "
+                 f"{sorted(t['target_atr'] for t in ok)[len(ok) // 2]:.1f} ATR.")
+    return [_book("NXE-EXL", "NXE-EXL", None, len(ok), None, unit="logged exits", first_day="2026-11-02",
+                  last_log=days[-1]["day"] if days else None, note=note)]
 
 
 def wire1_books(st):
@@ -1204,6 +1219,7 @@ def ideas(repo_root, books):
     out = []
     rows = [l for l in (Path(repo_root) / "research" / "IDEAS.md").read_text().splitlines() if l.startswith("| ")]
     now = datetime.now(timezone.utc).date()
+    row_ids = {i.strip() for l in rows for i in l.strip().strip("|").split("|")[0].split(",")}
     for l in rows:
         c = [x.strip() for x in l.strip().strip("|").split("|")]
         if c[0] == "ID" or set(c[0]) <= set("-"):
@@ -1221,10 +1237,12 @@ def ideas(repo_root, books):
             status = "open"
         else:
             status = "done"     # a finished check with no pass rule (V1-V5) or a stopped book
-        is_live = bool({base, *ids} & (LIVE_IDEAS | live))
+        # an arm's prefix (NXM in NXM-LGBM) counts only when no row of its own has that id: NX3-EXIT is not live
+        # because NX3 is
+        is_live = bool(({*ids} | ({base} - (row_ids - set(ids)))) & (LIVE_IDEAS | live))
         if is_live and status != "failed":
             status = "live"
-        elif is_live and status == "failed" and base in LIVE_IDEAS:
+        elif is_live and status == "failed" and ({base} - (row_ids - set(ids))) & LIVE_IDEAS:
             status = "live"     # a near-miss or forward book running after a failed screen (PROTOCOL 19)
         age = (now - datetime.fromisoformat(last).date()).days if last else None
         out.append({"id": idea_id, "track": c[1] if len(c) == 7 else "validation", "registered": c[2] if len(c) == 7 else c[1],
@@ -1273,7 +1291,7 @@ def last_change(repo_root, names):
 def build(states, out, repo_root=".", repo=None, token=None):
     st = Path(states)
     b1days = _safe(boom1_days, st)
-    books = (nx3_books(st) + _safe(fresh_books, st) + _safe(jump_books, st) + _safe(x5_books, st) + _safe(wire1_books, st) + paper_books(st) + nx1_book(st) + _safe(chrp_book, st) + _safe(day1_book, st) + _safe(boomshort_book, st) + _safe(crytrend_book, st) + _safe(crytrendvt_book, st) + _safe(crybasket_books, st) + _safe(newmeme_book, st) + _safe(pick2bad_book, st) + _safe(crydayfwd_book, st) + _safe(cryslow_books, st) + _safe(boom1_book, st, None, b1days) + watch_books(st) + log_books(st) + _safe(fwd_books, st)
+    books = (nx3_books(st) + _safe(fresh_books, st) + _safe(jump_books, st) + _safe(x5_books, st) + _safe(nxe_exl_book, st) + _safe(wire1_books, st) + paper_books(st) + nx1_book(st) + _safe(chrp_book, st) + _safe(day1_book, st) + _safe(boomshort_book, st) + _safe(crytrend_book, st) + _safe(crytrendvt_book, st) + _safe(crybasket_books, st) + _safe(newmeme_book, st) + _safe(pick2bad_book, st) + _safe(crydayfwd_book, st) + _safe(cryslow_books, st) + _safe(boom1_book, st, None, b1days) + watch_books(st) + log_books(st) + _safe(fwd_books, st)
              + ai_books(st))
     for b in books:
         if b["name"] in SIM_FILES:
