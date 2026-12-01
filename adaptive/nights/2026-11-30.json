@@ -1,0 +1,108 @@
+{
+ "day": "2026-11-30",
+ "kind": "adaptive_night",
+ "prev_sha256": "0f95797ca28e290fa0abc3be245dbbbba9ce773758ac9383ac55ac7c9fe19ebf",
+ "send": false,
+ "strategies": {
+  "M3": {
+   "error": "EL-M3 secrets not set",
+   "rebalance": true
+  },
+  "M4": {
+   "control": [
+    "IRLA",
+    "TRMK",
+    "RIGL",
+    "FRT",
+    "FRHC"
+   ],
+   "held": {},
+   "orders": [
+    {
+     "kind": "skip",
+     "symbol": "MATX",
+     "why": "budget $250 under one share"
+    },
+    {
+     "body": {
+      "client_order_id": "el-M4-2026-11-30-ACT-in",
+      "extended_hours": false,
+      "limit_price": "44.54",
+      "order_class": "oto",
+      "qty": "1",
+      "side": "buy",
+      "stop_loss": {
+       "stop_price": "37.86"
+      },
+      "symbol": "ACT",
+      "time_in_force": "day",
+      "type": "limit"
+     },
+     "kind": "entry",
+     "symbol": "ACT"
+    },
+    {
+     "body": {
+      "client_order_id": "el-M4-2026-11-30-KRG-in",
+      "extended_hours": false,
+      "limit_price": "25.33",
+      "order_class": "oto",
+      "qty": "3",
+      "side": "buy",
+      "stop_loss": {
+       "stop_price": "21.53"
+      },
+      "symbol": "KRG",
+      "time_in_force": "day",
+      "type": "limit"
+     },
+     "kind": "entry",
+     "symbol": "KRG"
+    },
+    {
+     "body": {
+      "client_order_id": "el-M4-2026-11-30-APA-in",
+      "extended_hours": false,
+      "limit_price": "47.24",
+      "order_class": "oto",
+      "qty": "1",
+      "side": "buy",
+      "stop_loss": {
+       "stop_price": "40.15"
+      },
+      "symbol": "APA",
+      "time_in_force": "day",
+      "type": "limit"
+     },
+     "kind": "entry",
+     "symbol": "APA"
+    },
+    {
+     "body": {
+      "client_order_id": "el-M4-2026-11-30-WABC-in",
+      "extended_hours": false,
+      "limit_price": "58.37",
+      "order_class": "oto",
+      "qty": "1",
+      "side": "buy",
+      "stop_loss": {
+       "stop_price": "49.61"
+      },
+      "symbol": "WABC",
+      "time_in_force": "day",
+      "type": "limit"
+     },
+     "kind": "entry",
+     "symbol": "WABC"
+    }
+   ],
+   "rebalance": true,
+   "sent": [],
+   "weight": 0.3333333333333333
+  },
+  "M6": {
+   "rebalance": false
+  }
+ },
+ "written_utc": "2026-12-01T16:27:42.471602Z"
+}
