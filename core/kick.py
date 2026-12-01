@@ -30,7 +30,12 @@ JOBS = {"listen.yml": (dtime(3, 55), dtime(19, 30)),
 EVERY = {"dashboard.yml": [(dtime(9, 25), dtime(16, 45), 10), (dtime(5, 0), dtime(5, 30), 60)],
          "boom-short.yml": [(dtime(16, 45), dtime(18, 0), 300)],      # the evening settle, after the close
          "n1-screen.yml": [(dtime(3, 15), dtime(3, 45), 300)],        # N1B labels, every day (its cron skipped 2026-11-09)
-         "dir-llm.yml": [(dtime(4, 20), dtime(4, 50), 300)]}          # DIR-LLM's daily Gemini calls (stage=calls)
+         "dir-llm.yml": [(dtime(4, 20), dtime(4, 50), 300)],         # DIR-LLM's daily Gemini calls (stage=calls)
+         # the nightly jobs (after 10pm ET on trading nights): none of their crons fired on the night of 2026-11-30
+         "nx1-nightly.yml": [(dtime(22, 20), dtime(23, 50), 300)],
+         "m4-daily.yml": [(dtime(22, 35), dtime(23, 50), 300)],     # adaptive-nightly follows it (workflow_run)
+         "leads.yml": [(dtime(23, 45), dtime(23, 59, 59), 300)],    # P1/P2 need the night's articles to 23:30 ET
+         "registers.yml": [(dtime(23, 50), dtime(23, 59, 59), 300)]}
 
 
 def holidays(path=HOLIDAYS):

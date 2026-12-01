@@ -45,3 +45,13 @@ def test_boom_short_and_n1_screen_are_started():
     assert "boom-short.yml" in e
     s = K.due(_dt(2026, 11, 14, 3, 20, tzinfo=et), {}, set())       # a Saturday
     assert "n1-screen.yml" in s and "boom-short.yml" not in s
+
+
+def test_nightly_jobs_started_on_trading_nights_only():
+    mon_night = utc(2026, 12, 1, 4, 52)                  # Mon 11:52pm ET (EST)
+    assert kick.due(mon_night, {}, set()) == ["leads.yml", "registers.yml"]
+    assert kick.due(utc(2026, 12, 1, 3, 40), {}, set()) == ["nx1-nightly.yml", "m4-daily.yml"]      # 10:40pm ET
+    ran = {"nx1-nightly.yml": [utc(2026, 12, 1, 3, 21)]}
+    assert kick.due(utc(2026, 12, 1, 3, 40), ran, set()) == ["m4-daily.yml"]
+    assert kick.due(utc(2026, 12, 1, 3, 25), {}, set()) == ["nx1-nightly.yml"]     # 10:25pm ET
+    assert kick.due(utc(2026, 12, 6, 4, 52), {}, set()) == []                        # Saturday night
