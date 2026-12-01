@@ -43,6 +43,17 @@ jobs:
           uv venv --python 3.12.10 .venv
           uv pip install --python .venv/bin/python -r requirements.txt
 
+      - name: Start WIRE1's job if it isn't running (GitHub's crons for it fire hours late)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          h=$(TZ=America/New_York date +%H); dow=$(TZ=America/New_York date +%u)
+          if (( dow > 5 || 10#$h >= 17 )); then echo "after WIRE1's session and settlement"; exit 0; fi
+          n=$(gh run list -R "$REPO" --workflow wire1-live.yml --limit 20 --json status \
+            --jq '[.[] | select(.status == "queued" or .status == "in_progress" or .status == "pending" or .status == "waiting")] | length')
+          if [[ "$n" == "0" ]]; then gh workflow run wire1-live.yml -R "$REPO" --ref main && echo "WIRE1 started"; else echo "WIRE1 already running"; fi
+
       - name: Restore the state branch
         env:
           GH_TOKEN: ${{ github.token }}

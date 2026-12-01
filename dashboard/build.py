@@ -292,7 +292,7 @@ def wire1_books(st):
     """WIRE1 (research/prereg/WIRE1.md): NX3's model on wire releases at first sight, $500 a trade; arms HI (primary)
     and NX3."""
     root = st / "state-wire1" / "wire1"
-    sett = [x for x in (_json(f) for f in sorted((root / "settled").glob("*.json"))) if x]
+    sett = [x for x in (_json(f) for f in sorted((root / "settled").glob("*.json"))) if x and not x.get("excluded")]
     out = []
     for arm, name, note in (("HI", "WIRE1-HI", "NX3-HI's rule on press releases the moment they come out"),
                             ("NX3", "WIRE1-NX3", "NX3's rule on press releases the moment they come out")):
