@@ -1,23 +1,24 @@
 # $10,000 AI bot C: whole market, up to 5 stocks (paper, K4)
 
-Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-02 15:07 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
+Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-02 15:17 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
 
 | Book | Equity | Return | Closed trades | Won | Holding now |
 |---|---|---|---|---|---|
-| AI bot C (whole market, up to 5 stocks) | $6672.33 | -33.28% | 340 | 107 | long CBRS, long HUM, long MRNA, long PWR, long RKT |
-| Coin flip on C's picks | $7056.63 | -29.43% | 338 | 160 | short CBRS, long HUM, short MRNA, short PWR, short RKT |
-| C's prompt on Groq (K7) | $4631.62 | -53.68% | 706 | 175 | long CBRS, long COHR, long HUM, long PWR, long RIOT |
-| Coin flip on C-groq's picks | $8795.82 | -12.04% | 703 | 334 | short CBRS, long COHR, long HUM, long PWR, long RIOT |
-| C-groq's answers, acted on once a day (K8) | $8291.78 | -17.08% | 77 | 33 | long BE, long COHR, long MPWR, long PWR, long RIOT |
-| Coin flip on C-groq-slow's picks | $12870.29 | +28.70% | 77 | 48 | short BE, long COHR, short MPWR, long PWR, short RIOT |
-| C's answers, acted on once a day (K8) | $9205.26 | -7.95% | 67 | 36 | long BE, long COHR, long PLTR, long PWR, long TSEM |
-| Coin flip on C-slow's picks | $10908.33 | +9.08% | 66 | 36 | short BE, short COHR, long PLTR, short PWR, long TSEM |
-| Just hold SPY | $9643.41 | -3.57% | 0 | 0 | long SPY |
+| AI bot C (whole market, up to 5 stocks) | $6669.67 | -33.30% | 340 | 107 | long CBRS, long HUM, long MRNA, long PWR, long RKT |
+| Coin flip on C's picks | $7065.72 | -29.34% | 338 | 160 | short CBRS, long HUM, short MRNA, short PWR, short RKT |
+| C's prompt on Groq (K7) | $4627.05 | -53.73% | 706 | 175 | long CBRS, long COHR, long HUM, long PWR, long RIOT |
+| Coin flip on C-groq's picks | $8803.15 | -11.97% | 703 | 334 | short CBRS, long COHR, long HUM, long PWR, long RIOT |
+| C-groq's answers, acted on once a day (K8) | $8284.50 | -17.16% | 77 | 33 | long BE, long COHR, long MPWR, long PWR, long RIOT |
+| Coin flip on C-groq-slow's picks | $12875.73 | +28.76% | 77 | 48 | short BE, long COHR, short MPWR, long PWR, short RIOT |
+| C's answers, acted on once a day (K8) | $9207.35 | -7.93% | 67 | 36 | long BE, long COHR, long PLTR, long PWR, long TSEM |
+| Coin flip on C-slow's picks | $10915.83 | +9.16% | 66 | 36 | short BE, short COHR, long PLTR, short PWR, long TSEM |
+| Just hold SPY | $9644.46 | -3.56% | 0 | 0 | long SPY |
 
 ## C's decisions, newest first
 
 | Time (ET) | Wants | Trades | Why |
 |---|---|---|---|
+| 2026-12-02 15:17 | long CBRS, long HUM, long MRNA, long PWR, long RKT | none | Keeping current profitable positions. |
 | 2026-12-02 15:07 | long CBRS, long HUM, long MRNA, long PWR, long RKT | none | Maintaining current winning long positions as momentum persists. |
 | 2026-12-02 14:57 | long CBRS, long HUM, long MRNA, long PWR, long RKT | none | Keeping all current long positions as they show stable upward trends. |
 | 2026-12-02 14:47 | long CBRS, long HUM, long MRNA, long PWR, long RKT | bought ALAB @ $209.60; bought RKT @ $15.70 | Swapped short ALAB for long RKT, keeping current winning longs HUM, CBRS, MRNA, PWR. |
@@ -77,4 +78,3 @@ Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-02 15:0
 | 2026-12-01 12:17 | no answer, nothing changed | none | unreadable answer |
 | 2026-12-01 12:07 | no answer, nothing changed | none | unreadable answer |
 | 2026-12-01 11:57 | long BE, long CBRS, long COHR, long CRWV, long PLTR | sold APP @ $430.70; bought CRWV @ $52.23 | Maintaining strong AI-related positions (CBRS, BE, COHR, PLTR) and adding CRWV due to its significant AI news and strong daily performance, while selling APP to optimize for higher conviction plays. |
-| 2026-12-01 11:47 | no answer, nothing changed | none | unreadable answer |
