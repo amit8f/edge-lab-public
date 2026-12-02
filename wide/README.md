@@ -1,23 +1,24 @@
 # $10,000 AI bot C: whole market, up to 5 stocks (paper, K4)
 
-Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-02 10:17 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
+Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-02 10:27 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
 
 | Book | Equity | Return | Closed trades | Won | Holding now |
 |---|---|---|---|---|---|
-| AI bot C (whole market, up to 5 stocks) | $6834.39 | -31.66% | 332 | 106 | short ALAB, short CRDO, long MRNA, long PLTR, long PWR |
-| Coin flip on C's picks | $7272.05 | -27.28% | 330 | 157 | short ALAB, short CRDO, long MRNA, long PLTR, short PWR |
-| C's prompt on Groq (K7) | $4736.74 | -52.63% | 689 | 173 | long COHR, long MRNA, long PWR, long RKT, long WULF |
-| Coin flip on C-groq's picks | $8915.08 | -10.85% | 686 | 328 | long COHR, long MRNA, long PWR, long RKT, short WULF |
-| C-groq's answers, acted on once a day (K8) | $8135.10 | -18.65% | 77 | 33 | long BE, long COHR, long MPWR, long PWR, long RIOT |
-| Coin flip on C-groq-slow's picks | $12999.38 | +29.99% | 77 | 48 | short BE, long COHR, short MPWR, long PWR, short RIOT |
-| C's answers, acted on once a day (K8) | $9077.40 | -9.23% | 67 | 36 | long BE, long COHR, long PLTR, long PWR, long TSEM |
-| Coin flip on C-slow's picks | $10966.37 | +9.66% | 66 | 36 | short BE, short COHR, long PLTR, short PWR, long TSEM |
-| Just hold SPY | $9623.62 | -3.76% | 0 | 0 | long SPY |
+| AI bot C (whole market, up to 5 stocks) | $6879.51 | -31.20% | 332 | 106 | short ALAB, short CRDO, long MRNA, long PLTR, long PWR |
+| Coin flip on C's picks | $7335.09 | -26.65% | 330 | 157 | short ALAB, short CRDO, long MRNA, long PLTR, short PWR |
+| C's prompt on Groq (K7) | $4722.69 | -52.77% | 691 | 173 | short ALAB, long COHR, short CRDO, long MRNA, long PWR |
+| Coin flip on C-groq's picks | $8920.65 | -10.79% | 688 | 329 | short ALAB, long COHR, short CRDO, long MRNA, long PWR |
+| C-groq's answers, acted on once a day (K8) | $8078.80 | -19.21% | 77 | 33 | long BE, long COHR, long MPWR, long PWR, long RIOT |
+| Coin flip on C-groq-slow's picks | $13021.70 | +30.22% | 77 | 48 | short BE, long COHR, short MPWR, long PWR, short RIOT |
+| C's answers, acted on once a day (K8) | $8996.28 | -10.04% | 67 | 36 | long BE, long COHR, long PLTR, long PWR, long TSEM |
+| Coin flip on C-slow's picks | $10972.15 | +9.72% | 66 | 36 | short BE, short COHR, long PLTR, short PWR, long TSEM |
+| Just hold SPY | $9605.78 | -3.94% | 0 | 0 | long SPY |
 
 ## C's decisions, newest first
 
 | Time (ET) | Wants | Trades | Why |
 |---|---|---|---|
+| 2026-12-02 10:27 | short ALAB, short CRDO, long MRNA, long PLTR, long PWR | none | Maintaining all current positions due to strong prevailing trends. |
 | 2026-12-02 10:17 | short ALAB, short CRDO, long MRNA, long PLTR, long PWR | sold CBRS @ $117.38; sold COHR @ $258.36; sold ALAB @ $198.98; sold CRDO @ $107.62 | Swapped weak/flat positions for fresh short momentum in ALAB and CRDO, retaining top winners MRNA, PLTR, and PWR. |
 | 2026-12-02 10:07 | long CBRS, long COHR, long MRNA, long PLTR, long PWR | none | Maintaining current portfolio of 5 strong long positions. |
 | 2026-12-02 09:57 | long CBRS, long COHR, long MRNA, long PLTR, long PWR | sold RKT @ $15.79; bought CBRS @ $122.05 | Swapped out RKT for CBRS to capture stronger medium-term momentum while holding winning positions. |
@@ -77,4 +78,3 @@ Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-02 10:1
 | 2026-11-30 13:57 | long BE, long MU, long NET, long PANW, long WDC | none | Maintaining all existing long positions due to strong daily performance and positive hourly momentum across the board, with no clear reason to rotate out of any current holdings. |
 | 2026-11-30 13:47 | no answer, nothing changed | none | unreadable answer |
 | 2026-11-30 13:37 | no answer, nothing changed | none | unreadable answer |
-| 2026-11-30 13:27 | no answer, nothing changed | none | unreadable answer |
