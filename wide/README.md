@@ -1,23 +1,24 @@
 # $10,000 AI bot C: whole market, up to 5 stocks (paper, K4)
 
-Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-02 09:47 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
+Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-02 09:57 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
 
 | Book | Equity | Return | Closed trades | Won | Holding now |
 |---|---|---|---|---|---|
-| AI bot C (whole market, up to 5 stocks) | $6917.78 | -30.82% | 329 | 105 | long COHR, long MRNA, long PLTR, long PWR, long RKT |
-| Coin flip on C's picks | $7389.17 | -26.11% | 327 | 156 | long COHR, long MRNA, long PLTR, short PWR, long RKT |
-| C's prompt on Groq (K7) | $4790.54 | -52.09% | 687 | 173 | long COHR, long MRNA, short NVDA, long PWR, long RKT |
-| Coin flip on C-groq's picks | $8998.48 | -10.02% | 684 | 328 | long COHR, long MRNA, short NVDA, long PWR, long RKT |
-| C-groq's answers, acted on once a day (K8) | $8183.18 | -18.17% | 77 | 33 | long BE, long COHR, long MPWR, long PWR, long RIOT |
-| Coin flip on C-groq-slow's picks | $13039.66 | +30.40% | 77 | 48 | short BE, long COHR, short MPWR, long PWR, short RIOT |
-| C's answers, acted on once a day (K8) | $9145.71 | -8.54% | 67 | 36 | long BE, long COHR, long PLTR, long PWR, long TSEM |
-| Coin flip on C-slow's picks | $10951.90 | +9.52% | 66 | 36 | short BE, short COHR, long PLTR, short PWR, long TSEM |
-| Just hold SPY | $9632.54 | -3.67% | 0 | 0 | long SPY |
+| AI bot C (whole market, up to 5 stocks) | $6964.16 | -30.36% | 330 | 105 | long CBRS, long COHR, long MRNA, long PLTR, long PWR |
+| Coin flip on C's picks | $7396.03 | -26.04% | 328 | 156 | long CBRS, long COHR, long MRNA, long PLTR, short PWR |
+| C's prompt on Groq (K7) | $4814.20 | -51.86% | 688 | 173 | long CBRS, long COHR, long MRNA, long PWR, long RKT |
+| Coin flip on C-groq's picks | $9042.20 | -9.58% | 685 | 328 | long CBRS, long COHR, long MRNA, long PWR, long RKT |
+| C-groq's answers, acted on once a day (K8) | $8288.15 | -17.12% | 77 | 33 | long BE, long COHR, long MPWR, long PWR, long RIOT |
+| Coin flip on C-groq-slow's picks | $12976.81 | +29.77% | 77 | 48 | short BE, long COHR, short MPWR, long PWR, short RIOT |
+| C's answers, acted on once a day (K8) | $9240.53 | -7.59% | 67 | 36 | long BE, long COHR, long PLTR, long PWR, long TSEM |
+| Coin flip on C-slow's picks | $10917.74 | +9.18% | 66 | 36 | short BE, short COHR, long PLTR, short PWR, long TSEM |
+| Just hold SPY | $9650.90 | -3.49% | 0 | 0 | long SPY |
 
 ## C's decisions, newest first
 
 | Time (ET) | Wants | Trades | Why |
 |---|---|---|---|
+| 2026-12-02 09:57 | long CBRS, long COHR, long MRNA, long PLTR, long PWR | sold RKT @ $15.79; bought CBRS @ $122.05 | Swapped out RKT for CBRS to capture stronger medium-term momentum while holding winning positions. |
 | 2026-12-02 09:47 | long COHR, long MRNA, long PLTR, long PWR, long RKT | sold BE @ $222.00; sold TSEM @ $142.29; bought MRNA @ $252.35; bought RKT @ $15.96 | Rotated out of underperforming positions into S&P 500 addition RKT and catalyst MRNA while keeping top momentum holds. |
 | 2026-12-01 15:59 | no answer, nothing changed | none | unreadable answer |
 | 2026-12-01 15:57 | long BE, long COHR, long PLTR, long PWR, long TSEM | sold CBRS @ $116.48; sold NBIS @ $103.57; bought PWR @ $652.39; bought TSEM @ $148.59 | Maintaining strong long positions in BE, COHR, and PLTR due to positive news and momentum. Selling CBRS and NBIS due to fading momentum and hourly pullbacks. Initiating new long positions in TSEM and PWR, which show strong daily performance and consistent upward hourly trends. |
@@ -77,4 +78,3 @@ Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-02 09:4
 | 2026-11-30 13:27 | no answer, nothing changed | none | unreadable answer |
 | 2026-11-30 13:17 | no answer, nothing changed | none | unreadable answer |
 | 2026-11-30 13:07 | no answer, nothing changed | none | unreadable answer |
-| 2026-11-30 12:57 | no answer, nothing changed | none | unreadable answer |
