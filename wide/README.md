@@ -1,23 +1,24 @@
 # $10,000 AI bot C: whole market, up to 5 stocks (paper, K4)
 
-Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-02 10:07 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
+Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-02 10:17 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
 
 | Book | Equity | Return | Closed trades | Won | Holding now |
 |---|---|---|---|---|---|
-| AI bot C (whole market, up to 5 stocks) | $6918.74 | -30.81% | 330 | 105 | long CBRS, long COHR, long MRNA, long PLTR, long PWR |
-| Coin flip on C's picks | $7335.77 | -26.64% | 328 | 156 | long CBRS, long COHR, long MRNA, long PLTR, short PWR |
-| C's prompt on Groq (K7) | $4780.15 | -52.20% | 689 | 173 | long COHR, long MRNA, long PWR, long RKT, long WULF |
-| Coin flip on C-groq's picks | $8979.00 | -10.21% | 686 | 328 | long COHR, long MRNA, long PWR, long RKT, short WULF |
-| C-groq's answers, acted on once a day (K8) | $8221.27 | -17.79% | 77 | 33 | long BE, long COHR, long MPWR, long PWR, long RIOT |
-| Coin flip on C-groq-slow's picks | $13007.10 | +30.07% | 77 | 48 | short BE, long COHR, short MPWR, long PWR, short RIOT |
-| C's answers, acted on once a day (K8) | $9170.77 | -8.29% | 67 | 36 | long BE, long COHR, long PLTR, long PWR, long TSEM |
-| Coin flip on C-slow's picks | $10925.85 | +9.26% | 66 | 36 | short BE, short COHR, long PLTR, short PWR, long TSEM |
-| Just hold SPY | $9637.75 | -3.62% | 0 | 0 | long SPY |
+| AI bot C (whole market, up to 5 stocks) | $6834.39 | -31.66% | 332 | 106 | short ALAB, short CRDO, long MRNA, long PLTR, long PWR |
+| Coin flip on C's picks | $7272.05 | -27.28% | 330 | 157 | short ALAB, short CRDO, long MRNA, long PLTR, short PWR |
+| C's prompt on Groq (K7) | $4736.74 | -52.63% | 689 | 173 | long COHR, long MRNA, long PWR, long RKT, long WULF |
+| Coin flip on C-groq's picks | $8915.08 | -10.85% | 686 | 328 | long COHR, long MRNA, long PWR, long RKT, short WULF |
+| C-groq's answers, acted on once a day (K8) | $8135.10 | -18.65% | 77 | 33 | long BE, long COHR, long MPWR, long PWR, long RIOT |
+| Coin flip on C-groq-slow's picks | $12999.38 | +29.99% | 77 | 48 | short BE, long COHR, short MPWR, long PWR, short RIOT |
+| C's answers, acted on once a day (K8) | $9077.40 | -9.23% | 67 | 36 | long BE, long COHR, long PLTR, long PWR, long TSEM |
+| Coin flip on C-slow's picks | $10966.37 | +9.66% | 66 | 36 | short BE, short COHR, long PLTR, short PWR, long TSEM |
+| Just hold SPY | $9623.62 | -3.76% | 0 | 0 | long SPY |
 
 ## C's decisions, newest first
 
 | Time (ET) | Wants | Trades | Why |
 |---|---|---|---|
+| 2026-12-02 10:17 | short ALAB, short CRDO, long MRNA, long PLTR, long PWR | sold CBRS @ $117.38; sold COHR @ $258.36; sold ALAB @ $198.98; sold CRDO @ $107.62 | Swapped weak/flat positions for fresh short momentum in ALAB and CRDO, retaining top winners MRNA, PLTR, and PWR. |
 | 2026-12-02 10:07 | long CBRS, long COHR, long MRNA, long PLTR, long PWR | none | Maintaining current portfolio of 5 strong long positions. |
 | 2026-12-02 09:57 | long CBRS, long COHR, long MRNA, long PLTR, long PWR | sold RKT @ $15.79; bought CBRS @ $122.05 | Swapped out RKT for CBRS to capture stronger medium-term momentum while holding winning positions. |
 | 2026-12-02 09:47 | long COHR, long MRNA, long PLTR, long PWR, long RKT | sold BE @ $222.00; sold TSEM @ $142.29; bought MRNA @ $252.35; bought RKT @ $15.96 | Rotated out of underperforming positions into S&P 500 addition RKT and catalyst MRNA while keeping top momentum holds. |
@@ -77,4 +78,3 @@ Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-02 10:0
 | 2026-11-30 13:47 | no answer, nothing changed | none | unreadable answer |
 | 2026-11-30 13:37 | no answer, nothing changed | none | unreadable answer |
 | 2026-11-30 13:27 | no answer, nothing changed | none | unreadable answer |
-| 2026-11-30 13:17 | no answer, nothing changed | none | unreadable answer |
