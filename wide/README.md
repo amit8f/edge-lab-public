@@ -1,23 +1,24 @@
 # $10,000 AI bot C: whole market, up to 5 stocks (paper, K4)
 
-Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-02 10:27 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
+Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-02 10:37 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
 
 | Book | Equity | Return | Closed trades | Won | Holding now |
 |---|---|---|---|---|---|
-| AI bot C (whole market, up to 5 stocks) | $6879.51 | -31.20% | 332 | 106 | short ALAB, short CRDO, long MRNA, long PLTR, long PWR |
-| Coin flip on C's picks | $7335.09 | -26.65% | 330 | 157 | short ALAB, short CRDO, long MRNA, long PLTR, short PWR |
-| C's prompt on Groq (K7) | $4722.69 | -52.77% | 691 | 173 | short ALAB, long COHR, short CRDO, long MRNA, long PWR |
-| Coin flip on C-groq's picks | $8920.65 | -10.79% | 688 | 329 | short ALAB, long COHR, short CRDO, long MRNA, long PWR |
-| C-groq's answers, acted on once a day (K8) | $8078.80 | -19.21% | 77 | 33 | long BE, long COHR, long MPWR, long PWR, long RIOT |
-| Coin flip on C-groq-slow's picks | $13021.70 | +30.22% | 77 | 48 | short BE, long COHR, short MPWR, long PWR, short RIOT |
-| C's answers, acted on once a day (K8) | $8996.28 | -10.04% | 67 | 36 | long BE, long COHR, long PLTR, long PWR, long TSEM |
-| Coin flip on C-slow's picks | $10972.15 | +9.72% | 66 | 36 | short BE, short COHR, long PLTR, short PWR, long TSEM |
-| Just hold SPY | $9605.78 | -3.94% | 0 | 0 | long SPY |
+| AI bot C (whole market, up to 5 stocks) | $6840.81 | -31.59% | 332 | 106 | short ALAB, short CRDO, long MRNA, long PLTR, long PWR |
+| Coin flip on C's picks | $7275.00 | -27.25% | 330 | 157 | short ALAB, short CRDO, long MRNA, long PLTR, short PWR |
+| C's prompt on Groq (K7) | $4700.47 | -53.00% | 693 | 173 | long COHR, long MRNA, long PWR, long RKT |
+| Coin flip on C-groq's picks | $8877.73 | -11.22% | 690 | 329 | long COHR, long MRNA, long PWR, long RKT |
+| C-groq's answers, acted on once a day (K8) | $8139.62 | -18.60% | 77 | 33 | long BE, long COHR, long MPWR, long PWR, long RIOT |
+| Coin flip on C-groq-slow's picks | $13021.26 | +30.21% | 77 | 48 | short BE, long COHR, short MPWR, long PWR, short RIOT |
+| C's answers, acted on once a day (K8) | $9053.10 | -9.47% | 67 | 36 | long BE, long COHR, long PLTR, long PWR, long TSEM |
+| Coin flip on C-slow's picks | $10924.66 | +9.25% | 66 | 36 | short BE, short COHR, long PLTR, short PWR, long TSEM |
+| Just hold SPY | $9610.86 | -3.89% | 0 | 0 | long SPY |
 
 ## C's decisions, newest first
 
 | Time (ET) | Wants | Trades | Why |
 |---|---|---|---|
+| 2026-12-02 10:37 | short ALAB, short CRDO, long MRNA, long PLTR, long PWR | none | Maintaining current portfolio of 2 shorts and 3 longs. |
 | 2026-12-02 10:27 | short ALAB, short CRDO, long MRNA, long PLTR, long PWR | none | Maintaining all current positions due to strong prevailing trends. |
 | 2026-12-02 10:17 | short ALAB, short CRDO, long MRNA, long PLTR, long PWR | sold CBRS @ $117.38; sold COHR @ $258.36; sold ALAB @ $198.98; sold CRDO @ $107.62 | Swapped weak/flat positions for fresh short momentum in ALAB and CRDO, retaining top winners MRNA, PLTR, and PWR. |
 | 2026-12-02 10:07 | long CBRS, long COHR, long MRNA, long PLTR, long PWR | none | Maintaining current portfolio of 5 strong long positions. |
@@ -77,4 +78,3 @@ Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-02 10:2
 | 2026-11-30 14:07 | long BE, long MU, long NET, long PANW, long WDC | none | Maintaining all existing long positions due to strong daily performance and positive momentum across the board, with no compelling reason to rotate into new names at this time. |
 | 2026-11-30 13:57 | long BE, long MU, long NET, long PANW, long WDC | none | Maintaining all existing long positions due to strong daily performance and positive hourly momentum across the board, with no clear reason to rotate out of any current holdings. |
 | 2026-11-30 13:47 | no answer, nothing changed | none | unreadable answer |
-| 2026-11-30 13:37 | no answer, nothing changed | none | unreadable answer |
