@@ -14,9 +14,11 @@ from pathlib import Path
 from tracks.news import llm
 
 HISTORY = 15
-# free models, each with its own daily quota, tried in order
-GROQ_MODELS = ("openai/gpt-oss-120b", "moonshotai/kimi-k2-instruct", "qwen/qwen3-32b", "llama-3.3-70b-versatile")
-GEMINI_MODELS = ("gemini-2.5-flash", "gemini-2.5-flash-lite")
+# free models, each with its own daily quota, tried in order. 2026-12-02: Groq removed kimi-k2-instruct, qwen3-32b and
+# llama-3.3-70b-versatile (404) and Google gemini-2.5-flash-lite, so the loops ran out after 2 trials; these are the
+# names the scouts use today (adaptive/scouts.py). gpt-oss-120b is often spent by K7 (ai_wide) first.
+GROQ_MODELS = ("openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-20b")
+GEMINI_MODELS = ("gemini-3-flash-preview", "gemini-3.5-flash-lite", "gemini-2.5-flash")
 
 
 def prompt(program, src, trials):
