@@ -1,23 +1,24 @@
 # $10,000 AI bot C: whole market, up to 5 stocks (paper, K4)
 
-Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-02 13:07 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
+Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-02 13:17 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
 
 | Book | Equity | Return | Closed trades | Won | Holding now |
 |---|---|---|---|---|---|
-| AI bot C (whole market, up to 5 stocks) | $6749.60 | -32.50% | 335 | 107 | short ALAB, long CHTR, long MRNA, long OKTA, long PWR |
-| Coin flip on C's picks | $7161.07 | -28.39% | 333 | 158 | short ALAB, long CHTR, long MRNA, short OKTA, short PWR |
-| C's prompt on Groq (K7) | $4669.31 | -53.31% | 699 | 175 | long CHTR, long COHR, long MRNA, long PWR, long RIOT |
-| Coin flip on C-groq's picks | $8830.50 | -11.70% | 696 | 332 | short CHTR, long COHR, long MRNA, long PWR, long RIOT |
-| C-groq's answers, acted on once a day (K8) | $8233.87 | -17.66% | 77 | 33 | long BE, long COHR, long MPWR, long PWR, long RIOT |
-| Coin flip on C-groq-slow's picks | $12890.47 | +28.90% | 77 | 48 | short BE, long COHR, short MPWR, long PWR, short RIOT |
-| C's answers, acted on once a day (K8) | $9166.63 | -8.33% | 67 | 36 | long BE, long COHR, long PLTR, long PWR, long TSEM |
-| Coin flip on C-slow's picks | $10921.76 | +9.22% | 66 | 36 | short BE, short COHR, long PLTR, short PWR, long TSEM |
-| Just hold SPY | $9642.83 | -3.57% | 0 | 0 | long SPY |
+| AI bot C (whole market, up to 5 stocks) | $6719.85 | -32.80% | 335 | 107 | short ALAB, long CHTR, long MRNA, long OKTA, long PWR |
+| Coin flip on C's picks | $7119.19 | -28.81% | 333 | 158 | short ALAB, long CHTR, long MRNA, short OKTA, short PWR |
+| C's prompt on Groq (K7) | $4661.77 | -53.38% | 699 | 175 | long CHTR, long COHR, long MRNA, long PWR, long RIOT |
+| Coin flip on C-groq's picks | $8834.06 | -11.66% | 696 | 332 | short CHTR, long COHR, long MRNA, long PWR, long RIOT |
+| C-groq's answers, acted on once a day (K8) | $8238.38 | -17.62% | 77 | 33 | long BE, long COHR, long MPWR, long PWR, long RIOT |
+| Coin flip on C-groq-slow's picks | $12885.53 | +28.86% | 77 | 48 | short BE, long COHR, short MPWR, long PWR, short RIOT |
+| C's answers, acted on once a day (K8) | $9180.36 | -8.20% | 67 | 36 | long BE, long COHR, long PLTR, long PWR, long TSEM |
+| Coin flip on C-slow's picks | $10921.24 | +9.21% | 66 | 36 | short BE, short COHR, long PLTR, short PWR, long TSEM |
+| Just hold SPY | $9643.41 | -3.57% | 0 | 0 | long SPY |
 
 ## C's decisions, newest first
 
 | Time (ET) | Wants | Trades | Why |
 |---|---|---|---|
+| 2026-12-02 13:17 | short ALAB, long CHTR, long MRNA, long OKTA, long PWR | none | Maintained existing positions in ALAB, OKTA, PWR, MRNA, and CHTR. |
 | 2026-12-02 13:07 | short ALAB, long CHTR, long MRNA, long OKTA, long PWR | none | Maintaining current portfolio configuration with strong performers and existing short. |
 | 2026-12-02 12:57 | short ALAB, long CHTR, long MRNA, long OKTA, long PWR | sold WULF @ $13.28; bought OKTA @ $214.37 | Maintaining strong long positions in PWR, CHTR, MRNA, adding OKTA on earnings, and keeping the short on ALAB. |
 | 2026-12-02 12:47 | short ALAB, long CHTR, long MRNA, long PWR, long WULF | none | Maintaining current portfolio positions as trends remain intact. |
@@ -77,4 +78,3 @@ Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-02 13:0
 | 2026-12-01 10:17 | long APP, long BE, long CBRS, long COHR, long PLTR | sold MU @ $690.76; sold NET @ $331.36; bought APP @ $432.12; bought COHR @ $254.88 | Maintaining strong momentum plays BE, CBRS, and PLTR, while selling MU and NET to open new long positions in APP and COHR based on positive news and strong price action in the AI sector. |
 | 2026-12-01 10:07 | long BE, long CBRS, long MU, long NET, long PLTR | sold STX @ $561.13; bought PLTR @ $177.06 | Maintaining strong momentum plays BE, CBRS, MU, and NET, while adding PLTR due to its significant positive news and strong daily performance, replacing STX which showed weaker recent momentum. |
 | 2026-12-01 09:57 | long BE, long CBRS, long MU, long NET, long STX | sold WDC @ $326.84; bought BE @ $226.26 | Maintaining profitable long positions in CBRS, MU, NET, and STX due to continued positive momentum, and adding a new long position in BE based on strong news and significant price surge. |
-| 2026-12-01 09:47 | long CBRS, long MU, long NET, long STX, long WDC | sold PANW @ $396.26; bought CBRS @ $121.93 | Maintaining existing profitable long positions in MU, NET, STX, and WDC due to continued positive momentum. Selling PANW due to negative price action today and recent hourly weakness. Initiating a new long position in CBRS based on strong positive news and significant price surge. |
