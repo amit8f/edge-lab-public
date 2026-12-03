@@ -1,23 +1,24 @@
 # $10,000 AI bot C: whole market, up to 5 stocks (paper, K4)
 
-Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-03 14:07 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
+Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-03 14:17 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
 
 | Book | Equity | Return | Closed trades | Won | Holding now |
 |---|---|---|---|---|---|
-| AI bot C (whole market, up to 5 stocks) | $6706.34 | -32.94% | 347 | 109 | long CRWD, long IONQ, long NET, long PANW, long ZS |
-| Coin flip on C's picks | $7296.18 | -27.04% | 345 | 164 | long CRWD, short IONQ, long NET, long PANW, long ZS |
-| C's prompt on Groq (K7) | $4668.23 | -53.32% | 726 | 184 | long CRWD, long IONQ, long NET, long PANW, long ZS |
-| Coin flip on C-groq's picks | $8365.43 | -16.35% | 723 | 343 | long CRWD, short IONQ, long NET, short PANW, short ZS |
-| C-groq's answers, acted on once a day (K8) | $8238.93 | -17.61% | 79 | 33 | long COHR, long HUM, long MRNA, long PWR, long RIOT |
-| Coin flip on C-groq-slow's picks | $13017.99 | +30.18% | 79 | 50 | long COHR, long HUM, long MRNA, long PWR, short RIOT |
-| C's answers, acted on once a day (K8) | $9141.16 | -8.59% | 71 | 37 | long CBRS, long HUM, long MRNA, long PWR, long RKT |
-| Coin flip on C-slow's picks | $10599.81 | +6.00% | 70 | 38 | short CBRS, short HUM, long MRNA, short PWR, long RKT |
-| Just hold SPY | $9618.87 | -3.81% | 0 | 0 | long SPY |
+| AI bot C (whole market, up to 5 stocks) | $6699.14 | -33.01% | 347 | 109 | long CRWD, long IONQ, long NET, long PANW, long ZS |
+| Coin flip on C's picks | $7308.02 | -26.92% | 345 | 164 | long CRWD, short IONQ, long NET, long PANW, long ZS |
+| C's prompt on Groq (K7) | $4663.17 | -53.37% | 726 | 184 | long CRWD, long IONQ, long NET, long PANW, long ZS |
+| Coin flip on C-groq's picks | $8376.52 | -16.23% | 723 | 343 | long CRWD, short IONQ, long NET, short PANW, short ZS |
+| C-groq's answers, acted on once a day (K8) | $8223.64 | -17.76% | 79 | 33 | long COHR, long HUM, long MRNA, long PWR, long RIOT |
+| Coin flip on C-groq-slow's picks | $13016.23 | +30.16% | 79 | 50 | long COHR, long HUM, long MRNA, long PWR, short RIOT |
+| C's answers, acted on once a day (K8) | $9133.53 | -8.66% | 71 | 37 | long CBRS, long HUM, long MRNA, long PWR, long RKT |
+| Coin flip on C-slow's picks | $10624.01 | +6.24% | 70 | 38 | short CBRS, short HUM, long MRNA, short PWR, long RKT |
+| Just hold SPY | $9617.89 | -3.82% | 0 | 0 | long SPY |
 
 ## C's decisions, newest first
 
 | Time (ET) | Wants | Trades | Why |
 |---|---|---|---|
+| 2026-12-03 14:17 | long CRWD, long IONQ, long NET, long PANW, long ZS | none | Holding all five existing long positions which show strong momentum. |
 | 2026-12-03 14:07 | long CRWD, long IONQ, long NET, long PANW, long ZS | none | Maintaining existing high-performing long positions in cybersecurity and tech momentum. |
 | 2026-12-03 13:57 | long CRWD, long IONQ, long NET, long PANW, long ZS | none | Maintaining current winning portfolio of long positions in top performing tech and cybersecurity stocks. |
 | 2026-12-03 13:47 | long CRWD, long IONQ, long NET, long PANW, long ZS | none | Maintaining all current long positions as they continue to exhibit strong relative strength and positive momentum. |
@@ -77,4 +78,3 @@ Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-03 14:0
 | 2026-12-02 11:17 | short ALAB, short CRDO, long MRNA, long PLTR, long PWR | none | Maintaining current portfolio as positions align with strong trending direction. |
 | 2026-12-02 11:07 | short ALAB, short CRDO, long MRNA, long PLTR, long PWR | none | Maintaining current positions as they align with existing short-term momentum trends. |
 | 2026-12-02 10:57 | short ALAB, short CRDO, long MRNA, long PLTR, long PWR | none | Maintaining existing positions with strong trends and momentum. |
-| 2026-12-02 10:47 | short ALAB, short CRDO, long MRNA, long PLTR, long PWR | none | Maintain current winning book of 5 positions capitalizing on strong trends. |
