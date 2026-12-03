@@ -1,23 +1,24 @@
 # $10,000 AI bot C: whole market, up to 5 stocks (paper, K4)
 
-Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-03 12:07 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
+Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-03 12:17 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
 
 | Book | Equity | Return | Closed trades | Won | Holding now |
 |---|---|---|---|---|---|
-| AI bot C (whole market, up to 5 stocks) | $6767.76 | -32.32% | 346 | 109 | long CRWD, long NET, long OKTA, long PANW, long ZS |
-| Coin flip on C's picks | $7427.98 | -25.72% | 344 | 164 | long CRWD, long NET, long OKTA, long PANW, long ZS |
-| C's prompt on Groq (K7) | $4641.95 | -53.58% | 722 | 181 | long CRWD, short MSTR, long NET, long PANW, long ZS |
-| Coin flip on C-groq's picks | $8503.48 | -14.97% | 719 | 341 | long CRWD, long MSTR, long NET, short PANW, short ZS |
-| C-groq's answers, acted on once a day (K8) | $8271.05 | -17.29% | 79 | 33 | long COHR, long HUM, long MRNA, long PWR, long RIOT |
-| Coin flip on C-groq-slow's picks | $12915.44 | +29.15% | 79 | 50 | long COHR, long HUM, long MRNA, long PWR, short RIOT |
-| C's answers, acted on once a day (K8) | $9096.59 | -9.03% | 71 | 37 | long CBRS, long HUM, long MRNA, long PWR, long RKT |
-| Coin flip on C-slow's picks | $10510.91 | +5.11% | 70 | 38 | short CBRS, short HUM, long MRNA, short PWR, long RKT |
+| AI bot C (whole market, up to 5 stocks) | $6774.56 | -32.25% | 346 | 109 | long CRWD, long NET, long OKTA, long PANW, long ZS |
+| Coin flip on C's picks | $7435.44 | -25.65% | 344 | 164 | long CRWD, long NET, long OKTA, long PANW, long ZS |
+| C's prompt on Groq (K7) | $4645.75 | -53.54% | 722 | 181 | long CRWD, short MSTR, long NET, long PANW, long ZS |
+| Coin flip on C-groq's picks | $8500.42 | -15.00% | 719 | 341 | long CRWD, long MSTR, long NET, short PANW, short ZS |
+| C-groq's answers, acted on once a day (K8) | $8254.20 | -17.46% | 79 | 33 | long COHR, long HUM, long MRNA, long PWR, long RIOT |
+| Coin flip on C-groq-slow's picks | $12900.96 | +29.01% | 79 | 50 | long COHR, long HUM, long MRNA, long PWR, short RIOT |
+| C's answers, acted on once a day (K8) | $9099.51 | -9.00% | 71 | 37 | long CBRS, long HUM, long MRNA, long PWR, long RKT |
+| Coin flip on C-slow's picks | $10530.52 | +5.31% | 70 | 38 | short CBRS, short HUM, long MRNA, short PWR, long RKT |
 | Just hold SPY | $9630.39 | -3.70% | 0 | 0 | long SPY |
 
 ## C's decisions, newest first
 
 | Time (ET) | Wants | Trades | Why |
 |---|---|---|---|
+| 2026-12-03 12:17 | long CRWD, long NET, long OKTA, long PANW, long ZS | none | Maintaining all five profitable tech and cybersecurity long positions. |
 | 2026-12-03 12:07 | long CRWD, long NET, long OKTA, long PANW, long ZS | none | Maintaining all five current winning positions as cybersecurity and cloud momentum continues. |
 | 2026-12-03 11:57 | long CRWD, long NET, long OKTA, long PANW, long ZS | none | Maintaining current strong-performing cybersecurity long positions. |
 | 2026-12-03 11:47 | long CRWD, long NET, long OKTA, long PANW, long ZS | none | Maintaining current high-performing long positions in cybersecurity momentum leaders. |
@@ -77,4 +78,3 @@ Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-03 12:0
 | 2026-12-01 15:47 | no answer, nothing changed | none | unreadable answer |
 | 2026-12-01 15:37 | no answer, nothing changed | none | unreadable answer |
 | 2026-12-01 15:27 | long BE, long CBRS, long COHR, long NBIS, long PLTR | none | Maintaining all existing long positions due to strong positive news, significant daily gains, and continued upward momentum, particularly in AI-related stocks. |
-| 2026-12-01 15:17 | no answer, nothing changed | none | unreadable answer |
