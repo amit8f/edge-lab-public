@@ -1,23 +1,24 @@
 # $10,000 AI bot C: whole market, up to 5 stocks (paper, K4)
 
-Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-03 12:17 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
+Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-03 12:27 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
 
 | Book | Equity | Return | Closed trades | Won | Holding now |
 |---|---|---|---|---|---|
-| AI bot C (whole market, up to 5 stocks) | $6774.56 | -32.25% | 346 | 109 | long CRWD, long NET, long OKTA, long PANW, long ZS |
-| Coin flip on C's picks | $7435.44 | -25.65% | 344 | 164 | long CRWD, long NET, long OKTA, long PANW, long ZS |
-| C's prompt on Groq (K7) | $4645.75 | -53.54% | 722 | 181 | long CRWD, short MSTR, long NET, long PANW, long ZS |
-| Coin flip on C-groq's picks | $8500.42 | -15.00% | 719 | 341 | long CRWD, long MSTR, long NET, short PANW, short ZS |
-| C-groq's answers, acted on once a day (K8) | $8254.20 | -17.46% | 79 | 33 | long COHR, long HUM, long MRNA, long PWR, long RIOT |
-| Coin flip on C-groq-slow's picks | $12900.96 | +29.01% | 79 | 50 | long COHR, long HUM, long MRNA, long PWR, short RIOT |
-| C's answers, acted on once a day (K8) | $9099.51 | -9.00% | 71 | 37 | long CBRS, long HUM, long MRNA, long PWR, long RKT |
-| Coin flip on C-slow's picks | $10530.52 | +5.31% | 70 | 38 | short CBRS, short HUM, long MRNA, short PWR, long RKT |
-| Just hold SPY | $9630.39 | -3.70% | 0 | 0 | long SPY |
+| AI bot C (whole market, up to 5 stocks) | $6763.40 | -32.37% | 346 | 109 | long CRWD, long NET, long OKTA, long PANW, long ZS |
+| Coin flip on C's picks | $7423.19 | -25.77% | 344 | 164 | long CRWD, long NET, long OKTA, long PANW, long ZS |
+| C's prompt on Groq (K7) | $4643.21 | -53.57% | 722 | 181 | long CRWD, short MSTR, long NET, long PANW, long ZS |
+| Coin flip on C-groq's picks | $8486.91 | -15.13% | 719 | 341 | long CRWD, long MSTR, long NET, short PANW, short ZS |
+| C-groq's answers, acted on once a day (K8) | $8235.15 | -17.65% | 79 | 33 | long COHR, long HUM, long MRNA, long PWR, long RIOT |
+| Coin flip on C-groq-slow's picks | $12895.64 | +28.96% | 79 | 50 | long COHR, long HUM, long MRNA, long PWR, short RIOT |
+| C's answers, acted on once a day (K8) | $9087.46 | -9.13% | 71 | 37 | long CBRS, long HUM, long MRNA, long PWR, long RKT |
+| Coin flip on C-slow's picks | $10519.45 | +5.19% | 70 | 38 | short CBRS, short HUM, long MRNA, short PWR, long RKT |
+| Just hold SPY | $9635.41 | -3.65% | 0 | 0 | long SPY |
 
 ## C's decisions, newest first
 
 | Time (ET) | Wants | Trades | Why |
 |---|---|---|---|
+| 2026-12-03 12:27 | long CRWD, long NET, long OKTA, long PANW, long ZS | none | Maintaining all current long positions in high-performing cybersecurity equities. |
 | 2026-12-03 12:17 | long CRWD, long NET, long OKTA, long PANW, long ZS | none | Maintaining all five profitable tech and cybersecurity long positions. |
 | 2026-12-03 12:07 | long CRWD, long NET, long OKTA, long PANW, long ZS | none | Maintaining all five current winning positions as cybersecurity and cloud momentum continues. |
 | 2026-12-03 11:57 | long CRWD, long NET, long OKTA, long PANW, long ZS | none | Maintaining current strong-performing cybersecurity long positions. |
@@ -77,4 +78,3 @@ Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-03 12:1
 | 2026-12-01 15:57 | long BE, long COHR, long PLTR, long PWR, long TSEM | sold CBRS @ $116.48; sold NBIS @ $103.57; bought PWR @ $652.39; bought TSEM @ $148.59 | Maintaining strong long positions in BE, COHR, and PLTR due to positive news and momentum. Selling CBRS and NBIS due to fading momentum and hourly pullbacks. Initiating new long positions in TSEM and PWR, which show strong daily performance and consistent upward hourly trends. |
 | 2026-12-01 15:47 | no answer, nothing changed | none | unreadable answer |
 | 2026-12-01 15:37 | no answer, nothing changed | none | unreadable answer |
-| 2026-12-01 15:27 | long BE, long CBRS, long COHR, long NBIS, long PLTR | none | Maintaining all existing long positions due to strong positive news, significant daily gains, and continued upward momentum, particularly in AI-related stocks. |
