@@ -55,3 +55,23 @@ control NW t >= 2 on daily means (PROTOCOL rule 25). A and C reported.
 The long side carries history's profit, but 3 vs 5 names at the same money changes the mean little and the swing by
 about 1/sqrt(5/3), so B's t rises about 25% over A's. From ENS's 1.65 on both sides, a long-only t near 1.5-2.
 P(primary passes) about 0.3.
+
+## Result (2026-12-03, run 47195453048): FAILED
+
+`research/results/LONGENS5/LONGENS5_result.json`, 2019-01 to 2025-09, NXM-ENS longs only, flat costs:
+
+| Book | Trades | Net per trade | % a day | Total % of $5,000 | Daily swing | Own t | vs random t |
+|---|---|---|---|---|---|---|---|
+| A (3 x $500) | 4,216 | +0.143% | +0.038% | +60.2% | 1.19% | 1.16 | 3.41 |
+| B (5 x $300) | 6,132 | -0.009% | -0.002% | -3.4% | 0.92% | -0.08 | 6.48 |
+| C (5 x $500) | 6,132 | +0.092% | +0.036% | +56.5% | 1.53% | 0.84 | 6.46 |
+
+B's own t is -0.08 (needs >= 2 and above A's 1.16), and B minus A per day is -0.040% of the account, t -2.64.
+Five names did lower the daily swing (0.92% against 1.19%), as predicted, but the mean fell much more for two reasons:
+the 4th and 5th longs are weaker (C +0.092% a trade against A's +0.143%), and $300 positions pay more cost per
+dollar than $500 ones (B against C, same trades: -0.10% a trade). Every book lost in 2020 (A -66%, B -55%, C -81% of
+$5,000). The A book's top 5 days are 62% of its profit. Measured spreads: no COST1 quote files in the cache, so not
+reported. Prediction gave 0.3.
+
+The forward books run as registered (the money case is decided forward), but on this history B is not expected to
+beat A.
