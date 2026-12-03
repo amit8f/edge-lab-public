@@ -8,19 +8,21 @@ INPUTS = [
     "f_contract", "f_legal", "f_bankruptcy", "f_dividend", "f_executive", "time_bucket", "novelty", "r1", "r5",
     "r20", "vol20", "log_dv", "log_px", "spy_r1", "spy_r5", "mins_open", "r_open", "r_react", "rv30", "spy_open",
     "entry_jump",          # gap between entry price and previous adjusted close
-    "entry_jump_vol",      # gap scaled by 20‑day dollar volume (volatility proxy)
+    "entry_jump_vol",      # gap scaled by 20‑day volatility
+    "entry_jump_abs",      # absolute gap
+    "entry_jump_vol_abs",  # absolute gap scaled by volatility
 ]
 # News‑specific inputs (zeroed for the no‑news baseline)
 # first 23 are original news inputs; add the two new gap features
-NEWS = INPUTS[:23] + ["entry_jump", "entry_jump_vol"]
+NEWS = INPUTS[:23] + ["entry_jump", "entry_jump_vol", "entry_jump_abs", "entry_jump_vol_abs"]
 # Baseline inputs (no news features, unchanged)
 BASE = [
     "r1", "r5", "r20", "vol20", "log_dv", "log_px", "spy_r1", "spy_r5",
     "mins_open", "r_open", "r_react", "rv30", "spy_open",
 ]
 
-# Stricter firing threshold: only top 5% absolute effects trigger trades
-FIRE_Q, Z_CLIP, HOLD_SCALE = 0.95, 6.0, 1.5 ** 0.5
+# Stricter firing threshold: only top 10% absolute effects trigger trades
+FIRE_Q, Z_CLIP, HOLD_SCALE = 0.90, 5.0, 1.5 ** 0.5
 
 
 def zlabel(f):
@@ -63,10 +65,10 @@ class NewsModel:
 def lgbm_learner(X, y):
     import lightgbm as lgb
     return lgb.LGBMRegressor(
-        n_estimators=400,
-        num_leaves=15,
-        max_depth=4,
-        learning_rate=0.05,
+        n_estimators=800,
+        num_leaves=31,
+        max_depth=6,
+        learning_rate=0.03,
         subsample=0.8,
         subsample_freq=1,
         colsample_bytree=0.8,
@@ -85,8 +87,9 @@ def fit(train):
     # add gap features used only by the news model
     train = train.copy()
     train["entry_jump"] = train["entry"] / train["prev_ac"] - 1.0
-    # scale the gap by 20‑day dollar volume (vol20) to normalise by liquidity/volatility
     train["entry_jump_vol"] = train["entry_jump"] / (train["vol20"] + 1e-9)
+    train["entry_jump_abs"] = np.abs(train["entry_jump"])
+    train["entry_jump_vol_abs"] = np.abs(train["entry_jump_vol"])
     return NewsModel(train, lgbm_learner)
 
 
@@ -95,4 +98,6 @@ def score(model, frame):
     frame = frame.copy()
     frame["entry_jump"] = frame["entry"] / frame["prev_ac"] - 1.0
     frame["entry_jump_vol"] = frame["entry_jump"] / (frame["vol20"] + 1e-9)
+    frame["entry_jump_abs"] = np.abs(frame["entry_jump"])
+    frame["entry_jump_vol_abs"] = np.abs(frame["entry_jump_vol"])
     return model.effect(frame[INPUTS].to_numpy(float)) / model.cut
