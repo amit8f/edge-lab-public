@@ -93,3 +93,14 @@ def test_enshi_live_picks_from_logged_scores():
             {"symbol": "EEE", "t": "2026-12-02 09:35", "ens_e": None}]
     got = B._enshi_so_far(rows)
     assert {k: v["side"] for k, v in got.items()} == {"AAA": 1, "DDD": -1}
+
+
+def test_sides_split_and_verdict_t():
+    from dashboard.build import _sides
+    days = [(f"2026-11-{d:02d}", [{"side": 1, "net": 0.01 * (d % 3)}, {"side": -1, "net": -0.005}]) for d in range(1, 29)]
+    s = _sides(days, verdict_at=20)
+    assert s["longs"]["n"] == 28 and s["shorts"]["n"] == 28
+    assert abs(s["shorts"]["usd"] - 500 * -0.005 * 28) < 1e-9
+    assert s["shorts"]["t"] is None            # constant series: no variance, no t
+    assert s["longs"]["t"] is not None and s["longs"]["t"] > 0
+    assert _sides(days, verdict_at=100)["longs"]["t"] is None

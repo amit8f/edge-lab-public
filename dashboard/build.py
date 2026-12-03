@@ -87,6 +87,38 @@ def _book(name, idea, target, closed, open_, realized=None, unreal=None, size=No
             "pnl_pct": 100 * pnl / size if pnl is not None and size else None, **extra}
 
 
+def _nw_t(x, lags=5):
+    """Newey-West t of the mean of a daily series (Bartlett weights)."""
+    import numpy as np
+    x = np.asarray(x, float)
+    n = len(x)
+    if n < 3:
+        return None
+    d = x - x.mean()
+    v = d @ d / n
+    for k in range(1, min(lags, n - 1) + 1):
+        v += 2 * (1 - k / (lags + 1)) * (d[k:] @ d[:-k]) / n
+    return float(x.mean() / (v / n) ** 0.5) if v > 0 else None
+
+
+def _sides(days_trades, usd=500.0, verdict_at=100):
+    """Per-side report (research/prereg/HEDGE1.md, report only): each side's closed trades, net per trade and $,
+    and from verdict_at closed trades on a side, NW t (5 lags) of that side's daily mean net."""
+    out = {}
+    for name, sgn in (("longs", 1), ("shorts", -1)):
+        tr = [(d, t["net"]) for d, ts in days_trades for t in ts
+              if (t.get("side") or 0) * sgn > 0 and t.get("net") is not None]
+        n = len(tr)
+        byday = {}
+        for d, net in tr:
+            byday.setdefault(d, []).append(net)
+        daily = [sum(v) / len(v) for _, v in sorted(byday.items())]
+        out[name] = {"n": n, "net_pct": 100 * sum(x for _, x in tr) / n if n else None,
+                     "usd": usd * sum(x for _, x in tr),
+                     "t": _nw_t(daily) if n >= verdict_at else None, "verdict_at": verdict_at}
+    return out
+
+
 # ---------- books ----------
 
 DRIFT_HIST = Path("research/results/NX3/NX3_fired_trades.csv")   # walk-forward fired trades 2019-2025, after costs
@@ -114,7 +146,8 @@ def nx3_books(st):
     out.append(_book("NX3", "NX3", 100, len(picks), open_n, realized=sum(500 * (t["net"] or 0) for t in picks),
                      size=5000.0, account="EL-NX3", first_day="2026-10-29",
                      drift=_safe(drift_check, [t.get("net") for t in picks], 1.0),
-                     excluded_days=[s["day"] for s in settled if s and s.get("excluded")]))
+                     excluded_days=[s["day"] for s in settled if s and s.get("excluded")],
+                     sides=_sides([(s["day"], [t for t in s.get("trades", []) if t.get("role") == "picks"]) for s in counted])))
     msettled = [_json(f) for f in sorted((root / "nxm" / "settled").glob("*.json"))]
     mdays = sorted((root / "nxm" / "days").glob("*.json"))
     last = _json(mdays[-1]) if mdays and mdays[-1].stem > max((s["day"] for s in msettled if s), default="") else None
@@ -123,7 +156,9 @@ def nx3_books(st):
         idea = ARM_IDEA.get(a, "NXM")
         open_a = len((last or {}).get("arms", {}).get(a, {}).get("picks", [])) if last else 0
         out.append(_book(f"{idea}-{a}", idea, 100, len(tr), open_a, realized=sum(500 * (t["net"] or 0) for t in tr),
-                         size=5000.0, first_day=ARM_FIRST[idea]))
+                         size=5000.0, first_day=ARM_FIRST[idea],
+                         sides=_sides([(s["day"], [t for t in s.get("arms", {}).get(a, {}).get("trades", [])
+                                                   if t.get("role") == "picks"]) for s in msettled if s])))
     xsettled = [_json(f) for f in sorted((root / "nxmall" / "settled").glob("*.json"))]
     xdays = sorted((root / "nxmall" / "days").glob("*.json"))
     xlast = _json(xdays[-1]) if xdays and xdays[-1].stem > max((s["day"] for s in xsettled if s), default="") else None
@@ -147,7 +182,8 @@ def nx3_books(st):
     hlast = _json(hdays[-1]) if hdays and hdays[-1].stem > max((x["day"] for x in hsettled if x), default="") else None
     out.append(_book("NX3-HI", "NX3-HI", 100, len(htr), len((hlast or {}).get("picks", [])),
                      realized=sum(500 * (t.get("net") or 0) for t in htr), size=5000.0, first_day="2026-11-04",
-                     drift=_safe(drift_check, [t.get("net") for t in htr], 1.5)))
+                     drift=_safe(drift_check, [t.get("net") for t in htr], 1.5),
+                     sides=_sides([(x["day"], [t for t in x.get("trades", []) if t.get("role") == "picks"]) for x in hsettled if x])))
     gsettled = [_json(f) for f in sorted((root / "nx3allhi" / "settled").glob("*.json"))]
     gdays = sorted((root / "nx3allhi" / "days").glob("*.json"))
     gtr = [t for x in gsettled if x for t in x.get("trades", []) if t.get("role") == "picks"]
@@ -181,7 +217,8 @@ def nx3_books(st):
     elast = _json(edays[-1]) if edays and edays[-1].stem > max((x["day"] for x in esettled), default="") else None
     out.append(_book("ENS-HI", "ENS-HI", 100, len(etr), len((elast or {}).get("picks", [])),
                      realized=sum(x.get("book_pnl") or 0 for x in esettled), size=5000.0, first_day="2026-12-02",
-                     note="NXM-ENS (5-model blend) with NX3-HI's high bar: 3 longs + 3 shorts a day, $500 each"))
+                     note="NXM-ENS (5-model blend) with NX3-HI's high bar: 3 longs + 3 shorts a day, $500 each",
+                     sides=_sides([(x["day"], [t for t in x.get("trades", []) if t.get("role") == "picks"]) for x in esettled])))
     ssettled = [_json(f) for f in sorted((root / "nx3sds" / "settled").glob("*.json"))]
     str_ = [t for x in ssettled if x for t in x.get("trades", []) if t.get("role") == "picks"]
     sopen = len((alast or {}).get("picks", [])) if (alast or {}).get("day", "") >= "2026-11-10" else 0

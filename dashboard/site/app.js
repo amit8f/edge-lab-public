@@ -736,6 +736,11 @@ function renderBooks() {
         el("span", { class: b.drift.alarm ? "down" : "muted",
           text: b.drift.alarm ? `alarm: running below history (${b.drift.s_max.toFixed(1)} > ${b.drift.h.toFixed(1)})`
             : `ok (${b.drift.s.toFixed(1)} of ${b.drift.h.toFixed(1)})` })) : null,
+      ...(b.sides ? ["longs", "shorts"].map(k => { const x = b.sides[k]; return x.n ? el("div", { class: "kv small" },
+        el("span", { class: "muted", text: `${k}: ${x.n} closed` + (x.n < x.verdict_at ? ` (verdict at ${x.verdict_at})` : "") }),
+        el("span", { class: x.usd >= 0 ? "up" : "down",
+          text: `${x.net_pct >= 0 ? "+" : ""}${x.net_pct.toFixed(2)}%/trade, ${x.usd >= 0 ? "+" : "-"}$${Math.abs(x.usd).toFixed(0)}` +
+            (x.t != null ? `, t ${x.t.toFixed(2)}` : "") })) : null; }) : []),
       b.first_day && b.closed === 0 ? el("div", { class: "muted small", text: `counts from ${b.first_day}` }) : null,
       b.excluded_days && b.excluded_days.length ? el("div", { class: "muted small", text: `left out: ${b.excluded_days.join(", ")}` }) : null,
       tw ? el("div", { class: "kv muted small" }, el("span", { text: `coin-flip twin: ${tw.closed} trades` }),
