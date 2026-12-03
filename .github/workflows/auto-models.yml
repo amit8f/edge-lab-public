@@ -101,6 +101,9 @@ jobs:
           else
             git checkout -q -B "${{ matrix.loop }}" && git push -q -u origin "${{ matrix.loop }}"
           fi
+          # The loop branches keep their own old copy of auto/agent.py (the free-model caller, not the scorer).
+          # Use main's copy so model-list fixes (PR #240) reach the loops; it stays unstaged and is never committed.
+          git show "$GITHUB_SHA":auto/agent.py > auto/agent.py
 
       - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7  # v10.2.0
         if: steps.want.outputs.go == '1'
