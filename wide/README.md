@@ -1,23 +1,24 @@
 # $10,000 AI bot C: whole market, up to 5 stocks (paper, K4)
 
-Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-03 11:37 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
+Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-03 11:47 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
 
 | Book | Equity | Return | Closed trades | Won | Holding now |
 |---|---|---|---|---|---|
-| AI bot C (whole market, up to 5 stocks) | $6683.68 | -33.16% | 346 | 109 | long CRWD, long NET, long OKTA, long PANW, long ZS |
-| Coin flip on C's picks | $7335.69 | -26.64% | 344 | 164 | long CRWD, long NET, long OKTA, long PANW, long ZS |
-| C's prompt on Groq (K7) | $4555.62 | -54.44% | 721 | 180 | long CRWD, long IONQ, long NET, long PANW, long ZS |
-| Coin flip on C-groq's picks | $8558.16 | -14.42% | 718 | 341 | long CRWD, short IONQ, long NET, short PANW, short ZS |
-| C-groq's answers, acted on once a day (K8) | $8253.74 | -17.46% | 79 | 33 | long COHR, long HUM, long MRNA, long PWR, long RIOT |
-| Coin flip on C-groq-slow's picks | $12948.97 | +29.49% | 79 | 50 | long COHR, long HUM, long MRNA, long PWR, short RIOT |
-| C's answers, acted on once a day (K8) | $9091.72 | -9.08% | 71 | 37 | long CBRS, long HUM, long MRNA, long PWR, long RKT |
-| Coin flip on C-slow's picks | $10517.26 | +5.17% | 70 | 38 | short CBRS, short HUM, long MRNA, short PWR, long RKT |
-| Just hold SPY | $9620.04 | -3.80% | 0 | 0 | long SPY |
+| AI bot C (whole market, up to 5 stocks) | $6694.86 | -33.05% | 346 | 109 | long CRWD, long NET, long OKTA, long PANW, long ZS |
+| Coin flip on C's picks | $7347.96 | -26.52% | 344 | 164 | long CRWD, long NET, long OKTA, long PANW, long ZS |
+| C's prompt on Groq (K7) | $4582.42 | -54.18% | 722 | 181 | long CRWD, short MSTR, long NET, long PANW, long ZS |
+| Coin flip on C-groq's picks | $8515.13 | -14.85% | 719 | 341 | long CRWD, long MSTR, long NET, short PANW, short ZS |
+| C-groq's answers, acted on once a day (K8) | $8271.66 | -17.28% | 79 | 33 | long COHR, long HUM, long MRNA, long PWR, long RIOT |
+| Coin flip on C-groq-slow's picks | $12925.35 | +29.25% | 79 | 50 | long COHR, long HUM, long MRNA, long PWR, short RIOT |
+| C's answers, acted on once a day (K8) | $9114.03 | -8.86% | 71 | 37 | long CBRS, long HUM, long MRNA, long PWR, long RKT |
+| Coin flip on C-slow's picks | $10505.76 | +5.06% | 70 | 38 | short CBRS, short HUM, long MRNA, short PWR, long RKT |
+| Just hold SPY | $9632.80 | -3.67% | 0 | 0 | long SPY |
 
 ## C's decisions, newest first
 
 | Time (ET) | Wants | Trades | Why |
 |---|---|---|---|
+| 2026-12-03 11:47 | long CRWD, long NET, long OKTA, long PANW, long ZS | none | Maintaining current high-performing long positions in cybersecurity momentum leaders. |
 | 2026-12-03 11:37 | long CRWD, long NET, long OKTA, long PANW, long ZS | none | Maintaining current high-momentum cybersecurity long positions. |
 | 2026-12-03 11:27 | long CRWD, long NET, long OKTA, long PANW, long ZS | none | Maintaining current high-performing long cybersecurity positions. |
 | 2026-12-03 11:17 | long CRWD, long NET, long OKTA, long PANW, long ZS | none | Maintaining all current long positions as cybersecurity momentum remains robust. |
@@ -77,4 +78,3 @@ Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-03 11:3
 | 2026-12-01 15:17 | no answer, nothing changed | none | unreadable answer |
 | 2026-12-01 15:07 | no answer, nothing changed | none | unreadable answer |
 | 2026-12-01 14:57 | no answer, nothing changed | none | unreadable answer |
-| 2026-12-01 14:47 | no answer, nothing changed | none | unreadable answer |
