@@ -224,10 +224,10 @@ def nx3_books(st):
     llast5 = _json(ldays5[-1]) if ldays5 and ldays5[-1].stem > max((x["day"] for x in lsettled5), default="") else None
     for k, (cap, size, what) in {"A": (3, 500, "first 3 longs, $500 each"), "B": (5, 300, "first 5 longs, $300 each (primary)"),
                                  "C": (5, 500, "first 5 longs, $500 each")}.items():
-        n_tr = sum(min(cap, sum(1 for t in x.get("trades", []) if t.get("role") == "picks")) for x in lsettled5)
+        n_tr = sum(len((x.get("pnl") or {}).get("chosen_A" if k == "A" else "chosen_B") or []) for x in lsettled5)
         out.append(_book(f"LONG-ENS5 {k}", "LONG-ENS5", 100, n_tr, min(cap, len((llast5 or {}).get("picks", []))),
                          realized=sum((x.get("pnl") or {}).get(k, 0.0) for x in lsettled5), size=5000.0,
-                         first_day="2026-12-04", note=f"NXM-ENS buys only: {what}; verdict at 60 days + 100 B trades",
+                         first_day="2026-12-04", note=f"NXM-ENS buys only, entry half-spread <= 0.5%: {what}; verdict at 60 days + 100 B trades",
                          control_usd=sum((x.get("pnl") or {}).get("control_B", 0.0) for x in lsettled5) if k == "B" else None))
     ssettled = [_json(f) for f in sorted((root / "nx3sds" / "settled").glob("*.json"))]
     str_ = [t for x in ssettled if x for t in x.get("trades", []) if t.get("role") == "picks"]

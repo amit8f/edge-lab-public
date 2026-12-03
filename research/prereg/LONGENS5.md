@@ -75,3 +75,28 @@ reported. Prediction gave 0.3.
 
 The forward books run as registered (the money case is decided forward), but on this history B is not expected to
 beat A.
+
+## Amendment 1 (2026-12-03, before any forward data)
+
+Source: ChatGPT's revised assessment of this result (2026-12-03) and Amit's choice "Amend + history" on the card
+"Add the spread filter to the buy-only paper books before they start?". Written before the first forward day
+(2026-12-04), so no forward number exists. It changes only the forward books; the history result above stands.
+
+- Candidates: each day's first 10 fired NXM-ENS longs in time order, one per symbol. Control candidates: the first
+  10 of the day's decided events in a seeded random order, one per symbol, taken long.
+- Eligible: a candidate whose quoted half-spread at its entry minute is <= 0.5% (COST1's `quote_at` and `keep_mask`;
+  no quote = eligible, COST1's rule). The same filter applies to the control.
+- Books: A = first 3 eligible at $500, B = first 5 eligible at $300 (still primary), C = first 5 eligible at $500;
+  control = first 5 eligible control candidates at $300.
+- Costs measured: the entry half-spread as quoted (flat half-spread where no quote), no exit spread (closing
+  auction, EXEC1), commission and fees as `adaptive/costs.py` at each book's size. B with the old flat cost is logged
+  for reference.
+- Verdict at 60 trading days AND 100 closed B trades, three-way, replacing the rule above:
+  - Promising: B's own net per trade > 0 after measured costs AND the one-sided 90% weekly block-bootstrap CI of
+    B minus control (daily, dollars / $5,000) is above 0.
+  - Fail: B's own net per trade <= 0 AND B minus control mean <= 0.
+  - Inconclusive: anything else; the books keep running and the verdict is read again at 120 days.
+- Reported, no rule: the verdict with costs +10 bp per trade (stress), share of profit from the top 5 days, the
+  two halves of the window, A and C the same way.
+
+Code: `tracks/news/longens5_live.py` (kinds `longens5_day`, `longens5_settle`). Idea count unchanged (212).
