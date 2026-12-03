@@ -104,3 +104,16 @@ def test_sides_split_and_verdict_t():
     assert s["shorts"]["t"] is None            # constant series: no variance, no t
     assert s["longs"]["t"] is not None and s["longs"]["t"] > 0
     assert _sides(days, verdict_at=100)["longs"]["t"] is None
+
+
+def test_longens5_cards(tmp_path):
+    import json
+    from dashboard.build import nx3_books
+    d = tmp_path / "state-nx3" / "nx3" / "longens5" / "settled"
+    d.mkdir(parents=True)
+    tr = [{"symbol": s, "role": "picks", "net": 0.01} for s in "ABCDE"] + [{"symbol": "Z", "role": "control", "net": 0.0}]
+    (d / "2026-12-04.json").write_text(json.dumps({"day": "2026-12-04", "trades": tr,
+                                                    "pnl": {"A": 15.0, "B": 15.0, "C": 25.0, "control_B": 1.0}}))
+    books = {b["name"]: b for b in nx3_books(tmp_path)}
+    assert books["LONG-ENS5 A"]["closed"] == 3 and books["LONG-ENS5 B"]["closed"] == 5
+    assert books["LONG-ENS5 C"]["realized"] == 25.0 and books["LONG-ENS5 B"]["control_usd"] == 1.0

@@ -57,3 +57,22 @@ def test_enshi_takes_only_high_confidence_ensemble_events(tmp_path, monkeypatch)
     assert len(rec["control"]) == 4
     assert EH.close_day(tmp_path, decisions, pd.Timestamp("2026-12-02"), 1, models=models) is None
     assert EH.close_day(tmp_path, decisions, pd.Timestamp("2026-12-01"), 1, models=models) is None
+
+
+def test_longens5_takes_first_five_longs_and_books(tmp_path, monkeypatch):
+    from tracks.news import longens5_live as LE
+    monkeypatch.setattr(LE.M, "shas", lambda: {})
+    models = {"ENS": Fixed(1.0)}                   # fires at effect >= cut, i.e. first input >= 1
+    decisions = [dec(f"L{i}", 1.0 + i, i) for i in range(7)] + [dec("SSS", -3.0, 30), dec("WWW", 0.5, 31)]
+    LE.close_day(tmp_path, decisions, pd.Timestamp("2026-12-04"), 1, models=models)
+    rec = json.loads((tmp_path / "longens5/days/2026-12-04.json").read_text())
+    assert [p["symbol"] for p in rec["picks"]] == ["L0", "L1", "L2", "L3", "L4"]
+    assert all(p["side"] == 1 for p in rec["picks"] + rec["control"]) and len(rec["control"]) == 5
+    assert LE.close_day(tmp_path, decisions, pd.Timestamp("2026-12-04"), 1, models=models) is None
+    assert LE.close_day(tmp_path, decisions, pd.Timestamp("2026-12-03"), 1, models=models) is None
+    t = pd.DataFrame({"symbol": ["L0", "L1", "L2", "L3", "L4", "X"], "role": ["picks"] * 5 + ["control"],
+                      "side": 1, "ret": 0.02, "price": 20.0, "days": 1})
+    b = LE.book_pnls(t, ["L0", "L1", "L2"])
+    one500 = 500 * LE.net_at(t.head(1), 500).iloc[0]
+    assert np.isclose(b["A"], 3 * one500) and np.isclose(b["C"], 5 * one500)
+    assert b["B"] < b["C"] and b["control_B"] > 0
