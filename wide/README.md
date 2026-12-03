@@ -1,23 +1,24 @@
 # $10,000 AI bot C: whole market, up to 5 stocks (paper, K4)
 
-Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-03 09:57 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
+Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-03 10:07 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
 
 | Book | Equity | Return | Closed trades | Won | Holding now |
 |---|---|---|---|---|---|
-| AI bot C (whole market, up to 5 stocks) | $6596.94 | -34.03% | 346 | 109 | long CRWD, long NET, long OKTA, long PANW, long ZS |
-| Coin flip on C's picks | $7240.49 | -27.60% | 344 | 164 | long CRWD, long NET, long OKTA, long PANW, long ZS |
-| C's prompt on Groq (K7) | $4551.70 | -54.48% | 712 | 178 | long CRWD, long IONQ, long NET, long PANW, long ZS |
-| Coin flip on C-groq's picks | $8690.87 | -13.09% | 709 | 338 | short CRWD, short IONQ, short NET, long PANW, long ZS |
-| C-groq's answers, acted on once a day (K8) | $8161.01 | -18.39% | 79 | 33 | long COHR, long HUM, long MRNA, long PWR, long RIOT |
-| Coin flip on C-groq-slow's picks | $12881.71 | +28.82% | 79 | 50 | long COHR, long HUM, long MRNA, long PWR, short RIOT |
-| C's answers, acted on once a day (K8) | $9065.33 | -9.35% | 71 | 37 | long CBRS, long HUM, long MRNA, long PWR, long RKT |
-| Coin flip on C-slow's picks | $10677.25 | +6.77% | 70 | 38 | short CBRS, short HUM, long MRNA, short PWR, long RKT |
-| Just hold SPY | $9588.78 | -4.11% | 0 | 0 | long SPY |
+| AI bot C (whole market, up to 5 stocks) | $6516.90 | -34.83% | 346 | 109 | long CRWD, long NET, long OKTA, long PANW, long ZS |
+| Coin flip on C's picks | $7152.64 | -28.47% | 344 | 164 | long CRWD, long NET, long OKTA, long PANW, long ZS |
+| C's prompt on Groq (K7) | $4521.35 | -54.79% | 713 | 178 | long IONQ, short MSTR, long NET, long PANW, long ZS |
+| Coin flip on C-groq's picks | $8675.55 | -13.24% | 710 | 339 | short IONQ, short MSTR, short NET, long PANW, long ZS |
+| C-groq's answers, acted on once a day (K8) | $8134.89 | -18.65% | 79 | 33 | long COHR, long HUM, long MRNA, long PWR, long RIOT |
+| Coin flip on C-groq-slow's picks | $12911.72 | +29.12% | 79 | 50 | long COHR, long HUM, long MRNA, long PWR, short RIOT |
+| C's answers, acted on once a day (K8) | $9037.68 | -9.62% | 71 | 37 | long CBRS, long HUM, long MRNA, long PWR, long RKT |
+| Coin flip on C-slow's picks | $10676.83 | +6.77% | 70 | 38 | short CBRS, short HUM, long MRNA, short PWR, long RKT |
+| Just hold SPY | $9586.83 | -4.13% | 0 | 0 | long SPY |
 
 ## C's decisions, newest first
 
 | Time (ET) | Wants | Trades | Why |
 |---|---|---|---|
+| 2026-12-03 10:07 | long CRWD, long NET, long OKTA, long PANW, long ZS | none | Maintaining current high-performing cybersecurity long positions as the sector leads momentum. |
 | 2026-12-03 09:57 | long CRWD, long NET, long OKTA, long PANW, long ZS | none | Maintaining all five current long positions in cybersecurity leaders which are showing strong relative strength. |
 | 2026-12-03 09:48 | long CRWD, long NET, long OKTA, long PANW, long ZS | sold CBRS @ $122.41; sold HUM @ $438.72; sold MRNA @ $236.17; sold PWR @ $681.30; sold TMO @ $700.57; bought CRWD @ $266.94; bought NET @ $369.05; bought OKTA @ $236.99; bought PANW @ $459.83; bought ZS @ $297.93 | Rebalanced portfolio into top momentum cybersecurity stocks showing massive relative strength today. |
 | 2026-12-02 15:59 | long CBRS, long HUM, long MRNA, long PWR, long TMO | none | Maintaining current strong long positions as they display continuing upward momentum. |
@@ -77,4 +78,3 @@ Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-03 09:5
 | 2026-12-01 13:37 | no answer, nothing changed | none | unreadable answer |
 | 2026-12-01 13:27 | no answer, nothing changed | none | unreadable answer |
 | 2026-12-01 13:17 | no answer, nothing changed | none | unreadable answer |
-| 2026-12-01 13:07 | no answer, nothing changed | none | unreadable answer |
