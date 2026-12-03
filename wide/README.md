@@ -1,23 +1,24 @@
 # $10,000 AI bot C: whole market, up to 5 stocks (paper, K4)
 
-Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-02 15:59 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
+Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-03 09:48 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
 
 | Book | Equity | Return | Closed trades | Won | Holding now |
 |---|---|---|---|---|---|
-| AI bot C (whole market, up to 5 stocks) | $6644.62 | -33.55% | 341 | 107 | long CBRS, long HUM, long MRNA, long PWR, long TMO |
-| Coin flip on C's picks | $7056.83 | -29.43% | 339 | 160 | short CBRS, long HUM, short MRNA, short PWR, short TMO |
-| C's prompt on Groq (K7) | $4604.92 | -53.95% | 707 | 175 | long COHR, long HUM, long MRNA, long PWR, long RIOT |
-| Coin flip on C-groq's picks | $8792.99 | -12.07% | 704 | 335 | long COHR, long HUM, long MRNA, long PWR, long RIOT |
-| C-groq's answers, acted on once a day (K8) | $8243.22 | -17.57% | 79 | 33 | long COHR, long HUM, long MRNA, long PWR, long RIOT |
-| Coin flip on C-groq-slow's picks | $12921.64 | +29.22% | 79 | 50 | long COHR, long HUM, long MRNA, long PWR, short RIOT |
-| C's answers, acted on once a day (K8) | $9155.07 | -8.45% | 71 | 37 | long CBRS, long HUM, long MRNA, long PWR, long RKT |
-| Coin flip on C-slow's picks | $10904.39 | +9.04% | 70 | 38 | short CBRS, short HUM, long MRNA, short PWR, long RKT |
-| Just hold SPY | $9621.67 | -3.78% | 0 | 0 | long SPY |
+| AI bot C (whole market, up to 5 stocks) | $6541.74 | -34.58% | 346 | 109 | long CRWD, long NET, long OKTA, long PANW, long ZS |
+| Coin flip on C's picks | $7179.91 | -28.20% | 344 | 164 | long CRWD, long NET, long OKTA, long PANW, long ZS |
+| C's prompt on Groq (K7) | $4523.50 | -54.77% | 709 | 175 | long COHR, long HUM, long PANW, long PWR, long ZS |
+| Coin flip on C-groq's picks | $8638.18 | -13.62% | 706 | 335 | long COHR, long HUM, long PANW, long PWR, long ZS |
+| C-groq's answers, acted on once a day (K8) | $8102.83 | -18.97% | 79 | 33 | long COHR, long HUM, long MRNA, long PWR, long RIOT |
+| Coin flip on C-groq-slow's picks | $12844.05 | +28.44% | 79 | 50 | long COHR, long HUM, long MRNA, long PWR, short RIOT |
+| C's answers, acted on once a day (K8) | $9002.07 | -9.98% | 71 | 37 | long CBRS, long HUM, long MRNA, long PWR, long RKT |
+| Coin flip on C-slow's picks | $10718.28 | +7.18% | 70 | 38 | short CBRS, short HUM, long MRNA, short PWR, long RKT |
+| Just hold SPY | $9565.80 | -4.34% | 0 | 0 | long SPY |
 
 ## C's decisions, newest first
 
 | Time (ET) | Wants | Trades | Why |
 |---|---|---|---|
+| 2026-12-03 09:48 | long CRWD, long NET, long OKTA, long PANW, long ZS | sold CBRS @ $122.41; sold HUM @ $438.72; sold MRNA @ $236.17; sold PWR @ $681.30; sold TMO @ $700.57; bought CRWD @ $266.94; bought NET @ $369.05; bought OKTA @ $236.99; bought PANW @ $459.83; bought ZS @ $297.93 | Rebalanced portfolio into top momentum cybersecurity stocks showing massive relative strength today. |
 | 2026-12-02 15:59 | long CBRS, long HUM, long MRNA, long PWR, long TMO | none | Maintaining current strong long positions as they display continuing upward momentum. |
 | 2026-12-02 15:57 | long CBRS, long HUM, long MRNA, long PWR, long TMO | none | Hold current 5 long positions as market shows continued stability in top performers. |
 | 2026-12-02 15:47 | long CBRS, long HUM, long MRNA, long PWR, long TMO | sold RKT @ $15.70; bought TMO @ $705.00 | Swapped RKT for TMO to capture stronger momentum while keeping winning long positions. |
@@ -77,4 +78,3 @@ Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-02 15:5
 | 2026-12-01 13:17 | no answer, nothing changed | none | unreadable answer |
 | 2026-12-01 13:07 | no answer, nothing changed | none | unreadable answer |
 | 2026-12-01 12:57 | long BE, long COHR, long CRWV, long NBIS, long PLTR | sold CBRS @ $119.37; bought NBIS @ $107.63 | Maintaining strong performing positions (BE, COHR, CRWV, PLTR) with positive news and replacing CBRS due to price weakness after a news-driven spike, adding NBIS for its strong AI-related news and momentum. |
-| 2026-12-01 12:47 | no answer, nothing changed | none | unreadable answer |
