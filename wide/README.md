@@ -1,23 +1,24 @@
 # $10,000 AI bot C: whole market, up to 5 stocks (paper, K4)
 
-Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-03 11:07 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
+Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-03 11:17 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
 
 | Book | Equity | Return | Closed trades | Won | Holding now |
 |---|---|---|---|---|---|
-| AI bot C (whole market, up to 5 stocks) | $6686.35 | -33.14% | 346 | 109 | long CRWD, long NET, long OKTA, long PANW, long ZS |
-| Coin flip on C's picks | $7338.62 | -26.61% | 344 | 164 | long CRWD, long NET, long OKTA, long PANW, long ZS |
-| C's prompt on Groq (K7) | $4568.94 | -54.31% | 720 | 179 | long CRWD, long IONQ, long NET, long OKTA, long ZS |
-| Coin flip on C-groq's picks | $8543.91 | -14.56% | 717 | 341 | long CRWD, short IONQ, long NET, short OKTA, short ZS |
-| C-groq's answers, acted on once a day (K8) | $8291.71 | -17.08% | 79 | 33 | long COHR, long HUM, long MRNA, long PWR, long RIOT |
-| Coin flip on C-groq-slow's picks | $12933.40 | +29.33% | 79 | 50 | long COHR, long HUM, long MRNA, long PWR, short RIOT |
-| C's answers, acted on once a day (K8) | $9116.81 | -8.83% | 71 | 37 | long CBRS, long HUM, long MRNA, long PWR, long RKT |
-| Coin flip on C-slow's picks | $10509.43 | +5.09% | 70 | 38 | short CBRS, short HUM, long MRNA, short PWR, long RKT |
-| Just hold SPY | $9621.60 | -3.78% | 0 | 0 | long SPY |
+| AI bot C (whole market, up to 5 stocks) | $6657.69 | -33.42% | 346 | 109 | long CRWD, long NET, long OKTA, long PANW, long ZS |
+| Coin flip on C's picks | $7307.17 | -26.93% | 344 | 164 | long CRWD, long NET, long OKTA, long PANW, long ZS |
+| C's prompt on Groq (K7) | $4544.19 | -54.56% | 720 | 179 | long CRWD, long IONQ, long NET, long OKTA, long ZS |
+| Coin flip on C-groq's picks | $8569.16 | -14.31% | 717 | 341 | long CRWD, short IONQ, long NET, short OKTA, short ZS |
+| C-groq's answers, acted on once a day (K8) | $8268.01 | -17.32% | 79 | 33 | long COHR, long HUM, long MRNA, long PWR, long RIOT |
+| Coin flip on C-groq-slow's picks | $12912.05 | +29.12% | 79 | 50 | long COHR, long HUM, long MRNA, long PWR, short RIOT |
+| C's answers, acted on once a day (K8) | $9077.48 | -9.23% | 71 | 37 | long CBRS, long HUM, long MRNA, long PWR, long RKT |
+| Coin flip on C-slow's picks | $10522.83 | +5.23% | 70 | 38 | short CBRS, short HUM, long MRNA, short PWR, long RKT |
+| Just hold SPY | $9609.75 | -3.90% | 0 | 0 | long SPY |
 
 ## C's decisions, newest first
 
 | Time (ET) | Wants | Trades | Why |
 |---|---|---|---|
+| 2026-12-03 11:17 | long CRWD, long NET, long OKTA, long PANW, long ZS | none | Maintaining all current long positions as cybersecurity momentum remains robust. |
 | 2026-12-03 11:07 | long CRWD, long NET, long OKTA, long PANW, long ZS | none | Holding all five existing cybersecurity long positions as momentum remains robust. |
 | 2026-12-03 10:57 | long CRWD, long NET, long OKTA, long PANW, long ZS | none | Maintaining current top cybersecurity long positions following strong ongoing momentum. |
 | 2026-12-03 10:47 | long CRWD, long NET, long OKTA, long PANW, long ZS | none | Maintaining existing basket of top-performing momentum long positions in cybersecurity. |
@@ -77,4 +78,3 @@ Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-03 11:0
 | 2026-12-01 14:47 | no answer, nothing changed | none | unreadable answer |
 | 2026-12-01 14:37 | long BE, long CBRS, long COHR, long NBIS, long PLTR | none | Maintaining all five existing long positions due to strong positive momentum today and over the past five sessions, largely driven by AI-related news and strategic partnerships. |
 | 2026-12-01 14:27 | no answer, nothing changed | none | unreadable answer |
-| 2026-12-01 14:17 | no answer, nothing changed | none | unreadable answer |
