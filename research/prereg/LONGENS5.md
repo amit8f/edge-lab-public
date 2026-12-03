@@ -1,0 +1,57 @@
+# LONG-ENS5: NXM-ENS longs only, 3 names vs 5 names at the same money (news track)
+
+Registered 2026-12-03, before any LONG-ENS5 number is computed. Source: a ChatGPT review of the 2026-12-03 briefing
+(`/mnt/project-files/reports/Briefing for ChatGPT 2026-12-03.md`), which asked for a long-only book (Amit's real
+account can't short until margin is approved) and pointed out that CAP1 compared 5+5 against 3+3 with more money
+deployed and against random, so it never showed that more names lower the daily swing. Amit chose "All three" on the
+card "Register the three follow-ups from ChatGPT's review?" the same day. Two of the three (TIE1, COST2) turned out
+to repeat NX3-TIE and COST1/EXEC1 and are not registered. One idea. Phase-2 count 211 -> 212 (phase 1 + phase 2 = 227).
+
+ENS-HI's long side in history is already known (+0.35% a trade, ENSHI_result.json), so history here can only
+reject; the forward books decide.
+
+## Question
+
+Does NXM-ENS's long side make money on its own, and does spreading the same $1,500 over 5 names instead of 3 raise
+the own-money t of the daily P&L?
+
+## Rules
+
+- Model: NXM's ENS arm unchanged (mean of five models' effect / cut, `NXM.md`), fired at |e| >= 1 (its own cut).
+  Walk-forward fits, events, entry minute and price, next-close exit and costs as NXM. Holdout from 2025-10-01
+  untouched for history.
+- Longs only: the first fired events with e > 0 in time order (NXM's order, ties by symbol), no shorts.
+- Books, all as % of a $5,000 account:
+  - A (control): first 3 longs, $500 each ($1,500).
+  - B (primary): first 5 longs, $300 each ($1,500).
+  - C: first 5 longs, $500 each ($2,500).
+  A day with fewer fired longs holds what it has; B still sizes $300 each.
+- Costs: `adaptive/costs.py` at each book's own position size (commission minimums hit $300 harder), borrow 0.
+- Random control: the same number of the day's real events at random, taken as longs at the same size (NX3's
+  control draw, `only=1`).
+
+## Primary test (history, 2019-01 .. 2025-09)
+
+Book B's own daily P&L (dollars / $5,000, days with a trade): mean > 0 with Newey-West (5 lags) t >= 2, AND B's
+t above A's t.
+
+## Reported, no rule
+
+- A and C the same way; B minus A paired by day; each book minus its random control (NW t).
+- Per year; daily standard deviation; worst day; share of profit from the top 5 days.
+- Measured costs where COST1's quote cache has the trade (`cache/nx1/nx3/cost1`, NX3-ALL-HI's trades): coverage,
+  and B's net with quoted half-spreads in place of the flat spread (`cost1_study.measured_net`), and with COST1's
+  0.5% entry half-spread skip.
+
+## Forward (whatever history shows; history can only reject the money case)
+
+Three ledger books from the first session after merge (no orders), from NX3's decided events and the inputs logged
+at decision time, NXM-ENS's model: A, B and C as above, plus the 5-long random control. Ledger kinds `longens5_day`,
+`longens5_settle`. Verdict at 60 trading days AND 100 closed B trades: B's own net per trade > 0 and B minus its
+control NW t >= 2 on daily means (PROTOCOL rule 25). A and C reported.
+
+## Prediction (written first)
+
+The long side carries history's profit, but 3 vs 5 names at the same money changes the mean little and the swing by
+about 1/sqrt(5/3), so B's t rises about 25% over A's. From ENS's 1.65 on both sides, a long-only t near 1.5-2.
+P(primary passes) about 0.3.
