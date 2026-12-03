@@ -55,3 +55,11 @@ A failure at 1 or 2 ends that loop's idea. Each loop passes or fails on its own.
 Search finds 2020-2022 gains easily and most fade on 2023. The starting recipes already sit near the top of what
 NX3's inputs can do (CatBoost, KRR and the Ensemble tied XGBoost in history), so the room is small. P(pass check 1)
 about 0.25 per loop, P(pass 2 as well) about 0.08 per loop; expected full passes about 0.25 of 3.
+
+## Clarification 2026-12-02 (no change to the harness, score or rules)
+
+The proposer's free models were renamed or removed by their providers (Groq: kimi-k2-instruct, qwen3-32b,
+llama-3.3-70b-versatile return 404; Google: gemini-2.5-flash-lite), so AUTO2-4 stopped after 2 trials with every model
+"out of quota". `auto/agent.py` now tries gpt-oss-120b, qwen3.8-27b and gpt-oss-20b on Groq, then gemini-3-flash-preview,
+gemini-3.5-flash-lite and gemini-2.5-flash. Only the model that writes the proposal changes; the frozen harness scores
+every trial as before. The same file serves AUTO1.
