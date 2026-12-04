@@ -1,23 +1,24 @@
 # $10,000 AI bot C: whole market, up to 5 stocks (paper, K4)
 
-Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-04 14:17 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
+Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-04 14:27 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
 
 | Book | Equity | Return | Closed trades | Won | Holding now |
 |---|---|---|---|---|---|
-| AI bot C (whole market, up to 5 stocks) | $6593.16 | -34.07% | 354 | 111 | long AKAM, short CBRS, long FTNT, long NET, long PANW |
-| Coin flip on C's picks | $7039.24 | -29.61% | 352 | 165 | long AKAM, long CBRS, short FTNT, short NET, long PANW |
-| C's prompt on Groq (K7) | $4682.12 | -53.18% | 749 | 196 | long AKAM, long COHR, short COIN, long NET, short ORCL |
-| Coin flip on C-groq's picks | $8429.87 | -15.70% | 745 | 352 | short AKAM, short COHR, short COIN, long NET, short ORCL |
-| C-groq's answers, acted on once a day (K8) | $8318.84 | -16.81% | 84 | 36 | short COIN, long CRWD, long FTNT, long IONQ, long ZS |
-| Coin flip on C-groq-slow's picks | $13138.12 | +31.38% | 84 | 52 | short COIN, long CRWD, long FTNT, short IONQ, long ZS |
-| C's answers, acted on once a day (K8) | $8945.25 | -10.55% | 76 | 39 | long CRWD, long IONQ, long NET, long PANW, long ZS |
-| Coin flip on C-slow's picks | $10522.07 | +5.22% | 75 | 39 | long CRWD, short IONQ, short NET, short PANW, long ZS |
-| Just hold SPY | $9496.52 | -5.03% | 0 | 0 | long SPY |
+| AI bot C (whole market, up to 5 stocks) | $6613.31 | -33.87% | 354 | 111 | long AKAM, short CBRS, long FTNT, long NET, long PANW |
+| Coin flip on C's picks | $7040.21 | -29.60% | 352 | 165 | long AKAM, long CBRS, short FTNT, short NET, long PANW |
+| C's prompt on Groq (K7) | $4687.89 | -53.12% | 749 | 196 | long AKAM, long COHR, short COIN, long NET, short ORCL |
+| Coin flip on C-groq's picks | $8420.04 | -15.80% | 745 | 352 | short AKAM, short COHR, short COIN, long NET, short ORCL |
+| C-groq's answers, acted on once a day (K8) | $8341.56 | -16.58% | 84 | 36 | short COIN, long CRWD, long FTNT, long IONQ, long ZS |
+| Coin flip on C-groq-slow's picks | $13150.12 | +31.50% | 84 | 52 | short COIN, long CRWD, long FTNT, short IONQ, long ZS |
+| C's answers, acted on once a day (K8) | $8979.59 | -10.20% | 76 | 39 | long CRWD, long IONQ, long NET, long PANW, long ZS |
+| Coin flip on C-slow's picks | $10510.60 | +5.11% | 75 | 39 | long CRWD, short IONQ, short NET, short PANW, long ZS |
+| Just hold SPY | $9493.26 | -5.07% | 0 | 0 | long SPY |
 
 ## C's decisions, newest first
 
 | Time (ET) | Wants | Trades | Why |
 |---|---|---|---|
+| 2026-12-04 14:27 | long AKAM, short CBRS, long FTNT, long NET, long PANW | none | Maintaining all five current open positions as they align with strong recent momentum and existing allocations. |
 | 2026-12-04 14:17 | long AKAM, short CBRS, long FTNT, long NET, long PANW | none | Maintaining all current positions as momentum aligns with ongoing trends. |
 | 2026-12-04 14:07 | long AKAM, short CBRS, long FTNT, long NET, long PANW | sold CRWV @ $48.38; sold CBRS @ $108.44 | Maintaining winning long positions in AKAM, FTNT, NET, PANW, and adding a short position in CBRS due to heavy selling pressure. |
 | 2026-12-04 13:57 | long AKAM, long CRWV, long FTNT, long NET, long PANW | none | Maintaining all current long positions as they exhibit relative strength and positive recent catalysts. |
@@ -77,4 +78,3 @@ Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-04 14:1
 | 2026-12-03 11:27 | long CRWD, long NET, long OKTA, long PANW, long ZS | none | Maintaining current high-performing long cybersecurity positions. |
 | 2026-12-03 11:17 | long CRWD, long NET, long OKTA, long PANW, long ZS | none | Maintaining all current long positions as cybersecurity momentum remains robust. |
 | 2026-12-03 11:07 | long CRWD, long NET, long OKTA, long PANW, long ZS | none | Holding all five existing cybersecurity long positions as momentum remains robust. |
-| 2026-12-03 10:57 | long CRWD, long NET, long OKTA, long PANW, long ZS | none | Maintaining current top cybersecurity long positions following strong ongoing momentum. |
