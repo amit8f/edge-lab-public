@@ -11,10 +11,10 @@ INPUTS = [
     "entry_jump_vol",      # gap scaled by 20‑day volatility
     "entry_jump_abs",      # absolute gap
     "entry_jump_vol_abs",  # absolute gap scaled by volatility
+    "neglect_interaction"  # r_react * r20 interaction for neglect effect
 ]
 # News‑specific inputs (zeroed for the no‑news baseline)
-# first 23 are original news inputs; add the two new gap features
-NEWS = INPUTS[:23] + ["entry_jump", "entry_jump_vol", "entry_jump_abs", "entry_jump_vol_abs"]
+NEWS = INPUTS[:23] + ["entry_jump", "entry_jump_vol", "entry_jump_abs", "entry_jump_vol_abs", "neglect_interaction"]
 # Baseline inputs (no news features, unchanged) – now include time‑of‑day signals
 BASE = [
     "r1", "r5", "r20", "vol20", "log_dv", "log_px", "spy_r1", "spy_r5",
@@ -84,21 +84,25 @@ def lgbm_learner(X, y):
     ).fit(X, y)
 
 
+def _add_features(df):
+    """Add derived features to dataframe."""
+    df = df.copy()
+    df["entry_jump"] = df["entry"] / df["prev_ac"] - 1.0
+    df["entry_jump_vol"] = df["entry_jump"] / (df["vol20"] + 1e-9)
+    df["entry_jump_abs"] = np.abs(df["entry_jump"])
+    df["entry_jump_vol_abs"] = np.abs(df["entry_jump_vol"])
+    # Neglect interaction: big jumps after weak past 20 days perform best
+    df["neglect_interaction"] = df["r_react"] * df["r20"]
+    return df
+
+
 def fit(train):
     # add gap features used only by the news model
-    train = train.copy()
-    train["entry_jump"] = train["entry"] / train["prev_ac"] - 1.0
-    train["entry_jump_vol"] = train["entry_jump"] / (train["vol20"] + 1e-9)
-    train["entry_jump_abs"] = np.abs(train["entry_jump"])
-    train["entry_jump_vol_abs"] = np.abs(train["entry_jump_vol"])
+    train = _add_features(train)
     return NewsModel(train, lgbm_learner)
 
 
 def score(model, frame):
     # compute the same gap features for scoring data
-    frame = frame.copy()
-    frame["entry_jump"] = frame["entry"] / frame["prev_ac"] - 1.0
-    frame["entry_jump_vol"] = frame["entry_jump"] / (frame["vol20"] + 1e-9)
-    frame["entry_jump_abs"] = np.abs(frame["entry_jump"])
-    frame["entry_jump_vol_abs"] = np.abs(frame["entry_jump_vol"])
+    frame = _add_features(frame)
     return model.effect(frame[INPUTS].to_numpy(float)) / model.cut
