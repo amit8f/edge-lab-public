@@ -1,23 +1,24 @@
 # $10,000 AI bot C: whole market, up to 5 stocks (paper, K4)
 
-Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-04 13:07 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
+Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-04 13:17 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
 
 | Book | Equity | Return | Closed trades | Won | Holding now |
 |---|---|---|---|---|---|
-| AI bot C (whole market, up to 5 stocks) | $6480.43 | -35.20% | 352 | 110 | long AKAM, long FTNT, long NET, long PANW, long SNOW |
-| Coin flip on C's picks | $7040.86 | -29.59% | 350 | 164 | long AKAM, short FTNT, short NET, long PANW, short SNOW |
-| C's prompt on Groq (K7) | $4675.14 | -53.25% | 748 | 195 | long BE, long COHR, short COIN, long NET, short ORCL |
-| Coin flip on C-groq's picks | $8438.87 | -15.61% | 744 | 352 | short BE, short COHR, short COIN, long NET, short ORCL |
-| C-groq's answers, acted on once a day (K8) | $8266.32 | -17.34% | 84 | 36 | short COIN, long CRWD, long FTNT, long IONQ, long ZS |
-| Coin flip on C-groq-slow's picks | $13004.78 | +30.05% | 84 | 52 | short COIN, long CRWD, long FTNT, short IONQ, long ZS |
-| C's answers, acted on once a day (K8) | $8860.42 | -11.40% | 76 | 39 | long CRWD, long IONQ, long NET, long PANW, long ZS |
-| Coin flip on C-slow's picks | $10527.17 | +5.27% | 75 | 39 | long CRWD, short IONQ, short NET, short PANW, long ZS |
-| Just hold SPY | $9477.18 | -5.23% | 0 | 0 | long SPY |
+| AI bot C (whole market, up to 5 stocks) | $6489.19 | -35.11% | 352 | 110 | long AKAM, long FTNT, long NET, long PANW, long SNOW |
+| Coin flip on C's picks | $7059.26 | -29.41% | 350 | 164 | long AKAM, short FTNT, short NET, long PANW, short SNOW |
+| C's prompt on Groq (K7) | $4684.54 | -53.15% | 748 | 195 | long BE, long COHR, short COIN, long NET, short ORCL |
+| Coin flip on C-groq's picks | $8423.76 | -15.76% | 744 | 352 | short BE, short COHR, short COIN, long NET, short ORCL |
+| C-groq's answers, acted on once a day (K8) | $8269.84 | -17.30% | 84 | 36 | short COIN, long CRWD, long FTNT, long IONQ, long ZS |
+| Coin flip on C-groq-slow's picks | $13008.85 | +30.09% | 84 | 52 | short COIN, long CRWD, long FTNT, short IONQ, long ZS |
+| C's answers, acted on once a day (K8) | $8871.10 | -11.29% | 76 | 39 | long CRWD, long IONQ, long NET, long PANW, long ZS |
+| Coin flip on C-slow's picks | $10515.86 | +5.16% | 75 | 39 | long CRWD, short IONQ, short NET, short PANW, long ZS |
+| Just hold SPY | $9486.69 | -5.13% | 0 | 0 | long SPY |
 
 ## C's decisions, newest first
 
 | Time (ET) | Wants | Trades | Why |
 |---|---|---|---|
+| 2026-12-04 13:17 | long AKAM, long FTNT, long NET, long PANW, long SNOW | none | Maintaining current portfolio of 5 strong long positions with positive multi-session momentum. |
 | 2026-12-04 13:07 | long AKAM, long FTNT, long NET, long PANW, long SNOW | none | Maintaining current portfolio of strong trending technology and cybersecurity longs. |
 | 2026-12-04 12:57 | long AKAM, long FTNT, long NET, long PANW, long SNOW | none | Maintaining current portfolio of strong performing tech and cybersecurity long positions. |
 | 2026-12-04 12:47 | long AKAM, long FTNT, long NET, long PANW, long SNOW | sold CRWD @ $263.92; bought NET @ $368.13 | Maintained defensive posture in cybersecurity and software leaders showing relative strength. |
@@ -77,4 +78,3 @@ Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-04 13:0
 | 2026-12-03 10:17 | long CRWD, long NET, long OKTA, long PANW, long ZS | none | Maintaining current strong cybersecurity long positions as sector leads momentum. |
 | 2026-12-03 10:07 | long CRWD, long NET, long OKTA, long PANW, long ZS | none | Maintaining current high-performing cybersecurity long positions as the sector leads momentum. |
 | 2026-12-03 09:57 | long CRWD, long NET, long OKTA, long PANW, long ZS | none | Maintaining all five current long positions in cybersecurity leaders which are showing strong relative strength. |
-| 2026-12-03 09:48 | long CRWD, long NET, long OKTA, long PANW, long ZS | sold CBRS @ $122.41; sold HUM @ $438.72; sold MRNA @ $236.17; sold PWR @ $681.30; sold TMO @ $700.57; bought CRWD @ $266.94; bought NET @ $369.05; bought OKTA @ $236.99; bought PANW @ $459.83; bought ZS @ $297.93 | Rebalanced portfolio into top momentum cybersecurity stocks showing massive relative strength today. |
