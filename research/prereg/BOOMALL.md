@@ -72,3 +72,20 @@ add them to the dashboard"). Nothing below changes a rule above; it fixes detail
 
 Code: `tracks/main/boomall_study.py` (nx3-study stages `boomall_picks`, `boomall_minutes`, `boomall`),
 `tracks/main/boom_all.py`. Idea count unchanged.
+
+## Amendment 2 (2026-12-04, D7 details, before any D7 number exists)
+
+- Learner: the D7 rules above say "XGBoost, same settings as D6", but D6 is a CatBoost model (`boom2_study.side_d6`).
+  D7 uses CatBoost with D6's exact settings, so the only difference from D6 is the new inputs.
+- New inputs, all from raw 1-minute SIP bars 4:00-9:14 ET against the previous raw close: SPY's and QQQ's pre-market
+  move, and the mean pre-market move of the pick's related stocks (ALIGN's `related()`: same SIC-3 plus the 10 most
+  correlated over the 250 sessions before January 1 of the pick's year; SIC from EDGAR via DIR-PEER's cached map).
+  SPY's 20-day volatility, SPY's previous-day return and the pick's own 5-day return are already D6 inputs
+  (`spy_vol20`, `spy_r1`, `r5`), so they are not added twice.
+- Training rows: BOOM2's top-20 picks (D6's rows) with the new inputs. Fit 2019-2022; k (3 or 5) per side chosen on
+  2023 by mean net per trade of the rank rule on BOOM-ALL's picks at L; refit on 2019-2023; one look 2024-01 to
+  2025-09 on BOOM-ALL's picks.
+- "Beats D6's rank rule on the same days": D6 walk-forward scores (as BOOM-ALL's history) with BOOM-ALL's chosen k;
+  the side's daily mean net under D7 minus under D6, paired by day, has a mean above 0.
+
+Code: `tracks/main/boomd7_study.py` (nx3-study stages `boomd7_data`, `boomd7`), run after BOOM-ALL's stages.

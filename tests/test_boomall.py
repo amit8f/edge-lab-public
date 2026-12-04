@@ -78,3 +78,15 @@ def test_boom_all_settle_both_sides(tmp_path):
     assert out["longs_mean"] > 0 > out["shorts_mean"]
     rep = BA.report(tmp_path)
     assert rep["longs"]["closed_trades"] == 1 and rep["shorts"]["closed_trades"] == 1
+
+
+def test_d7_pm_move_and_market_row():
+    from tracks.main import boomd7_study as D
+    day = pd.Timestamp("2021-03-01")
+    b = pd.DataFrame({"t": pd.to_datetime(["2021-03-01 08:00", "2021-03-01 09:10", "2021-03-01 09:20"]),
+                      "c": [10.5, 11.0, 12.0]})
+    assert np.isclose(D.pm_move(b, 10.0, day), 0.10)              # the 9:20 bar is after 9:14
+    assert np.isnan(D.pm_move(None, 10.0, day)) and np.isnan(D.pm_move(b, np.nan, day))
+    r = D.market_row("A", ["A", "B", "C", "D"], {"SPY": 0.01, "B": 0.02, "C": np.nan, "D": 0.04, "A": 0.5})
+    assert r["spy_pm"] == 0.01 and np.isnan(r["qqq_pm"]) and np.isclose(r["rel_pm"], 0.03) and r["rel_n"] == 2
+    assert set(D.MKT) <= set(D.d7_cols())
