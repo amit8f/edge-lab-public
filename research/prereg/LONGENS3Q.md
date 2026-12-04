@@ -49,3 +49,23 @@ reached by a single news book in history.
 
 Code: `tracks/news/longens3q_study.py`, nx3-study stages `longens3q_quotes` (rerun until "quotes done") then
 `longens3q`. Result: `research/results/LONGENS3Q/LONGENS3Q_result.json`.
+
+## Result (2026-12-04, run 47382966543): FAILED, narrowly
+
+`research/results/LONGENS3Q/LONGENS3Q_result.json`, 2019-01 to 2025-09, quotes for 96% of 25,863 candidates; the
+0.5% filter skipped 40% of the fired longs.
+
+| | Trades | Net per trade | Total % of $5,000 | Daily swing | Own t | vs random t |
+|---|---|---|---|---|---|---|
+| Filtered first 3, measured costs (primary) | 3,625 | +0.22% | +80.0% | 1.07% | 1.85 | 2.75 |
+| Same trades, flat 0.41% cost | 3,625 | +0.02% | +6.3% | | 0.15 | |
+| Unfiltered first 3, measured costs | 4,216 | -0.09% | -37.2% | | -0.70 | |
+| Random control, same filter | | -0.15% | -77.5% | | | |
+
+Own t 1.85 misses the 2.0 bar; beating random (t 2.75) passes. Per year (% of $5,000): 2019 +11, 2020 -15, 2021 +6,
+2022 +14, 2023 +33, 2024 +8, 2025 (to Sep) +22. Both halves are positive (2019-23 +0.19%/trade t 1.34, 2024-Sep 2025
++0.33%/trade t 1.38). Top 5 days = 47% of profit. Prediction gave 0.2.
+
+What it shows: the spread filter is what turns ENS's longs from losing (-0.09%) to earning (+0.22%) with real
+quotes, and the names it keeps cost less than the flat 0.41% history charged. The LONG-ENS5 forward books already
+use this filter (Amendment 1), so the forward record decides. Idea count 213 (228 with phase 1).
