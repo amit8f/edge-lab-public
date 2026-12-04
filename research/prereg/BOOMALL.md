@@ -89,3 +89,23 @@ Code: `tracks/main/boomall_study.py` (nx3-study stages `boomall_picks`, `boomall
   the side's daily mean net under D7 minus under D6, paired by day, has a mean above 0.
 
 Code: `tracks/main/boomd7_study.py` (nx3-study stages `boomd7_data`, `boomd7`), run after BOOM-ALL's stages.
+
+## History results (2026-12-04, runs 47398000103, 47399142674, 47400951506, 47401367320, 47403175150)
+
+BOOM-ALL choices (`research/results/BOOMALL/BOOMALL_choice.json`, 2019-2023): L = top 1% of the scored universe
+(51% of picks moved 8%+, 22 picks a day; 2% gave 42%, 3% gave 37%); k_short = 3, k_long = 3.
+
+| BOOM-ALL rank rule (D6) | Trades | Net per trade | Own t | vs random same side t |
+|---|---|---|---|---|
+| Shorts, k 3, 2020-2023 (choice) | 3,018 | +0.10% | 0.69 | 3.70 |
+| Longs, k 3, 2020-2023 (choice) | 3,018 | -0.42% | -3.33 | 2.26 |
+| Shorts, 2024-Sep 2025 (reported, not deciding) | 1,314 | +0.22% | 1.02 | 1.71 |
+| Longs, 2024-Sep 2025 (reported, not deciding) | 1,314 | -0.75% | -3.72 | 0.44 |
+
+BOOM-ALL is decided forward: the $5,000 book starts the next trading morning (2026-12-07), both sides as registered.
+History expects the short side near break-even and the long side to lose.
+
+BOOM-D7: FAILED (`research/results/BOOMD7/BOOMD7_result.json`). k 3 each side chosen on 2023. 2024-Sep 2025: shorts
++0.29% a trade, own t 1.38 (needs 2), vs random t 2.49, vs D6's rank rule +0.07%/day t 0.41; longs -0.70% a trade, t
+-3.44. Caveat: the related-stocks input was present for only 30% of training picks (SPY and QQQ 100%), so that input
+was weakly tested; reading the market's pre-market move added almost nothing over D6. Count unchanged (D7 = 178).
