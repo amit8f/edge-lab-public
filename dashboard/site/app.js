@@ -513,6 +513,38 @@ function renderBoomTab() {
     el("div", { text: last.text })) : el("div", { class: "muted small", text: "No mornings logged yet." }));
 }
 
+function renderBoomAll() {
+  const A = SUMMARY && SUMMARY.boomall;
+  if (!A) { $("boomasum").replaceChildren(el("div", { class: "muted small", text: "No BOOM-ALL data yet." })); return; }
+  const pct = (x, d = 0) => x == null ? "–" : `${(100 * x).toFixed(d)}%`;
+  const sgn = (x, d = 2) => x == null ? "–" : `${x >= 0 ? "+" : ""}${x.toFixed(d)}%`;
+  const usd = x => x == null ? "–" : `${x >= 0 ? "+" : "-"}$${Math.abs(x).toFixed(0)}`;
+  const stat = (label, value, cls, sub) => el("div", { class: "card book" },
+    el("div", { class: "muted small", text: label }), el("div", { class: `name ${cls || ""}`, text: value }),
+    sub ? el("div", { class: "muted small", text: sub }) : null);
+  const cards = [];
+  for (const [side, word] of [["shorts", "Shorts"], ["longs", "Buys"]]) {
+    const s = A.sides[side];
+    cards.push(stat(`${word}: P&L`, sgn(s.pnl_pct), s.pnl_pct >= 0 ? "up" : "down", `${usd(s.pnl_usd)} on $5,000`));
+    cards.push(stat(`${word}: trades`, `${s.trades} of ${s.target}`, "",
+      s.trades ? `${s.wins} winners (${pct(s.wins / s.trades)}) · average ${sgn(100 * s.mean)} vs random ${s.control_mean == null ? "–" : sgn(100 * s.control_mean)}` : "verdict at 100 trades"));
+  }
+  const c = A.choice;
+  cards.push(stat("Setup from history", c && c.k_short ? `top ${pct(c.line)} · ${c.k_short} shorts · ${c.k_long} buys` : "being chosen",
+    "", c && c.k_short ? "chosen on 2019-2023" : "the history run picks the line and how many a side"));
+  cards.push(stat("BOOM-D7 (direction model)", A.d7 ? (A.d7.passes ? "passed" : "failed") : "not run yet",
+    A.d7 ? (A.d7.passes ? "up" : "down") : "muted", "one look at 2024-Sep 2025"));
+  $("boomasum").replaceChildren(...cards);
+  const names = xs => xs.map(x => x.net == null ? x.symbol : `${x.symbol} ${sgn(100 * x.net, 1)}`).join(", ");
+  $("boomadays").replaceChildren(...A.days.map(d => el("div", { class: `job ${d.status !== "decided" ? "bad" : ""}` },
+    el("span", { text: d.day }),
+    el("span", { class: "muted small", text: d.status !== "decided" ? (d.reason || d.status)
+      : [`${d.picks} picks`,
+         d.shorts.length ? `short ${names(d.shorts)}${d.shorts_usd != null ? ` (${usd(d.shorts_usd)})` : ""}` : "no shorts",
+         d.longs.length ? `buy ${names(d.longs)}${d.longs_usd != null ? ` (${usd(d.longs_usd)})` : ""}` : "no buys",
+         d.settled ? null : "settles after the close"].filter(Boolean).join(" · ") }))));
+}
+
 // ---------- data ----------
 let SUMMARY = null, liveRows = [];
 async function getJSON(url) {
@@ -535,7 +567,7 @@ async function loadSummary() {
     replayDay = withEvents.day;
     replayList = traded(withEvents).sort((a, b) => (a.t < b.t ? -1 : 1)); replayIx = 0;
   }
-  renderDays(); renderBooks(); renderIdeas(); renderProgress(); renderBoom(); renderBoomTab();
+  renderDays(); renderBooks(); renderIdeas(); renderProgress(); renderBoom(); renderBoomTab(); renderBoomAll();
 }
 async function pollLive() {
   const day = etDate();

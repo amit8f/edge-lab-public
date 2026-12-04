@@ -50,7 +50,7 @@ AI = [("AI-B", "K2", "state-ai", "ai/books.json", "B"), ("COMBO-B", "K6", "state
       ("WIDE-C", "K4", "state-wide", "wide/books.json", "C"),
       ("WIDE-C-groq", "K7", "state-wide", "wide/books.json", "C-groq")]
 LIVE_IDEAS = {"P2-OWN", "NXE-EXL", "JUMP1", "NX3", "NX1", "P1", "P2", "P4", "M3", "M4", "M6", "M8", "M10", "P3", "R1", "I1F", "A1F", "META3",
-              "SYS1", "SYS2", "SYS2B", "K3", "L1", "NXM", "NXR", "NXK", "NXK2", "NX3-ALL", "NX3-HI", "NX3-ALL-HI", "NX3-AGENT", "NX2", "SP1", "CHR-P", "DAY1", "BOOM-SHORT", "BOOM1", "CRY-TREND", "CRY-TREND-VT", "CRY-BIG", "CRY-MEME", "CRY-NEWMEME", "CRY-DAY-FWD", "CRY-WIDE", "CRY-MOM", "PICK2-BAD",
+              "SYS1", "SYS2", "SYS2B", "K3", "L1", "NXM", "NXR", "NXK", "NXK2", "NX3-ALL", "NX3-HI", "NX3-ALL-HI", "NX3-AGENT", "NX2", "SP1", "CHR-P", "DAY1", "BOOM-SHORT", "BOOM-ALL", "BOOM1", "CRY-TREND", "CRY-TREND-VT", "CRY-BIG", "CRY-MEME", "CRY-NEWMEME", "CRY-DAY-FWD", "CRY-WIDE", "CRY-MOM", "PICK2-BAD",
               "K4", "K5", "K6", "K7", "K8", "CR1", "SM1", "FLIP1", "SURV1-LONG", "COST1", "NXM-VOTE", "ENS-HI", "LONG-ENS5", "NUM1",
               "AUTO1", "AUTO2", "AUTO3", "AUTO4", "NX3-FRESH", "CAP1", "WIRE1"}
 
@@ -445,6 +445,46 @@ def boomshort_book(st):
     closed = sum(1 for x in st_ if x for v in x.get("trades", {}).values() if v.get("status") == "settled")
     return [_book("BOOM-SHORT", "BOOM-SHORT", 100, closed, 0, realized=sum((x or {}).get("pnl_usd") or 0.0 for x in st_),
                   size=5000.0, days=len(list((led / "days").glob("*.json"))))]
+
+
+def boomall_books(st):
+    """BOOM-ALL $5,000 ledger book (research/prereg/BOOMALL.md): each side its own card, judged at 100 trades."""
+    led = st / "state-boomshort" / "boomall" / "ledger"
+    st_ = [x for x in (_json(f) for f in sorted((led / "settle").glob("*.json"))) if x]
+    days = len(list((led / "days").glob("*.json")))
+    out = []
+    for side, label in (("shorts", "short"), ("longs", "buy")):
+        closed = sum(1 for x in st_ for v in (x.get(side) or {}).values() if v.get("status") == "settled")
+        note = None if days else "Starts the morning after its history run picks the line and k (2019-2023)."
+        out.append(_book(f"BOOM-ALL {label}s", "BOOM-ALL", 100, closed, 0,
+                         realized=sum(x.get(f"{side}_pnl_usd") or 0.0 for x in st_), size=5000.0, days=days, note=note))
+    return out
+
+
+def boomall_tab(st):
+    """BOOM-ALL on the Boom tab: day by day, what it shorted and bought, and each side's running result."""
+    led = st / "state-boomshort" / "boomall" / "ledger"
+    days, tot = [], {"shorts": [], "longs": []}
+    cum = {"shorts": 0.0, "longs": 0.0}
+    ctl = {"shorts": [], "longs": []}
+    for f in sorted((led / "days").glob("*.json")):
+        rec, stl = _json(f) or {}, _json(led / "settle" / f.name) or {}
+        row = {"day": f.stem, "status": rec.get("status") or "error", "reason": rec.get("reason"),
+               "picks": len(rec.get("picks") or []), "settled": bool(stl)}
+        for side, c in (("shorts", "ctl_short"), ("longs", "ctl_long")):
+            nets = [v["net"] for v in (stl.get(side) or {}).values() if v.get("status") == "settled"]
+            ctl[side] += [v["net"] for v in (stl.get(c) or {}).values() if v.get("status") == "settled"]
+            tot[side] += nets
+            cum[side] += stl.get(f"{side}_pnl_usd") or 0.0
+            row[side] = [{"symbol": s, "net": (stl.get(side) or {}).get(s, {}).get("net")} for s in rec.get(side) or []]
+            row[f"{side}_usd"] = stl.get(f"{side}_pnl_usd") if stl else None
+        days.append(row)
+    summ = {side: {"trades": len(tot[side]), "target": 100, "pnl_usd": cum[side], "pnl_pct": 100 * cum[side] / 5000.0,
+                   "wins": sum(x > 0 for x in tot[side]), "mean": sum(tot[side]) / len(tot[side]) if tot[side] else None,
+                   "control_mean": sum(ctl[side]) / len(ctl[side]) if ctl[side] else None} for side in tot}
+    choice = _json(Path(__file__).resolve().parents[1] / "research" / "results" / "BOOMALL" / "BOOMALL_choice.json")
+    d7 = _json(Path(__file__).resolve().parents[1] / "research" / "results" / "BOOMD7" / "BOOMD7_result.json")
+    return {"days": days[::-1], "sides": summ, "choice": choice, "d7": (d7 or {}).get("verdict")}
 
 
 def crytrend_book(st):
@@ -1375,7 +1415,7 @@ def last_change(repo_root, names):
 def build(states, out, repo_root=".", repo=None, token=None):
     st = Path(states)
     b1days = _safe(boom1_days, st)
-    books = (nx3_books(st) + _safe(fresh_books, st) + _safe(jump_books, st) + _safe(x5_books, st) + _safe(nxe_exl_book, st) + _safe(wire1_books, st) + paper_books(st) + nx1_book(st) + _safe(chrp_book, st) + _safe(day1_book, st) + _safe(boomshort_book, st) + _safe(crytrend_book, st) + _safe(crytrendvt_book, st) + _safe(crybasket_books, st) + _safe(newmeme_book, st) + _safe(pick2bad_book, st) + _safe(crydayfwd_book, st) + _safe(cryslow_books, st) + _safe(boom1_book, st, None, b1days) + watch_books(st) + log_books(st) + _safe(fwd_books, st)
+    books = (nx3_books(st) + _safe(fresh_books, st) + _safe(jump_books, st) + _safe(x5_books, st) + _safe(nxe_exl_book, st) + _safe(wire1_books, st) + paper_books(st) + nx1_book(st) + _safe(chrp_book, st) + _safe(day1_book, st) + _safe(boomshort_book, st) + _safe(boomall_books, st) + _safe(crytrend_book, st) + _safe(crytrendvt_book, st) + _safe(crybasket_books, st) + _safe(newmeme_book, st) + _safe(pick2bad_book, st) + _safe(crydayfwd_book, st) + _safe(cryslow_books, st) + _safe(boom1_book, st, None, b1days) + watch_books(st) + log_books(st) + _safe(fwd_books, st)
              + ai_books(st))
     for b in books:
         if b["name"] in SIM_FILES:
@@ -1386,7 +1426,7 @@ def build(states, out, repo_root=".", repo=None, token=None):
            "adaptive": adaptive_status(st), "accounts": account_rows(), "jobs": job_rows(repo, token),
            "timeouts": workflow_timeouts(repo_root),
            "nx3": nx3, "boomshort": _safe(boomshort_days, st) or [],
-           "boom": _safe(boom_tab, st, b1days) or None, "ideas": ideas(repo_root, books),
+           "boom": _safe(boom_tab, st, b1days) or None, "boomall": _safe(boomall_tab, st) or None, "ideas": ideas(repo_root, books),
            "loops": _safe(loops, st) or []}
     Path(out).mkdir(parents=True, exist_ok=True)
     tmp = Path(out) / "summary.json.tmp"
