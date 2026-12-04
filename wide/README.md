@@ -1,23 +1,24 @@
 # $10,000 AI bot C: whole market, up to 5 stocks (paper, K4)
 
-Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-04 11:47 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
+Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-04 11:57 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
 
 | Book | Equity | Return | Closed trades | Won | Holding now |
 |---|---|---|---|---|---|
-| AI bot C (whole market, up to 5 stocks) | $6554.78 | -34.45% | 349 | 109 | long CRWD, long FTNT, long IONQ, long PANW, long ZS |
-| Coin flip on C's picks | $7073.12 | -29.27% | 347 | 164 | long CRWD, short FTNT, short IONQ, long PANW, long ZS |
-| C's prompt on Groq (K7) | $4659.09 | -53.41% | 745 | 193 | long BE, short COIN, long FTNT, long MPWR, long NET |
-| Coin flip on C-groq's picks | $8399.88 | -16.00% | 741 | 351 | short BE, short COIN, short FTNT, short MPWR, long NET |
-| C-groq's answers, acted on once a day (K8) | $8334.24 | -16.66% | 84 | 36 | short COIN, long CRWD, long FTNT, long IONQ, long ZS |
-| Coin flip on C-groq-slow's picks | $13028.54 | +30.29% | 84 | 52 | short COIN, long CRWD, long FTNT, short IONQ, long ZS |
-| C's answers, acted on once a day (K8) | $8981.44 | -10.19% | 76 | 39 | long CRWD, long IONQ, long NET, long PANW, long ZS |
-| Coin flip on C-slow's picks | $10500.59 | +5.01% | 75 | 39 | long CRWD, short IONQ, short NET, short PANW, long ZS |
-| Just hold SPY | $9519.63 | -4.80% | 0 | 0 | long SPY |
+| AI bot C (whole market, up to 5 stocks) | $6566.18 | -34.34% | 351 | 110 | long AKAM, long CRWD, long FTNT, long PANW, long SNOW |
+| Coin flip on C's picks | $7036.18 | -29.64% | 349 | 164 | long AKAM, long CRWD, short FTNT, long PANW, short SNOW |
+| C's prompt on Groq (K7) | $4678.85 | -53.21% | 746 | 194 | long BE, short COIN, long FTNT, long NET, short NVDA |
+| Coin flip on C-groq's picks | $8369.66 | -16.30% | 742 | 351 | short BE, short COIN, short FTNT, long NET, long NVDA |
+| C-groq's answers, acted on once a day (K8) | $8350.93 | -16.49% | 84 | 36 | short COIN, long CRWD, long FTNT, long IONQ, long ZS |
+| Coin flip on C-groq-slow's picks | $12973.03 | +29.73% | 84 | 52 | short COIN, long CRWD, long FTNT, short IONQ, long ZS |
+| C's answers, acted on once a day (K8) | $9015.16 | -9.85% | 76 | 39 | long CRWD, long IONQ, long NET, long PANW, long ZS |
+| Coin flip on C-slow's picks | $10449.48 | +4.49% | 75 | 39 | long CRWD, short IONQ, short NET, short PANW, long ZS |
+| Just hold SPY | $9539.30 | -4.61% | 0 | 0 | long SPY |
 
 ## C's decisions, newest first
 
 | Time (ET) | Wants | Trades | Why |
 |---|---|---|---|
+| 2026-12-04 11:57 | long AKAM, long CRWD, long FTNT, long PANW, long SNOW | sold IONQ @ $36.04; sold ZS @ $296.35; bought AKAM @ $106.17; bought SNOW @ $298.98 | Maintaining cybersecurity longs and rotating into newly strong momentum stocks like SNOW and AKAM. |
 | 2026-12-04 11:47 | long CRWD, long FTNT, long IONQ, long PANW, long ZS | none | Maintaining current portfolio of 5 long positions in leading cybersecurity and momentum names. |
 | 2026-12-04 11:37 | long CRWD, long FTNT, long IONQ, long PANW, long ZS | none | Maintaining current winning portfolio of strong tech and cybersecurity long positions. |
 | 2026-12-04 11:27 | long CRWD, long FTNT, long IONQ, long PANW, long ZS | sold KR @ $71.08; bought FTNT @ $174.10 | Maintaining strong cybersecurity and momentum longs, replacing lagging KR with FTNT. |
@@ -77,4 +78,3 @@ Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-04 11:4
 | 2026-12-02 15:27 | long CBRS, long HUM, long MRNA, long PWR, long RKT | none | Maintaining current winning long positions. |
 | 2026-12-02 15:17 | long CBRS, long HUM, long MRNA, long PWR, long RKT | none | Keeping current profitable positions. |
 | 2026-12-02 15:07 | long CBRS, long HUM, long MRNA, long PWR, long RKT | none | Maintaining current winning long positions as momentum persists. |
-| 2026-12-02 14:57 | long CBRS, long HUM, long MRNA, long PWR, long RKT | none | Keeping all current long positions as they show stable upward trends. |
