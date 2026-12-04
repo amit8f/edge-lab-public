@@ -49,3 +49,26 @@ deciding. D7 is a new model, so 2024-Sep 2025 is its first look.
   the BOOM-ALL book as a second ledger. Fail: written up.
 
 BOOM-SHORT stays frozen and keeps running unchanged. Holdout from 2025-10-01 untouched for history.
+
+## Amendment 1 (2026-12-04, before any BOOM-ALL or D7 number exists)
+
+Source: Amit, 2026-12-04, asking why BOOM-SHORT barely trades and to build BOOM-ALL and D7 now ("do both BOOM and
+add them to the dashboard"). Nothing below changes a rule above; it fixes details the registration left open.
+
+- L: BOOM1's walk-forward is re-run as BOOM2's `boom2_picks` (same folds, seeds and training rows) and each day's top
+  3% kept. The share of 8%+ movers per line uses BOOM1's daily label (`boom`). Lines averaging under 10 picks a day are
+  not allowed; ties go to the smaller line.
+- k: D6 scores come from BOOM2's walk-forward (trained on BOOM2's top-20 picks of earlier years, `side_d6`), so the
+  first scored year is 2020 and k is chosen on 2020-2023. k is chosen for each side separately (k_short, k_long) by
+  mean net per trade; ties go to the smaller k.
+- Shorts: the k_short lowest D6 scores among the day's picks that are shortable and easy to borrow (a blocked name
+  is skipped, the next lowest takes its place); longs: the k_long highest of the rest. The control for shorts is
+  drawn from the borrowable other picks.
+- The forward book runs inside BOOM-SHORT's morning job on the same scored universe, right after BOOM-SHORT's own
+  decision is logged (BOOM-SHORT's decision is unchanged), with BOOM-SHORT's frozen BOOM1 and D6 models and its
+  pre-market inputs (no pre-market bar = gap 0). It starts the first morning after L and k are written to
+  `research/results/BOOMALL/BOOMALL_choice.json`. Ledger kinds `boomall_day`, `boomall_settle` (state-boomshort).
+- D7 is built and run separately; nothing in its rules changes.
+
+Code: `tracks/main/boomall_study.py` (nx3-study stages `boomall_picks`, `boomall_minutes`, `boomall`),
+`tracks/main/boom_all.py`. Idea count unchanged.

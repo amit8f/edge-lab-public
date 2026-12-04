@@ -459,7 +459,7 @@ def pre_open_events(api, root, ses, now, finbert, early=None):
     return ev.assign(open_t=ses["open_t"]), len(rows)
 
 
-def decide(root, api, cal, ses, man, m1, m2, syms, clock, wait_min, sleep):
+def decide(root, api, cal, ses, man, m1, m2, syms, clock, wait_min, sleep, after=None):
     led = Ledger(Path(root) / "ledger")
     d = f"{ses['date']:%Y-%m-%d}"
     if led.has("boomshort_day", d):
@@ -526,6 +526,11 @@ def decide(root, api, cal, ses, man, m1, m2, syms, clock, wait_min, sleep):
             print(f"[boom-short] reasons failed: {e}")
     led.write_json("boomshort_day", d, f"days/{d}.json", rec)
     print(f"[boom-short] {d}: {rec['status']}, shorts {rec.get('shorts')}, control {rec.get('control')}")
+    if after is not None and "score" in u:         # BOOM-ALL (BOOMALL.md): same scored universe, logged after this
+        try:
+            after(ses, u, prevc, m2)
+        except Exception as e:  # noqa: BLE001 -- BOOM-ALL never stops BOOM-SHORT
+            print(f"[boom-all] decide failed: {type(e).__name__}: {e}")
 
 
 def settle(root, api, cal):
@@ -584,11 +589,23 @@ def run(state, wait_min=75, settle_only=False, api=None, clock=now_et, sleep=tim
         today = ses[ses["date"] == now.normalize()]
         if len(today):
             man, m1, m2, syms = load_frozen()
-            decide(root, api, cal, today.iloc[0], man, m1, m2, syms, clock, wait_min, sleep)
+            from tracks.main import boom_all as BA
+            aroot = Path(state) / "boomall"
+            aroot.mkdir(parents=True, exist_ok=True)
+            decide(root, api, cal, today.iloc[0], man, m1, m2, syms, clock, wait_min, sleep,
+                   after=lambda ses_, u_, pc_, m2_: BA.decide(aroot, api, ses_, u_, pc_, m2_, clock))
         else:
             print("[boom-short] no session today")
     settle(root, api, cal)
     (root / "report.json").write_text(json.dumps(report(root), indent=1, default=float))
+    from tracks.main import boom_all as BA
+    aroot = Path(state) / "boomall"
+    if (aroot / "ledger").exists():
+        try:
+            BA.settle(aroot, api, cal)
+            (aroot / "report.json").write_text(json.dumps(BA.report(aroot), indent=1, default=float))
+        except Exception as e:  # noqa: BLE001
+            print(f"[boom-all] settle failed: {type(e).__name__}: {e}")
     return 0
 
 
