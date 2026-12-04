@@ -15,10 +15,11 @@ INPUTS = [
 # News‑specific inputs (zeroed for the no‑news baseline)
 # first 23 are original news inputs; add the two new gap features
 NEWS = INPUTS[:23] + ["entry_jump", "entry_jump_vol", "entry_jump_abs", "entry_jump_vol_abs"]
-# Baseline inputs (no news features, unchanged)
+# Baseline inputs (no news features, unchanged) – now include time‑of‑day signals
 BASE = [
     "r1", "r5", "r20", "vol20", "log_dv", "log_px", "spy_r1", "spy_r5",
     "mins_open", "r_open", "r_react", "rv30", "spy_open",
+    "time_bucket", "novelty",   # <-- added to capture daily drift without news
 ]
 
 # Stricter firing threshold: only top 10% absolute effects trigger trades
