@@ -222,12 +222,20 @@ def nx3_books(st):
     lsettled5 = [x for x in (_json(f) for f in sorted((root / "longens5" / "settled").glob("*.json"))) if x]
     ldays5 = sorted((root / "longens5" / "days").glob("*.json"))
     llast5 = _json(ldays5[-1]) if ldays5 and ldays5[-1].stem > max((x["day"] for x in lsettled5), default="") else None
+    aud = _json(root / "longens5" / "audit.json") or {}
+    pct = lambda x: "-" if x is None else f"{100 * x:.0f}%"
+    med = (aud.get("half_spread_quantiles") or {}).get("0.5")
+    aud_note = ("" if not aud.get("days") else
+                f"; audit over {aud['days']} days: quotes found {pct(aud.get('quote_coverage'))} (history 96%), "
+                f"skipped as too wide {pct(aud.get('skipped_share'))} (history 40%), median half-spread "
+                f"{'-' if med is None else f'{100 * med:.2f}%'}, day t over all days "
+                f"{'-' if aud.get('A_day_t_all_days') is None else round(aud['A_day_t_all_days'], 2)} (history 1.85)")
     for k, (cap, size, what) in {"A": (3, 500, "first 3 longs, $500 each"), "B": (5, 300, "first 5 longs, $300 each (primary)"),
                                  "C": (5, 500, "first 5 longs, $500 each")}.items():
         n_tr = sum(len((x.get("pnl") or {}).get("chosen_A" if k == "A" else "chosen_B") or []) for x in lsettled5)
         out.append(_book(f"LONG-ENS5 {k}", "LONG-ENS5", 100, n_tr, min(cap, len((llast5 or {}).get("picks", []))),
                          realized=sum((x.get("pnl") or {}).get(k, 0.0) for x in lsettled5), size=5000.0,
-                         first_day="2026-12-04", note=f"NXM-ENS buys only, entry half-spread <= 0.5%: {what}; verdict at 60 days + 100 B trades",
+                         first_day="2026-12-04", note=f"NXM-ENS buys only, entry half-spread <= 0.5%: {what}; verdict at 60 days + 100 B trades" + (aud_note if k == "A" else ""),
                          control_usd=sum((x.get("pnl") or {}).get("control_B", 0.0) for x in lsettled5) if k == "B" else None))
     ssettled = [_json(f) for f in sorted((root / "nx3sds" / "settled").glob("*.json"))]
     str_ = [t for x in ssettled if x for t in x.get("trades", []) if t.get("role") == "picks"]
