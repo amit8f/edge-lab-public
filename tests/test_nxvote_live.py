@@ -59,20 +59,22 @@ def test_enshi_takes_only_high_confidence_ensemble_events(tmp_path, monkeypatch)
     assert EH.close_day(tmp_path, decisions, pd.Timestamp("2026-12-01"), 1, models=models) is None
 
 
-def test_longens5_takes_first_five_longs_and_books(tmp_path, monkeypatch):
+def test_longens5_candidates_filter_and_books(tmp_path, monkeypatch):
     from tracks.news import longens5_live as LE
     monkeypatch.setattr(LE.M, "shas", lambda: {})
     models = {"ENS": Fixed(1.0)}                   # fires at effect >= cut, i.e. first input >= 1
-    decisions = [dec(f"L{i}", 1.0 + i, i) for i in range(7)] + [dec("SSS", -3.0, 30), dec("WWW", 0.5, 31)]
+    decisions = [dec(f"L{i}", 1.0 + i, i) for i in range(12)] + [dec("SSS", -3.0, 40), dec("WWW", 0.5, 41)]
     LE.close_day(tmp_path, decisions, pd.Timestamp("2026-12-04"), 1, models=models)
     rec = json.loads((tmp_path / "longens5/days/2026-12-04.json").read_text())
-    assert [p["symbol"] for p in rec["picks"]] == ["L0", "L1", "L2", "L3", "L4"]
-    assert all(p["side"] == 1 for p in rec["picks"] + rec["control"]) and len(rec["control"]) == 5
+    assert [p["symbol"] for p in rec["picks"]] == [f"L{i}" for i in range(10)]
+    assert len(rec["control"]) == 10 and len({c["symbol"] for c in rec["control"]}) == 10
     assert LE.close_day(tmp_path, decisions, pd.Timestamp("2026-12-04"), 1, models=models) is None
     assert LE.close_day(tmp_path, decisions, pd.Timestamp("2026-12-03"), 1, models=models) is None
-    t = pd.DataFrame({"symbol": ["L0", "L1", "L2", "L3", "L4", "X"], "role": ["picks"] * 5 + ["control"],
+    picks = [f"L{i}" for i in range(10)]
+    hs = {s: 0.002 for s in picks} | {"L0": 0.01, "L2": 0.008}          # L0 and L2 too wide
+    assert LE.chosen(picks, hs, 3) == ["L1", "L3", "L4"]
+    t = pd.DataFrame({"symbol": picks + ["X", "Y"], "role": ["picks"] * 10 + ["control"] * 2,
                       "side": 1, "ret": 0.02, "price": 20.0, "days": 1})
-    b = LE.book_pnls(t, ["L0", "L1", "L2"])
-    one500 = 500 * LE.net_at(t.head(1), 500).iloc[0]
-    assert np.isclose(b["A"], 3 * one500) and np.isclose(b["C"], 5 * one500)
-    assert b["B"] < b["C"] and b["control_B"] > 0
+    b = LE.book_pnls(t, picks, ["X", "Y"], hs | {"X": 0.001, "Y": 0.02})
+    assert b["chosen_B"] == ["L1", "L3", "L4", "L5", "L6"] and b["chosen_control"] == ["X"]
+    assert b["C"] > b["B"] > 0 and np.isclose(b["A"], b["C"] * 3 / 5)
