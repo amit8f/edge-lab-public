@@ -50,7 +50,8 @@ def test_boom_all_pick_line_and_choose():
     assert len(cs) == 3 and set(cs) <= {"E", "F", "G"} and cl == ["A"]
 
 
-def test_boom_all_decide_waits_for_choice(tmp_path):
+def test_boom_all_decide_waits_for_choice(tmp_path, monkeypatch):
+    monkeypatch.setattr(BA, "load_choice", lambda: None)      # the real choice file exists on main since 2026-12-04
     ses = {"date": pd.Timestamp("2026-12-07"), "open_t": pd.Timestamp("2026-12-07 09:30")}
     assert BA.decide(tmp_path, None, ses, pd.DataFrame(), {}, None, lambda: ses["date"], choice=None) is None
 

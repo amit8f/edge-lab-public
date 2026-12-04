@@ -100,3 +100,12 @@ Source: ChatGPT's revised assessment of this result (2026-12-03) and Amit's choi
   two halves of the window, A and C the same way.
 
 Code: `tracks/news/longens5_live.py` (kinds `longens5_day`, `longens5_settle`). Idea count unchanged (212).
+
+## Note 2026-12-04: execution audit (logging only)
+
+Owner's choice after the outside review of LONG-ENS3Q: no new idea, count stays 213. From the first settle on, the
+live job also logs each candidate's rank, bid/ask, quote sizes and quote age, whether it was eligible and which
+book took it, and writes `longens5/audit.json`: quote coverage, share skipped as too wide, spread and quote-age
+spread, ranks book A took, and book A's daily t over every settled day (no-trade days count as zero), next to
+LONG-ENS3Q's history (quotes found 96%, skipped 40%, +0.22%/trade, t 1.85). Nothing in the rules, books or verdict
+changes; the audit is for checking that live fills match the history's assumptions.

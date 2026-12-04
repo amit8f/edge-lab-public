@@ -78,3 +78,26 @@ def test_longens5_candidates_filter_and_books(tmp_path, monkeypatch):
     b = LE.book_pnls(t, picks, ["X", "Y"], hs | {"X": 0.001, "Y": 0.02})
     assert b["chosen_B"] == ["L1", "L3", "L4", "L5", "L6"] and b["chosen_control"] == ["X"]
     assert b["C"] > b["B"] > 0 and np.isclose(b["A"], b["C"] * 3 / 5)
+
+
+def test_longens5_funnel_and_audit(tmp_path):
+    from core.ledger import Ledger
+    from tracks.news import longens5_live as LE
+    rec = {"picks": [{"symbol": s, "e": 1.0, "rank": i} for i, s in enumerate(["A", "B", "C", "D"])],
+           "control": [{"symbol": "X", "rank": 0}]}
+    t = pd.DataFrame({"symbol": ["A", "B", "C", "X"], "role": ["picks"] * 3 + ["control"]})
+    qd = {"A": {"hs": 0.01, "age_s": 1.0}, "B": {"hs": 0.002, "age_s": 3.0}, "X": {"hs": 0.001, "age_s": 0.5}}
+    pnl = {"A": 12.0, "chosen_A": ["B", "C"], "chosen_B": ["B", "C"], "chosen_control": ["X"]}
+    f = LE.funnel(rec, t, qd, pnl)
+    by = {(r["role"], r["symbol"]): r for r in f}
+    assert not by[("picks", "A")]["eligible"] and by[("picks", "C")]["eligible"]      # A too wide; C no quote = eligible
+    assert not by[("picks", "D")]["settled"] and by[("picks", "B")]["rank"] == 1
+    assert by[("picks", "B")]["chosen_A"] and by[("control", "X")]["chosen_B"]
+    led = Ledger(tmp_path)
+    for day, usd in (("2026-12-04", 12.0), ("2026-12-07", 0.0), ("2026-12-08", -4.0)):
+        led.write_json("longens5_settle", day, f"longens5/settled/{day}.json",
+                       {"day": day, "pnl": dict(pnl, A=usd), "funnel": f, "trades": []})
+    a = LE.audit(tmp_path)
+    assert a["days"] == 3 and np.isclose(a["quote_coverage"], 2 / 3) and np.isclose(a["skipped_share"], 0.5)
+    assert a["chosen_A_ranks"] == {"1": 3, "2": 3} and np.isclose(a["A_usd"], 8.0)
+    assert a["A_day_t_all_days"] is not None and a["history"]["own_t"] == 1.85
