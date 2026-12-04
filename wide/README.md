@@ -1,23 +1,24 @@
 # $10,000 AI bot C: whole market, up to 5 stocks (paper, K4)
 
-Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-04 11:07 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
+Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-04 11:17 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
 
 | Book | Equity | Return | Closed trades | Won | Holding now |
 |---|---|---|---|---|---|
-| AI bot C (whole market, up to 5 stocks) | $6544.26 | -34.56% | 348 | 109 | long CRWD, long IONQ, long KR, long PANW, long ZS |
-| Coin flip on C's picks | $7105.39 | -28.95% | 346 | 164 | long CRWD, short IONQ, long KR, long PANW, long ZS |
-| C's prompt on Groq (K7) | $4634.64 | -53.65% | 742 | 192 | short CBRS, short COIN, long CRWV, long NET, short WULF |
-| Coin flip on C-groq's picks | $8451.64 | -15.48% | 738 | 349 | long CBRS, short COIN, short CRWV, long NET, long WULF |
-| C-groq's answers, acted on once a day (K8) | $8305.53 | -16.94% | 84 | 36 | short COIN, long CRWD, long FTNT, long IONQ, long ZS |
-| Coin flip on C-groq-slow's picks | $13050.24 | +30.50% | 84 | 52 | short COIN, long CRWD, long FTNT, short IONQ, long ZS |
-| C's answers, acted on once a day (K8) | $8947.45 | -10.53% | 76 | 39 | long CRWD, long IONQ, long NET, long PANW, long ZS |
-| Coin flip on C-slow's picks | $10553.90 | +5.54% | 75 | 39 | long CRWD, short IONQ, short NET, short PANW, long ZS |
-| Just hold SPY | $9504.66 | -4.95% | 0 | 0 | long SPY |
+| AI bot C (whole market, up to 5 stocks) | $6551.61 | -34.48% | 348 | 109 | long CRWD, long IONQ, long KR, long PANW, long ZS |
+| Coin flip on C's picks | $7105.75 | -28.94% | 346 | 164 | long CRWD, short IONQ, long KR, long PANW, long ZS |
+| C's prompt on Groq (K7) | $4630.81 | -53.69% | 743 | 192 | long BE, short CBRS, short COIN, long CRWV, long NET |
+| Coin flip on C-groq's picks | $8456.30 | -15.44% | 739 | 350 | short BE, long CBRS, short COIN, short CRWV, long NET |
+| C-groq's answers, acted on once a day (K8) | $8307.39 | -16.93% | 84 | 36 | short COIN, long CRWD, long FTNT, long IONQ, long ZS |
+| Coin flip on C-groq-slow's picks | $13039.78 | +30.40% | 84 | 52 | short COIN, long CRWD, long FTNT, short IONQ, long ZS |
+| C's answers, acted on once a day (K8) | $8970.15 | -10.30% | 76 | 39 | long CRWD, long IONQ, long NET, long PANW, long ZS |
+| Coin flip on C-slow's picks | $10537.47 | +5.37% | 75 | 39 | long CRWD, short IONQ, short NET, short PANW, long ZS |
+| Just hold SPY | $9517.68 | -4.82% | 0 | 0 | long SPY |
 
 ## C's decisions, newest first
 
 | Time (ET) | Wants | Trades | Why |
 |---|---|---|---|
+| 2026-12-04 11:17 | long CRWD, long IONQ, long KR, long PANW, long ZS | none | Maintaining existing 5 positions as overall portfolio remains well-positioned. |
 | 2026-12-04 11:07 | long CRWD, long IONQ, long KR, long PANW, long ZS | none | Maintaining existing basket of active long positions. |
 | 2026-12-04 10:57 | long CRWD, long IONQ, long KR, long PANW, long ZS | none | Maintaining current portfolio of resilient longs. |
 | 2026-12-04 10:47 | long CRWD, long IONQ, long KR, long PANW, long ZS | none | Maintaining current portfolio of 5 long positions. |
@@ -77,4 +78,3 @@ Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-04 11:0
 | 2026-12-02 14:47 | long CBRS, long HUM, long MRNA, long PWR, long RKT | bought ALAB @ $209.60; bought RKT @ $15.70 | Swapped short ALAB for long RKT, keeping current winning longs HUM, CBRS, MRNA, PWR. |
 | 2026-12-02 14:37 | short ALAB, long CBRS, long HUM, long MRNA, long PWR | sold WULF @ $13.21; bought MRNA @ $250.32 | Maintained winning long positions PWR, HUM, CBRS, kept short ALAB, and rotated WULF into strong momentum stock MRNA. |
 | 2026-12-02 14:27 | short ALAB, long CBRS, long HUM, long PWR, long WULF | sold MRNA @ $249.90; bought WULF @ $13.27 | Maintaining four existing positions and adding WULF for momentum. |
-| 2026-12-02 14:17 | short ALAB, long CBRS, long HUM, long MRNA, long PWR | sold CHTR @ $151.88; sold OKTA @ $213.07; bought CBRS @ $123.21; bought HUM @ $433.94 | Rebalanced portfolio to lock in top momentum leaders and keep ALAB short on weak catalysts. |
