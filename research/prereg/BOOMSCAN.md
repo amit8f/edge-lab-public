@@ -52,3 +52,9 @@ by checkpoint hour.
 
 History uses SIP bars; the live book would use IEX real-time bars for the inputs (SIP is 16 minutes delayed on the
 free plan), as NX3 does. That difference is accepted now and checked in the forward book's weekly review.
+
+## Amendment 1 (2026-12-07, before any BOOM-SCAN number exists)
+
+Build details: costs are NX3's cost model at the pick's session open price (one cost per pick-day, not per
+checkpoint entry price); a short whose first touching bar reaches both barriers is ambiguous and dropped, as in
+BOOM2; the long side (exploratory) uses the same barriers mirrored (+8% target, -8% stop).

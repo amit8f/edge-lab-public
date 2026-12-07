@@ -792,13 +792,35 @@ function allPanel(a) {
   return box;
 }
 
+// Books tab groups (Amit, 2026-12-07): Regular first, then HI, INSTANT, BOOM, other news tests, crypto, the rest
+const BOOK_GROUPS = [["regular", "Regular"], ["hi", "HI"], ["instant", "INSTANT"], ["boom", "BOOM"],
+  ["news", "Other news tests"], ["crypto", "Crypto"], ["other", "Daily pickers & penny"], ["all", "All"]];
+function bookGroup(b) {
+  const n = b.name, i = b.idea || "";
+  if (i === "INSTANT") return "instant";
+  if (/^BOOM/.test(n) || /^BOOM/.test(i)) return "boom";
+  if (/^CRY-/.test(n)) return "crypto";
+  if (/HI\b|-HI|JUMP1/.test(n)) return "hi";
+  if (n === "NX3" || n === "NX3-ALL" || (/^NX(M|R|K|K2)-/.test(n) && n !== "NXM-VOTE")) return "regular";
+  if (/^(NX|NXE|NXM-VOTE|ENS|LONG-ENS|SURV1|COST1|WIRE1)/.test(n)) return "news";
+  return "other";
+}
+let bookTab = "regular";
+try { bookTab = localStorage.getItem("bookTab") || "regular"; } catch { /* no storage */ }
 function renderBooks() {
   const S = SUMMARY;
   const twins = Object.fromEntries(S.books.filter(b => b.control).map(b => [b.name.replace(/-coin$/, ""), b]));
   // an arm's uncapped -ALL book is shown inside its base book's card, behind a switch
   const alls = Object.fromEntries(S.books.filter(b => b.base).map(b => [b.base, b]));
   const card = b => bookCard(b, twins, alls);
-  $("books").replaceChildren(...S.books.filter(b => !b.control && !(b.base && S.books.some(x => x.name === b.base))).map(card));
+  const shown = S.books.filter(b => !b.control && !(b.base && S.books.some(x => x.name === b.base)));
+  $("bookgroups").replaceChildren(...BOOK_GROUPS.map(([k, label]) => {
+    const n = k === "all" ? shown.length : shown.filter(b => bookGroup(b) === k).length;
+    const btn = el("button", { "aria-pressed": String(bookTab === k), text: `${label} ${n}` });
+    btn.addEventListener("click", () => { bookTab = k; try { localStorage.setItem("bookTab", k); } catch { /* no storage */ } renderBooks(); });
+    return btn;
+  }));
+  $("books").replaceChildren(...shown.filter(b => bookTab === "all" || bookGroup(b) === bookTab).map(card));
   renderAccounts();
 }
 
