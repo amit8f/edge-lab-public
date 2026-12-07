@@ -749,7 +749,14 @@ function renderBooks() {
   const twins = Object.fromEntries(S.books.filter(b => b.control).map(b => [b.name.replace(/-coin$/, ""), b]));
   // an arm's uncapped -ALL book is shown inside its base book's card, behind a switch
   const alls = Object.fromEntries(S.books.filter(b => b.base).map(b => [b.base, b]));
-  $("books").replaceChildren(...S.books.filter(b => !b.control && !(b.base && S.books.some(x => x.name === b.base))).map(b => {
+  const card = b => bookCard(b, twins, alls);
+  $("books").replaceChildren(...S.books.filter(b => !b.control && !(b.base && S.books.some(x => x.name === b.base))).map(card));
+  // INSTANT books on the Live tab too: picks bought or shorted in the pre-market, updating every 10 minutes from 4 AM ET
+  $("instantlive").replaceChildren(...S.books.filter(b => b.idea === "INSTANT").map(card));
+  renderAccounts();
+}
+
+function bookCard(b, twins, alls) {
     const tw = twins[b.name];
     const p = b.target ? Math.min(100, 100 * b.closed / b.target) : null;
     return el("div", { class: "card book" },
@@ -782,7 +789,10 @@ function renderBooks() {
       b.note ? el("div", { class: "muted small", text: b.note }) : null,
       alls[b.name] ? allPanel(alls[b.name]) : null,
       b.sim ? simPanel(b.sim) : null);
-  }));
+}
+
+function renderAccounts() {
+  const S = SUMMARY;
   const ad = S.adaptive;
   $("accounts").replaceChildren(...S.accounts.map(a => el("div", { class: "card book" },
     el("div", { class: "top2" }, el("span", { class: "name", text: a.name }),

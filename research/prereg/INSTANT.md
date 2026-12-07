@@ -56,3 +56,12 @@ Amit asked to see the picks as the pre-market happens. A separate job (`tracks/n
 state-instant) runs from 04:00 ET to the open and rewrites each model's picks so far every 2 minutes, with the same
 inputs and rules as instant_live; the dashboard shows it from 04:00 ET. It is a preview only: the ledger record is
 still instant_day, written after the close by NX3's job, and the verdict uses only that. NX3's own job is unchanged.
+
+## Amendment 4 (2026-12-07, before any INSTANT result exists)
+
+Amit asked for an INSTANT version of NX3-HI: a tenth book, INSTANT-NX3-HI, with NX3's model and NX3-HI's bar
+(|effect| >= 1.5 x the fire cut, research/prereg/NX3HI.md), otherwise the same rules; judged against NX3-HI's own
+9:31 pre-open trades at 100 trades. Also a marking fix for the dashboard only (no ledger effect): open INSTANT trades
+are marked at the last SIP minute today, because before 8:00 ET IEX has no trades and the latest-price fallback
+was a daily close, which can show a pre-market gap as profit or loss (suspected for MOD -31.8% and EPRX +15.2% on
+2026-12-07).

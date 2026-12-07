@@ -253,7 +253,7 @@ def nx3_books(st):
     return out
 
 
-INSTANT_MODELS = ["NX3", "LGBM", "LIN", "MLP", "ENS", "XGBR", "RFR", "KRR", "CAT"]
+INSTANT_MODELS = ["NX3", "NX3-HI", "LGBM", "LIN", "MLP", "ENS", "XGBR", "RFR", "KRR", "CAT"]
 
 
 def instant_books(root, prices=None, early=None):
@@ -269,10 +269,10 @@ def instant_books(root, prices=None, early=None):
             if f.stem not in settled:
                 open_days[f.stem] = _json(f) or {}
     want = {t["symbol"] for x in open_days.values() for v in (x.get("models") or {}).values() for t in v}
-    px = (prices or latest_prices)(want) if want else {}
+    px = (prices or instant_prices)(want) if want else {}
     out = []
     for m in INSTANT_MODELS:
-        name = "INSTANT-NX3" if m == "NX3" else f"INSTANT-{m}"
+        name = f"INSTANT-{m}"
         tr = [(d, t) for d, x in settled.items() for t in ((x.get("models") or {}).get(m) or {}).get("trades", [])]
         un, n, picks = 0.0, 0, []
         for x in open_days.values():
@@ -1091,6 +1091,39 @@ def session_opens(symbols, day):
             if bars:
                 out[sym] = bars[0]["o"]
     return out
+
+
+def sip_last(symbols):
+    """{symbol: close of its last raw SIP minute bar today from 04:00 ET} (16 minutes delayed). Unlike latest_prices it
+    sees the pre-market, where IEX has no trades before 8:00 and the daily bar is still the previous close."""
+    now = pd.Timestamp.now(tz="America/New_York")
+    t0 = now.normalize() + pd.Timedelta(hours=4)
+    end = now - pd.Timedelta(minutes=16)
+    out, syms = {}, sorted(symbols)
+    if end <= t0:
+        return out
+    for i in range(0, len(syms), 100):
+        token = None
+        while True:
+            p = {"symbols": ",".join(syms[i:i + 100]), "timeframe": "1Min", "feed": "sip", "adjustment": "raw",
+                 "start": t0.tz_convert("UTC").strftime("%Y-%m-%dT%H:%M:%SZ"),
+                 "end": end.tz_convert("UTC").strftime("%Y-%m-%dT%H:%M:%SZ"), "limit": 10000,
+                 **({"page_token": token} if token else {})}
+            j = alpaca_get("/stocks/bars", p) or {}
+            for sym, bars in (j.get("bars") or {}).items():
+                if bars:
+                    out[sym] = bars[-1]["c"]
+            token = j.get("next_page_token")
+            if not token:
+                break
+    return out
+
+
+def instant_prices(symbols):
+    """INSTANT's marks: the last SIP minute today, else the latest price."""
+    out = sip_last(symbols)
+    rest = set(symbols) - set(out)
+    return out | (latest_prices(rest) if rest else {})
 
 
 def daily_closes(symbols, start, end, adjustment):
