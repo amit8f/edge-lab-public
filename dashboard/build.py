@@ -416,6 +416,19 @@ def mark_open_nx3(books, days):
                 if x and x.get("side") and x.get("w"):
                     un[name] += 5000 * x["w"] * x["side"] * mv
                     n[name] += 1
+    for d in days:                    # the capped NXM/NXR/NXK arms, $500 a trade
+        if d.get("settled") or d.get("excluded"):
+            continue
+        for e in d["events"]:
+            px, last = e.get("entry_iex"), e.get("last_price")
+            if not px or not last:
+                continue
+            for a in NX3_ARMS:
+                x = (e.get("arms") or {}).get(a)
+                if x and x.get("side") and x.get("net") is None:
+                    name = f"{ARM_IDEA.get(a, 'NXM')}-{a}"
+                    un[name] = un.get(name, 0.0) + 500 * x["side"] * (last / px - 1)
+                    n[name] = n.get(name, 0) + 1
     allname = {f"{a}-ALL": f"{ARM_IDEA.get(a, 'NXM')}-{a}-ALL" for a in NX3_ARMS}
     for d in days:
         if d.get("settled") or d.get("excluded"):
@@ -1248,11 +1261,15 @@ def arm_picks(root, day, rows=()):
         net = {t["symbol"]: t.get("net") for t in st.get("arms", {}).get(a, {}).get("trades", []) if t.get("role") == "picks"}
         out[a] = {p["symbol"]: {"side": p.get("side"), "net": net.get(p["symbol"])}
                   for p in rec.get("arms", {}).get(a, {}).get("picks", [])}
+    if not rec and rows:              # today, before the close writes the books: each arm's picks so far
+        out |= _arms_so_far(rows)
     xrec = _json(root / "nxmall" / "days" / f"{day}.json") or {}     # each arm's -ALL book (research/prereg/NXMALL.md)
     xst = _json(root / "nxmall" / "settled" / f"{day}.json") or {}
     for a in NX3_ARMS:
         net = {t["symbol"]: t.get("net") for t in xst.get("arms", {}).get(a, {}).get("trades", []) if t.get("role") == "picks"}
         picks = xrec.get("arms", {}).get(a, {}).get("picks", [])
+        if not xrec and rows:
+            continue                  # filled by _arms_so_far above
         if picks:
             out[f"{a}-ALL"] = {p["symbol"]: {"side": p.get("side"), "net": net.get(p["symbol"]), "w": p.get("w")} for p in picks}
     al = _json(root / "nx3all" / "days" / f"{day}.json") or {}          # NX3-ALL (research/prereg/NX3ALL.md)
@@ -1371,6 +1388,31 @@ def _vote_so_far(rows):
         return {}
     w = S.conf_sizes([c for _, _, c in picks])
     return {sym: {"side": side, "net": None, "w": float(wi), "live": True} for (sym, side, _), wi in zip(picks, w)}
+
+
+def _arms_so_far(rows):
+    """Each NXM/NXR/NXK arm's capped (3 longs + 3 shorts) and uncapped -ALL picks from the decisions logged so far,
+    from the per-arm effects the live job logs (arm_e; same rules as tracks/news/nxm_live.book and book_all: time
+    order, a short only if easy to borrow). Provisional until the close writes the books."""
+    from tracks.news import nx3_study as S
+    capped, fired = {}, {}
+    for r in sorted(rows, key=lambda x: (x.get("t") or "", x["symbol"])):
+        for a, (e, cut) in (r.get("arm_e") or {}).items():
+            if e is None or not (abs(e) >= cut and abs(e) > 0):
+                continue
+            side = 1 if e > 0 else -1
+            if side < 0 and not r.get("etb"):
+                continue
+            fired.setdefault(a, []).append((r["symbol"], side, abs(e) / cut))
+            c = capped.setdefault(a, {})
+            if sum(1 for v in c.values() if v["side"] == side) < S.PICKS and r["symbol"] not in c:
+                c[r["symbol"]] = {"side": side, "net": None, "live": True}
+    out = dict(capped)
+    for a, p in fired.items():
+        w = S.conf_sizes([c for _, _, c in p])
+        out[f"{a}-ALL"] = {sym: {"side": side, "net": None, "w": float(wi), "live": True}
+                           for (sym, side, _), wi in zip(p, w)}
+    return out
 
 
 def _nx3all_so_far(rows):

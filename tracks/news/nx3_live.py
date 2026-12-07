@@ -387,6 +387,22 @@ def _ens_e(inp):
         return None
 
 
+_ARMS = []
+
+
+def _arm_e(inp):
+    """Every NXM/NXR/NXK arm's effect and fire cut for one decided event ({arm: [effect, cut]}), logged so the
+    dashboard can show each arm's picks during the day; the arms' books are still made after the close from the same
+    inputs. None if the models can't load; never stops NX3."""
+    try:
+        if not _ARMS:
+            _ARMS.append(M.load())
+        x = np.array([[inp[k] if inp[k] is not None else np.nan for k in S.INPUTS]], dtype=float)
+        return {a: [float(m.effect(x)[0]), float(m.cut)] for a, m in _ARMS[0].items()}
+    except Exception:
+        return None
+
+
 def decide(day, api, ses, ready, ctx, market, nd, short_ok, effect, now):
     """Decides the ready events (time order, ties in symbol order) and logs each one."""
     ready = ready.sort_values(["t", "symbol"], kind="stable")
@@ -418,7 +434,7 @@ def decide(day, api, ses, ready, ctx, market, nd, short_ok, effect, now):
         fired = bool(abs(e) >= day.ctx["cut"] and abs(e) > 0)
         side, why = take(e, fired, r["symbol"], short_ok, day.taken())
         day.log(base | {"status": "decided", "inputs": inp, "e": e, "fired": fired, "side": side, "skip": why,
-                        "vote_e": _vote_e(inp), "ens_e": _ens_e(inp),
+                        "vote_e": _vote_e(inp), "ens_e": _ens_e(inp), "arm_e": _arm_e(inp),
                         "entry_iex": entry, "entry_iex_t": trades[r["symbol"]][1], "prev_c": c["prev_c"],
                         "dv20": c["dv20"], "etb": r["symbol"] in short_ok})
 
