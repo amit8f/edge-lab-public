@@ -1,23 +1,24 @@
 # $10,000 AI bot C: whole market, up to 5 stocks (paper, K4)
 
-Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-07 13:47 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
+Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-07 13:57 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
 
 | Book | Equity | Return | Closed trades | Won | Holding now |
 |---|---|---|---|---|---|
-| AI bot C (whole market, up to 5 stocks) | $6223.27 | -37.77% | 359 | 111 | long AKAM, long CHTR, long COIN, long NET, long PANW |
-| Coin flip on C's picks | $6840.55 | -31.59% | 357 | 167 | long AKAM, long CHTR, long COIN, short NET, long PANW |
-| C's prompt on Groq (K7) | $4561.47 | -54.39% | 774 | 202 | long AKAM, long FTNT, long NET, short NVDA, long PANW |
-| Coin flip on C-groq's picks | $8229.73 | -17.70% | 770 | 367 | short AKAM, long FTNT, long NET, long NVDA, short PANW |
-| C-groq's answers, acted on once a day (K8) | $8011.95 | -19.88% | 87 | 36 | long AKAM, short COIN, long FTNT, short IREN, long NET |
-| Coin flip on C-groq-slow's picks | $13029.35 | +30.29% | 87 | 53 | long AKAM, short COIN, long FTNT, long IREN, short NET |
-| C's answers, acted on once a day (K8) | $8438.32 | -15.62% | 79 | 39 | long AKAM, long FTNT, long NET, long PANW, long SNDK |
-| Coin flip on C-slow's picks | $10778.77 | +7.79% | 78 | 40 | short AKAM, short FTNT, short NET, short PANW, long SNDK |
-| Just hold SPY | $9390.19 | -6.10% | 0 | 0 | long SPY |
+| AI bot C (whole market, up to 5 stocks) | $6194.14 | -38.06% | 361 | 111 | long AKAM, long CHTR, long PANW |
+| Coin flip on C's picks | $6817.31 | -31.83% | 359 | 168 | long AKAM, long CHTR, long PANW |
+| C's prompt on Groq (K7) | $4552.75 | -54.47% | 774 | 202 | long AKAM, long FTNT, long NET, short NVDA, long PANW |
+| Coin flip on C-groq's picks | $8225.49 | -17.75% | 770 | 367 | short AKAM, long FTNT, long NET, long NVDA, short PANW |
+| C-groq's answers, acted on once a day (K8) | $8020.43 | -19.80% | 87 | 36 | long AKAM, short COIN, long FTNT, short IREN, long NET |
+| Coin flip on C-groq-slow's picks | $13045.79 | +30.46% | 87 | 53 | long AKAM, short COIN, long FTNT, long IREN, short NET |
+| C's answers, acted on once a day (K8) | $8419.93 | -15.80% | 79 | 39 | long AKAM, long FTNT, long NET, long PANW, long SNDK |
+| Coin flip on C-slow's picks | $10793.93 | +7.94% | 78 | 40 | short AKAM, short FTNT, short NET, short PANW, long SNDK |
+| Just hold SPY | $9373.72 | -6.26% | 0 | 0 | long SPY |
 
 ## C's decisions, newest first
 
 | Time (ET) | Wants | Trades | Why |
 |---|---|---|---|
+| 2026-12-07 13:57 | long AKAM, long CHTR, long PANW | sold COIN @ $97.73; sold NET @ $366.29 | Keeping resilient long positions and taking profits on weaker momentum. |
 | 2026-12-07 13:47 | long AKAM, long CHTR, long COIN, long NET, long PANW | none | Maintaining current winning portfolio of 5 positions. |
 | 2026-12-07 13:37 | long AKAM, long CHTR, long COIN, long NET, long PANW | sold FTNT @ $168.89; sold SHOP @ $149.10; bought CHTR @ $158.00; bought COIN @ $98.92 | Maintaining strong cybersecurity and momentum holdings, adding COIN and CHTR for positive intraday strength. |
 | 2026-12-07 13:27 | long AKAM, long FTNT, long NET, long PANW, long SHOP | none | Maintaining current positions to let winning trends run. |
@@ -77,4 +78,3 @@ Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-07 13:4
 | 2026-12-04 10:57 | long CRWD, long IONQ, long KR, long PANW, long ZS | none | Maintaining current portfolio of resilient longs. |
 | 2026-12-04 10:47 | long CRWD, long IONQ, long KR, long PANW, long ZS | none | Maintaining current portfolio of 5 long positions. |
 | 2026-12-04 10:37 | long CRWD, long IONQ, long KR, long PANW, long ZS | sold NET @ $364.70; bought KR @ $72.07 | Swapped NET for KR following strong earnings and guidance update. |
-| 2026-12-04 10:27 | long CRWD, long IONQ, long NET, long PANW, long ZS | none | Maintaining all five current long positions as they show relative resilience against today's broader tech pullback. |
