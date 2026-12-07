@@ -1,0 +1,648 @@
+{
+ "decision": {
+  "dropped": [],
+  "prompt_sha256": "91fa0899a91a0cc0c4ee59d14fedf5d890f5c88090b2aa051d038a0154885ef0",
+  "raw": "{\"positions\": [{\"symbol\": \"AKAM\", \"side\": \"long\", \"reason\": \"holding strong momentum\"}, {\"symbol\": \"FTNT\", \"side\": \"long\", \"reason\": \"holding strong momentum\"}, {\"symbol\": \"NET\", \"side\": \"long\", \"reason\": \"holding strong momentum\"}, {\"symbol\": \"PANW\", \"side\": \"long\", \"reason\": \"holding strong momentum\"}, {\"symbol\": \"SHOP\", \"side\": \"long\", \"reason\": \"keeping position\"}], \"summary\": \"maintaining current winning portfolio\"}",
+  "summary": "maintaining current winning portfolio",
+  "want": {
+   "AKAM": 1,
+   "FTNT": 1,
+   "NET": 1,
+   "PANW": 1,
+   "SHOP": 1
+  }
+ },
+ "decision_C-groq": {
+  "dropped": [],
+  "prompt_sha256": "f7b1c85be06baa78090d6e52a7279c504228892291c90f37a9056972b5820a65",
+  "raw": "{\"positions\":[{\"symbol\":\"COIN\",\"side\":\"short\",\"reason\":\"short after price fell from $95 to $91 and recent negative news\"},{\"symbol\":\"FTNT\",\"side\":\"long\",\"reason\":\"long on Fortinet after price target raise and upward price momentum\"},{\"symbol\":\"IREN\",\"side\":\"short\",\"reason\":\"short as price dropped sharply to $13.6 with downtrend\"},{\"symbol\":\"NET\",\"side\":\"long\",\"reason\":\"long on Cloudflare benefiting from strong multi\u2011day uptrend\"},{\"symbol\":\"AKAM\",\"side\":\"long\",\"reason\":\"new long on Akamai with strong 5\u2011day (+19.7%) and 20\u2011day (+39.3%) gains\"}],\"summary\":\"Replaced SHOP with AKAM; kept existing positions for balanced exposure\"}",
+  "summary": "Replaced SHOP with AKAM; kept existing positions for balanced exposure",
+  "want": {
+   "AKAM": 1,
+   "COIN": -1,
+   "FTNT": 1,
+   "IREN": -1,
+   "NET": 1
+  }
+ },
+ "equity": {
+  "C": 6354.652447,
+  "C-coin": 6806.456068,
+  "C-groq": 4661.918643,
+  "C-groq-coin": 8314.250587,
+  "C-groq-slow": 8152.10545,
+  "C-groq-slow-coin": 13233.265251,
+  "C-slow": 8592.519391,
+  "C-slow-coin": 10629.344777,
+  "HOLD": 9417.211912
+ },
+ "fills": {
+  "C": [],
+  "C-coin": [],
+  "C-groq": [
+   {
+    "action": "close",
+    "close_t": 1796656643,
+    "entry": 155.7,
+    "exit": 154.17,
+    "notional": 940.7219045930351,
+    "open_t": 1796655446,
+    "pnl": -10.175566,
+    "side": 1,
+    "sym": "SHOP",
+    "why": "decision"
+   },
+   {
+    "action": "open",
+    "notional": 932.570243,
+    "price": 108.46,
+    "side": 1,
+    "sym": "AKAM",
+    "t": 1796656643
+   }
+  ],
+  "C-groq-coin": [
+   {
+    "action": "close",
+    "close_t": 1796656643,
+    "entry": 155.7,
+    "exit": 154.17,
+    "notional": 1662.327970073007,
+    "open_t": 1796655446,
+    "pnl": -17.981008,
+    "side": 1,
+    "sym": "SHOP",
+    "why": "decision"
+   },
+   {
+    "action": "open",
+    "notional": 1663.182754,
+    "price": 108.46,
+    "side": 1,
+    "sym": "AKAM",
+    "t": 1796656643
+   }
+  ],
+  "C-groq-slow": [],
+  "C-groq-slow-coin": [],
+  "C-slow": [],
+  "C-slow-coin": [],
+  "HOLD": []
+ },
+ "headline_counts": {
+  "AKAM": 1,
+  "ANT": 3,
+  "APP": 1,
+  "ASX": 1,
+  "CBRS": 1,
+  "COIN": 2,
+  "CRWD": 1,
+  "DASH": 1,
+  "DELL": 3,
+  "FTNT": 2,
+  "GEV": 1,
+  "INTC": 1,
+  "JCI": 1,
+  "MU": 1,
+  "NVDA": 1,
+  "PANW": 1,
+  "RBLX": 2,
+  "STX": 1,
+  "TSLA": 2,
+  "VRT": 1,
+  "WDC": 1,
+  "ZS": 1
+ },
+ "kind": "run",
+ "positions": {
+  "C": {
+   "AKAM": {
+    "charged": 1796656643,
+    "entry": 106.17,
+    "last": 108.46,
+    "notional": 1313.7609102790702,
+    "opened": 1796403452,
+    "qty": 12.374125555986344,
+    "side": 1
+   },
+   "FTNT": {
+    "charged": 1796656643,
+    "entry": 174.1,
+    "last": 177.16,
+    "notional": 1309.3798176533137,
+    "opened": 1796401647,
+    "qty": 7.520849038789855,
+    "side": 1
+   },
+   "NET": {
+    "charged": 1796656643,
+    "entry": 368.13,
+    "last": 372.74,
+    "notional": 1303.270526733757,
+    "opened": 1796406446,
+    "qty": 3.5402453664025124,
+    "side": 1
+   },
+   "PANW": {
+    "charged": 1796656643,
+    "entry": 459.83,
+    "last": 461.41,
+    "notional": 1309.6573847564723,
+    "opened": 1796309281,
+    "qty": 2.848133842412353,
+    "side": 1
+   },
+   "SHOP": {
+    "charged": 1796656643,
+    "entry": 155.735,
+    "last": 154.17,
+    "notional": 1285.9205259786038,
+    "opened": 1796656046,
+    "qty": 8.257106790243707,
+    "side": 1
+   }
+  },
+  "C-coin": {
+   "AKAM": {
+    "charged": 1796656643,
+    "entry": 106.17,
+    "last": 108.46,
+    "notional": 1407.7996596291205,
+    "opened": 1796403452,
+    "qty": 13.25986304633249,
+    "side": 1
+   },
+   "FTNT": {
+    "charged": 1796656643,
+    "entry": 174.1,
+    "last": 177.16,
+    "notional": 1423.301362551625,
+    "opened": 1796401647,
+    "qty": 8.175194500583716,
+    "side": -1
+   },
+   "NET": {
+    "charged": 1796656643,
+    "entry": 368.13,
+    "last": 372.74,
+    "notional": 1408.2735955617773,
+    "opened": 1796406446,
+    "qty": 3.8254790306733417,
+    "side": -1
+   },
+   "PANW": {
+    "charged": 1796656643,
+    "entry": 459.83,
+    "last": 461.41,
+    "notional": 1437.418554610666,
+    "opened": 1796309281,
+    "qty": 3.125978197617959,
+    "side": 1
+   },
+   "SHOP": {
+    "charged": 1796656643,
+    "entry": 155.735,
+    "last": 154.17,
+    "notional": 1368.6139772766462,
+    "opened": 1796656046,
+    "qty": 8.788095015742423,
+    "side": 1
+   }
+  },
+  "C-groq": {
+   "AKAM": {
+    "charged": 1796656643,
+    "entry": 108.46,
+    "last": 108.46,
+    "notional": 932.5702427366929,
+    "opened": 1796656643,
+    "qty": 8.598287320087525,
+    "side": 1
+   },
+   "COIN": {
+    "charged": 1796656643,
+    "entry": 97.18,
+    "last": 95.69,
+    "notional": 920.8021588296237,
+    "opened": 1796331453,
+    "qty": 9.475222873323974,
+    "side": -1
+   },
+   "FTNT": {
+    "charged": 1796656643,
+    "entry": 178.48,
+    "last": 177.16,
+    "notional": 940.9096105435807,
+    "opened": 1796417854,
+    "qty": 5.2717929770483005,
+    "side": 1
+   },
+   "IREN": {
+    "charged": 1796656643,
+    "entry": 14.445,
+    "last": 13.59,
+    "notional": 940.9096105435807,
+    "opened": 1796417854,
+    "qty": 65.13739083029289,
+    "side": -1
+   },
+   "NET": {
+    "charged": 1796656643,
+    "entry": 364.7,
+    "last": 372.74,
+    "notional": 924.6232490292012,
+    "opened": 1796398645,
+    "qty": 2.5352981876314815,
+    "side": 1
+   }
+  },
+  "C-groq-coin": {
+   "AKAM": {
+    "charged": 1796656643,
+    "entry": 108.46,
+    "last": 108.46,
+    "notional": 1663.18275391763,
+    "opened": 1796656643,
+    "qty": 15.334526589688641,
+    "side": 1
+   },
+   "COIN": {
+    "charged": 1796656643,
+    "entry": 97.18,
+    "last": 95.69,
+    "notional": 1672.0123540065906,
+    "opened": 1796331453,
+    "qty": 17.20531337730593,
+    "side": -1
+   },
+   "FTNT": {
+    "charged": 1796656643,
+    "entry": 178.48,
+    "last": 177.16,
+    "notional": 1705.5796001184972,
+    "opened": 1796417854,
+    "qty": 9.556138503577417,
+    "side": -1
+   },
+   "IREN": {
+    "charged": 1796656643,
+    "entry": 14.445,
+    "last": 13.59,
+    "notional": 1705.5796001184972,
+    "opened": 1796417854,
+    "qty": 118.07404639103476,
+    "side": 1
+   },
+   "NET": {
+    "charged": 1796656643,
+    "entry": 364.7,
+    "last": 372.74,
+    "notional": 1698.6654752809081,
+    "opened": 1796398645,
+    "qty": 4.65770626619388,
+    "side": 1
+   }
+  },
+  "C-groq-slow": {
+   "AKAM": {
+    "charged": 1796656643,
+    "entry": 108.93,
+    "last": 108.46,
+    "notional": 1638.273774568981,
+    "opened": 1796417854,
+    "qty": 15.03969314760838,
+    "side": 1
+   },
+   "COIN": {
+    "charged": 1796656643,
+    "entry": 97.18,
+    "last": 95.69,
+    "notional": 1641.3348176644722,
+    "opened": 1796331453,
+    "qty": 16.889635909286604,
+    "side": -1
+   },
+   "FTNT": {
+    "charged": 1796656643,
+    "entry": 164.58,
+    "last": 177.16,
+    "notional": 1641.3348176644722,
+    "opened": 1796331453,
+    "qty": 9.97286922873054,
+    "side": 1
+   },
+   "IREN": {
+    "charged": 1796656643,
+    "entry": 14.445,
+    "last": 13.59,
+    "notional": 1638.273774568981,
+    "opened": 1796417854,
+    "qty": 113.41459152433237,
+    "side": -1
+   },
+   "NET": {
+    "charged": 1796656643,
+    "entry": 380.88,
+    "last": 372.74,
+    "notional": 1638.273774568981,
+    "opened": 1796417854,
+    "qty": 4.301285902565063,
+    "side": 1
+   }
+  },
+  "C-groq-slow-coin": {
+   "AKAM": {
+    "charged": 1796656643,
+    "entry": 108.93,
+    "last": 108.46,
+    "notional": 2699.149153594656,
+    "opened": 1796417854,
+    "qty": 24.778749229731535,
+    "side": 1
+   },
+   "COIN": {
+    "charged": 1796656643,
+    "entry": 97.18,
+    "last": 95.69,
+    "notional": 2586.656763660817,
+    "opened": 1796331453,
+    "qty": 26.617171883729334,
+    "side": -1
+   },
+   "FTNT": {
+    "charged": 1796656643,
+    "entry": 164.58,
+    "last": 177.16,
+    "notional": 2586.656763660817,
+    "opened": 1796331453,
+    "qty": 15.716713839232087,
+    "side": 1
+   },
+   "IREN": {
+    "charged": 1796656643,
+    "entry": 14.445,
+    "last": 13.59,
+    "notional": 2699.149153594656,
+    "opened": 1796417854,
+    "qty": 186.8569853648083,
+    "side": 1
+   },
+   "NET": {
+    "charged": 1796656643,
+    "entry": 380.88,
+    "last": 372.74,
+    "notional": 2699.149153594656,
+    "opened": 1796417854,
+    "qty": 7.086612984653057,
+    "side": -1
+   }
+  },
+  "C-slow": {
+   "AKAM": {
+    "charged": 1796656643,
+    "entry": 109.77,
+    "last": 108.46,
+    "notional": 1772.2880678145823,
+    "opened": 1796416655,
+    "qty": 16.1454684140893,
+    "side": 1
+   },
+   "FTNT": {
+    "charged": 1796656643,
+    "entry": 177.965,
+    "last": 177.16,
+    "notional": 1772.2880678145823,
+    "opened": 1796416655,
+    "qty": 9.958632696398631,
+    "side": 1
+   },
+   "NET": {
+    "charged": 1796656643,
+    "entry": 379.47,
+    "last": 372.74,
+    "notional": 1819.5242869414033,
+    "opened": 1796330250,
+    "qty": 4.794909444597473,
+    "side": 1
+   },
+   "PANW": {
+    "charged": 1796656643,
+    "entry": 464.43,
+    "last": 461.41,
+    "notional": 1819.5242869414033,
+    "opened": 1796330250,
+    "qty": 3.9177578686592236,
+    "side": 1
+   },
+   "SNDK": {
+    "charged": 1796656643,
+    "entry": 101.64,
+    "last": 92.15,
+    "notional": 1772.2880678145823,
+    "opened": 1796416655,
+    "qty": 17.436915267754646,
+    "side": 1
+   }
+  },
+  "C-slow-coin": {
+   "AKAM": {
+    "charged": 1796656643,
+    "entry": 109.77,
+    "last": 108.46,
+    "notional": 2144.4355453808244,
+    "opened": 1796416655,
+    "qty": 19.535716000554107,
+    "side": -1
+   },
+   "FTNT": {
+    "charged": 1796656643,
+    "entry": 177.965,
+    "last": 177.16,
+    "notional": 2144.4355453808244,
+    "opened": 1796416655,
+    "qty": 12.049760039225827,
+    "side": -1
+   },
+   "NET": {
+    "charged": 1796656643,
+    "entry": 379.47,
+    "last": 372.74,
+    "notional": 2123.4800304764744,
+    "opened": 1796330250,
+    "qty": 5.595910165431982,
+    "side": -1
+   },
+   "PANW": {
+    "charged": 1796656643,
+    "entry": 464.43,
+    "last": 461.41,
+    "notional": 2123.4800304764744,
+    "opened": 1796330250,
+    "qty": 4.572228388511669,
+    "side": -1
+   },
+   "SNDK": {
+    "charged": 1796656643,
+    "entry": 101.64,
+    "last": 92.15,
+    "notional": 2144.4355453808244,
+    "opened": 1796416655,
+    "qty": 21.09834263460079,
+    "side": 1
+   }
+  },
+  "HOLD": {
+   "SPY": {
+    "charged": 1796656643,
+    "entry": 767.13,
+    "last": 723.145,
+    "notional": 9990.009990009992,
+    "opened": 1792417712,
+    "qty": 13.022577646565761,
+    "side": 1
+   }
+  }
+ },
+ "prev_sha256": "59bcf5dfea2bb5ed840e27c0c4a473d31477a7028e99bae472d9475630de1b80",
+ "price_source": {
+  "AAOI": "iex",
+  "AKAM": "iex",
+  "ALAB": "iex",
+  "AMD": "iex",
+  "ANT": "iex",
+  "APLD": "iex",
+  "APP": "iex",
+  "ASX": "iex",
+  "AXTI": "iex",
+  "BE": "iex",
+  "CBRS": "iex",
+  "CLS": "iex",
+  "COIN": "iex",
+  "CRCL": "iex",
+  "CRDO": "iex",
+  "CRWD": "iex",
+  "DASH": "iex",
+  "DELL": "iex",
+  "FTNT": "iex",
+  "GEV": "iex",
+  "INTC": "iex",
+  "IREN": "iex",
+  "JCI": "iex",
+  "LITE": "iex",
+  "LRCX": "iex",
+  "MU": "iex",
+  "NBIS": "iex",
+  "NET": "iex",
+  "NVDA": "iex",
+  "OKTA": "iex",
+  "PANW": "iex",
+  "RBLX": "iex",
+  "SHOP": "iex",
+  "SMCI": "iex",
+  "SNDK": "iex",
+  "STX": "iex",
+  "TER": "iex",
+  "TSCO": "iex",
+  "TSEM": "iex",
+  "TSLA": "iex",
+  "VRT": "iex",
+  "WDC": "iex",
+  "WULF": "iex",
+  "ZS": "iex"
+ },
+ "prices": {
+  "AAOI": 36.22,
+  "AKAM": 108.46,
+  "ALAB": 184.56,
+  "AMD": 428.84,
+  "ANT": 116.69,
+  "APLD": 13.53,
+  "APP": 406.07,
+  "ASX": 31.895,
+  "AXTI": 33.7,
+  "BE": 197.68,
+  "CBRS": 96.645,
+  "CLS": 188.375,
+  "COIN": 95.69,
+  "CRCL": 47.02,
+  "CRDO": 96.74,
+  "CRWD": 253.37,
+  "DASH": 179.93,
+  "DELL": 331.54,
+  "FTNT": 177.16,
+  "GEV": 733.88,
+  "INTC": 55.505,
+  "IREN": 13.59,
+  "JCI": 137.18,
+  "LITE": 549.53,
+  "LRCX": 187.15,
+  "MU": 668.13,
+  "NBIS": 95.6,
+  "NET": 372.74,
+  "NVDA": 130.18,
+  "OKTA": 217.44,
+  "PANW": 461.41,
+  "RBLX": 63.92,
+  "SHOP": 154.17,
+  "SMCI": 23.29,
+  "SNDK": 92.15,
+  "STX": 507.02,
+  "TER": 224.93,
+  "TSCO": 35.45,
+  "TSEM": 126.46,
+  "TSLA": 362.94,
+  "VRT": 179.63,
+  "WDC": 298.34,
+  "WULF": 10.41,
+  "ZS": 282.31
+ },
+ "shortlist": [
+  "TSLA",
+  "SNDK",
+  "SHOP",
+  "ALAB",
+  "BE",
+  "CBRS",
+  "AXTI",
+  "CLS",
+  "MU",
+  "AAOI",
+  "ANT",
+  "RBLX",
+  "ASX",
+  "DELL",
+  "STX",
+  "APLD",
+  "GEV",
+  "VRT",
+  "NVDA",
+  "IREN",
+  "NBIS",
+  "WULF",
+  "WDC",
+  "CRDO",
+  "CRWD",
+  "CRCL",
+  "TSCO",
+  "INTC",
+  "SMCI",
+  "TSEM",
+  "DASH",
+  "AMD",
+  "JCI",
+  "ZS",
+  "LITE",
+  "OKTA",
+  "APP",
+  "COIN",
+  "LRCX",
+  "TER",
+  "AKAM",
+  "FTNT",
+  "NET",
+  "PANW"
+ ],
+ "t": 1796656643,
+ "universe_date": "2026-12-07",
+ "written_utc": "2026-12-07T15:18:21.243987Z"
+}
