@@ -249,22 +249,23 @@ def nx3_books(st):
     out.append(_book("NX3-AGENT", "NX3-AGENT", 100, sum(x.get("taken") or 0 for x in gsettled if x),
                      sum(e.get("action") != "SKIP" for e in (alast2 or {}).get("events", [])),
                      realized=sum(x.get("book_pnl") or 0 for x in gsettled if x), size=5000.0, first_day="2026-11-05"))
-    out += _safe(instant_books, root) or []
+    out += _safe(instant_books, root, None, st / "state-instant" / "instant") or []
     return out
 
 
 INSTANT_MODELS = ["NX3", "LGBM", "LIN", "MLP", "ENS", "XGBR", "RFR", "KRR", "CAT"]
 
 
-def instant_books(root, prices=None):
+def instant_books(root, prices=None, early=None):
     """INSTANT (research/prereg/INSTANT.md): each model's pre-market-entry book. Settled days from
     instant/settled/<day>.json; days not settled yet are marked at the latest price against the entry quote (or the
     last SIP trade at the decision while the quote isn't read yet), before costs."""
     base = Path(root) / "instant"
     settled = {f.stem: _json(f) or {} for f in sorted((base / "settled").glob("*.json"))}
     open_days = {}
-    for sub in ("live", "days"):           # the after-close record replaces the 9:47 one
-        for f in sorted((base / sub).glob("*.json")):
+    srcs = ([Path(early) / "live"] if early else []) + [base / "live", base / "days"]
+    for src in srcs:            # pre-market preview, then the 9:47 picks, then the after-close record, each replacing
+        for f in sorted(src.glob("*.json")):          # the one before
             if f.stem not in settled:
                 open_days[f.stem] = _json(f) or {}
     want = {t["symbol"] for x in open_days.values() for v in (x.get("models") or {}).values() for t in v}

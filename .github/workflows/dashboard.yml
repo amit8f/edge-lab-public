@@ -8,6 +8,7 @@ name: dashboard
 on:
   schedule:
     - cron: "*/10 13-21 * * 1-5"
+    - cron: "*/10 8-12 * * 1-5"      # pre-market (INSTANT preview from 04:00 ET)
     - cron: "30 3 * * *"
   push:
     branches: [main]
@@ -45,7 +46,7 @@ jobs:
           auth=(-c "http.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)")
           url="https://github.com/${GITHUB_REPOSITORY}.git"
           mkdir -p st
-          for b in state state-nx3 state-nx1 state-scouts state-watch state-ai state-wide state-kronos state-chrp state-day1 state-boomshort state-crytrend state-crytrendvt state-crybaskets state-newmeme state-cryday state-cryslow state-pick2bad state-wire1 auto1 auto2 auto3 auto4; do
+          for b in state state-nx3 state-nx1 state-scouts state-watch state-ai state-wide state-kronos state-chrp state-day1 state-boomshort state-crytrend state-crytrendvt state-crybaskets state-newmeme state-cryday state-cryslow state-pick2bad state-wire1 state-instant auto1 auto2 auto3 auto4; do
             git "${auth[@]}" clone -q --depth 1 --branch "$b" "$url" "st/$b" || echo "no branch $b"
           done
           git "${auth[@]}" clone -q --depth 1 --branch state-dash "$url" sd || mkdir -p sd
