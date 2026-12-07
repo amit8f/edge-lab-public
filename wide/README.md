@@ -1,23 +1,24 @@
 # $10,000 AI bot C: whole market, up to 5 stocks (paper, K4)
 
-Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-07 10:47 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
+Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-07 10:57 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
 
 | Book | Equity | Return | Closed trades | Won | Holding now |
 |---|---|---|---|---|---|
-| AI bot C (whole market, up to 5 stocks) | $6287.80 | -37.12% | 357 | 111 | long AKAM, long FTNT, long NET, long PANW, long SHOP |
-| Coin flip on C's picks | $6810.37 | -31.90% | 355 | 166 | long AKAM, short FTNT, short NET, long PANW, long SHOP |
-| C's prompt on Groq (K7) | $4613.26 | -53.87% | 762 | 200 | long FTNT, short IREN, long NET, long SHOP, long ZS |
-| Coin flip on C-groq's picks | $8285.25 | -17.15% | 758 | 360 | short FTNT, long IREN, long NET, short SHOP, short ZS |
-| C-groq's answers, acted on once a day (K8) | $8075.25 | -19.25% | 87 | 36 | long AKAM, short COIN, long FTNT, short IREN, long NET |
-| Coin flip on C-groq-slow's picks | $13146.21 | +31.46% | 87 | 53 | long AKAM, short COIN, long FTNT, long IREN, short NET |
-| C's answers, acted on once a day (K8) | $8483.24 | -15.17% | 79 | 39 | long AKAM, long FTNT, long NET, long PANW, long SNDK |
-| Coin flip on C-slow's picks | $10728.85 | +7.29% | 78 | 40 | short AKAM, short FTNT, short NET, short PANW, long SNDK |
-| Just hold SPY | $9406.01 | -5.94% | 0 | 0 | long SPY |
+| AI bot C (whole market, up to 5 stocks) | $6277.88 | -37.22% | 357 | 111 | long AKAM, long FTNT, long NET, long PANW, long SHOP |
+| Coin flip on C's picks | $6835.50 | -31.65% | 355 | 166 | long AKAM, short FTNT, short NET, long PANW, long SHOP |
+| C's prompt on Groq (K7) | $4578.74 | -54.21% | 763 | 200 | short IREN, long NET, long SHOP, short TSLA, long ZS |
+| Coin flip on C-groq's picks | $8327.40 | -16.73% | 759 | 361 | long IREN, long NET, short SHOP, short TSLA, short ZS |
+| C-groq's answers, acted on once a day (K8) | $8022.69 | -19.77% | 87 | 36 | long AKAM, short COIN, long FTNT, short IREN, long NET |
+| Coin flip on C-groq-slow's picks | $13166.62 | +31.67% | 87 | 53 | long AKAM, short COIN, long FTNT, long IREN, short NET |
+| C's answers, acted on once a day (K8) | $8469.05 | -15.31% | 79 | 39 | long AKAM, long FTNT, long NET, long PANW, long SNDK |
+| Coin flip on C-slow's picks | $10759.46 | +7.59% | 78 | 40 | short AKAM, short FTNT, short NET, short PANW, long SNDK |
+| Just hold SPY | $9415.45 | -5.85% | 0 | 0 | long SPY |
 
 ## C's decisions, newest first
 
 | Time (ET) | Wants | Trades | Why |
 |---|---|---|---|
+| 2026-12-07 10:57 | long AKAM, long FTNT, long NET, long PANW, long SHOP | none | Maintaining all current long positions as they exhibit strong relative strength. |
 | 2026-12-07 10:47 | long AKAM, long FTNT, long NET, long PANW, long SHOP | none | Maintaining existing positions in top momentum cybersecurity and retail tech stocks. |
 | 2026-12-07 10:37 | long AKAM, long FTNT, long NET, long PANW, long SHOP | none | Maintaining current winning cybersecurity and e-commerce positions. |
 | 2026-12-07 10:27 | long AKAM, long FTNT, long NET, long PANW, long SHOP | none | Maintaining current winning cybersecurity and e-commerce long positions. |
@@ -77,4 +78,3 @@ Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-07 10:4
 | 2026-12-03 14:27 | long CRWD, long IONQ, long NET, long PANW, long ZS | none | Holding all five existing long cybersecurity and tech positions. |
 | 2026-12-03 14:17 | long CRWD, long IONQ, long NET, long PANW, long ZS | none | Holding all five existing long positions which show strong momentum. |
 | 2026-12-03 14:07 | long CRWD, long IONQ, long NET, long PANW, long ZS | none | Maintaining existing high-performing long positions in cybersecurity and tech momentum. |
-| 2026-12-03 13:57 | long CRWD, long IONQ, long NET, long PANW, long ZS | none | Maintaining current winning portfolio of long positions in top performing tech and cybersecurity stocks. |
