@@ -5,7 +5,8 @@ import numpy as np
 INPUTS = [
     "n_articles", "lm_neg", "lm_pos", "lm_net", "fb_pos", "fb_neg", "fb_max_neg", "fb_max_pos", "fb_neu",
     "head_len", "f_earnings", "f_guidance", "f_analyst_up", "f_analyst_down", "f_offering", "f_merger", "f_fda",
-    "f_contract", "f_legal", "f_bankruptcy", "f_dividend", "f_executive", "time_bucket", "novelty", "r1", "r5",
+    "f_contract", "f_legal", "f_bankruptcy", "f_dividend", "f_executive", "time_bucket", "pre_open",  # new flag
+    "novelty", "r1", "r5",
     "r20", "vol20", "log_dv", "log_px", "spy_r1", "spy_r5", "mins_open", "r_open", "r_react", "rv30", "spy_open",
     "entry_jump",          # gap between entry price and previous adjusted close
     "entry_jump_vol",      # gap scaled by 20‑day volatility
@@ -19,7 +20,7 @@ NEWS = INPUTS[:23] + ["entry_jump", "entry_jump_vol", "entry_jump_abs", "entry_j
 BASE = [
     "r1", "r5", "r20", "vol20", "log_dv", "log_px", "spy_r1", "spy_r5",
     "mins_open", "r_open", "r_react", "rv30", "spy_open",
-    "time_bucket", "novelty",   # <-- added to capture daily drift without news
+    "time_bucket", "novelty", "pre_open",   # added to capture daily drift without news
 ]
 
 # Stricter firing threshold: only top 10% absolute effects trigger trades
@@ -93,6 +94,8 @@ def _add_features(df):
     df["entry_jump_vol_abs"] = np.abs(df["entry_jump_vol"])
     # Neglect interaction: big jumps after weak past 20 days perform best
     df["neglect_interaction"] = df["r_react"] * df["r20"]
+    # Pre‑open flag: news released before market open (within first 30 minutes)
+    df["pre_open"] = (df["mins_open"] < 30).astype(float)
     return df
 
 
