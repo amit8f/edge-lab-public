@@ -777,6 +777,8 @@ function renderBooks() {
       b.excluded_days && b.excluded_days.length ? el("div", { class: "muted small", text: `left out: ${b.excluded_days.join(", ")}` }) : null,
       tw ? el("div", { class: "kv muted small" }, el("span", { text: `coin-flip twin: ${tw.closed} trades` }),
         el("span", { text: tw.pnl_pct == null ? "" : `${tw.pnl_pct >= 0 ? "+" : ""}${tw.pnl_pct.toFixed(2)}%` })) : null,
+      ...(b.open_picks || []).map(p => el("div", { class: "kv small" }, el("span", { text: `${p.symbol} ${p.side}` }),
+        el("span", { class: p.pl_pct >= 0 ? "up" : "down", text: `${p.pl_pct >= 0 ? "+" : ""}${p.pl_pct.toFixed(2)}%` }))),
       b.note ? el("div", { class: "muted small", text: b.note }) : null,
       alls[b.name] ? allPanel(alls[b.name]) : null,
       b.sim ? simPanel(b.sim) : null);
