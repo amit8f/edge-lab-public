@@ -286,7 +286,7 @@ def instant_books(root, prices=None):
                                   "pl_pct": 100 * t["side"] * (last / entry - 1)})
         out.append(_book(name, "INSTANT", 100, len(tr), n,
                          realized=sum(((x.get("models") or {}).get(m) or {}).get("usd", 0.0) for x in settled.values()),
-                         unreal=un if n else None, size=5000.0, first_day="2026-12-08",
+                         unreal=un if n else None, size=5000.0, first_day="2026-12-07",
                          note=f"{m}'s pre-open news picks bought or shorted at the first tight pre-market quote after "
                               "the model could decide (not at 9:31); 3 longs + 3 shorts, $500 each, sold at the next close",
                          sides=_sides([(d, [t]) for d, t in tr]), open_picks=picks))

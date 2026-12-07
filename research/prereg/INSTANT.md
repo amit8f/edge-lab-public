@@ -43,3 +43,9 @@ Build detail, not a rule change. The picks are computed at 9:47 ET from data tim
 written to `instant/live/<day>.json` for the dashboard. The ledger record (kind instant_day) is written after that
 day's close, when the entry quotes are read, and so before the exit at the next close. Both use the same inputs, so
 the picks are the same. A model whose pick has no tight pre-market quote before 9:30 has no trade for it.
+
+## Amendment 2 (2026-12-07, before the first day's picks, no results exist)
+
+Amit asked for the books to start today, so the first day moves from 2026-12-08 to 2026-12-07, if this change is
+merged before NX3's live job starts that day (9:15 ET). If it is merged later, the first day the job writes is the
+first day counted. Nothing else changes.

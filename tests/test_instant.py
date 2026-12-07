@@ -54,7 +54,7 @@ def test_live_picks_tau_entry_and_borrow(tmp_path):
     assert up["tau"] == "2026-12-08 07:01:00" and up["px_tau"] == 11.0
     assert (tmp_path / "instant" / "live" / "2026-12-08.json").exists()
     assert IL.live_picks(tmp_path, day, pd.Timestamp("2026-12-08"), ses, {}, eff, 1.0, **kw) is None   # once a day
-    assert IL.live_picks(tmp_path, day, pd.Timestamp("2026-12-07"), ses, {}, eff, 1.0, **kw) is None   # before day one
+    assert IL.live_picks(tmp_path, day, pd.Timestamp("2026-12-04"), ses, {}, eff, 1.0, **kw) is None   # before day one
 
 
 def test_close_settle_and_dashboard(tmp_path):

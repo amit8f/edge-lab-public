@@ -18,7 +18,7 @@ from tracks.news import nx3_study as S
 from tracks.news import nx3early_study as E
 from tracks.news import nxm_live as M
 
-FIRST_DAY = "2026-12-08"
+FIRST_DAY = "2026-12-07"
 AFTER_OPEN = pd.Timedelta(minutes=17)          # SIP bars are 16 minutes delayed on the free plan
 NAMES = ["NX3", *M.ARMS]
 
