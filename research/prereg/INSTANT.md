@@ -36,3 +36,10 @@ days, mean > 0 with Newey-West t >= 2 (lag 5). Nine books, so a pass needs t >= 
 ## Prediction (written first)
 
 Most books about even with their 9:31 version; pre-market spreads skip many picks. P(any book passes) about 0.2.
+
+## Amendment 1 (2026-12-07, before the first day, no results exist)
+
+Build detail, not a rule change. The picks are computed at 9:47 ET from data timestamped before each decision and
+written to `instant/live/<day>.json` for the dashboard. The ledger record (kind instant_day) is written after that
+day's close, when the entry quotes are read, and so before the exit at the next close. Both use the same inputs, so
+the picks are the same. A model whose pick has no tight pre-market quote before 9:30 has no trade for it.

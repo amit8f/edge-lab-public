@@ -47,6 +47,7 @@ from tracks.news import nx3sds_live as SDS
 from tracks.news import surv1long_live as SL
 from tracks.news import cost1_live as CL
 from tracks.news import enshi_live as EH
+from tracks.news import instant_live as IL
 from tracks.news import longens5_live as LE
 from tracks.news import nxvote_live as VL
 from tracks.news import nx3agent_live as AG
@@ -581,7 +582,32 @@ def settle(root, api, cal, today):
             SL.settle(root, lambda syms, first, last: S.daily_ohlcv(syms, first, last, api.h), cal, today)
     except Exception as ex:
         print(f"[surv1long] settle failed: {type(ex).__name__}: {ex}")
+    try:    # INSTANT (research/prereg/INSTANT.md): the pre-market-entry books
+        IL.settle(root, cal, today, api.h)
+    except Exception as ex:
+        print(f"[instant] settle failed: {type(ex).__name__}: {ex}")
     return out
+
+
+def instant_close(root, day, d, cal, api):
+    """INSTANT's day record (research/prereg/INSTANT.md) after the close; it never stops NX3."""
+    try:
+        IL.close(root, day, d, session_row(cal, d), api.h, api.effect(), day.ctx["cut"])
+    except Exception as ex:
+        print(f"[instant] day not logged: {type(ex).__name__}: {ex}")
+
+
+def instant_live(root, day, d, ses, api, effect, now):
+    """INSTANT's picks for the dashboard, once from open + 17 minutes (3 tries); it never stops NX3."""
+    if now < ses["open_t"] + IL.AFTER_OPEN or day.ctx.get("instant_tries", 0) >= 3:
+        return
+    if (Path(root) / "instant" / "live" / f"{d:%Y-%m-%d}.json").exists():
+        return
+    day.ctx["instant_tries"] = day.ctx.get("instant_tries", 0) + 1
+    try:
+        IL.live_picks(root, day, d, ses, api.h, effect, day.ctx["cut"])
+    except Exception as ex:
+        print(f"[instant] live picks failed: {type(ex).__name__}: {ex}")
 
 
 EXIT_BEFORE_CLOSE = pd.Timedelta(minutes=5)
@@ -609,6 +635,7 @@ def run(state, minutes, api=None, clock=None, sleep=time.sleep, broker=O.broker,
         day = Day(root, d)
         if day.ctx:
             close_day(root, day, d, api)
+            instant_close(root, day, d, cal, api)
             if br := broker():
                 O.guarded(O.log_day, root, day, d, br)
             if bra := broker_all():
@@ -657,6 +684,7 @@ def run(state, minutes, api=None, clock=None, sleep=time.sleep, broker=O.broker,
         day.ctx["no_ctx"] = sorted(set(day.ctx.get("no_ctx", [])) | (set(new) - set(ctx)))
         if len(ready):
             decide(day, api, ses, ready, ctx, market, nd, short_ok, effect, now)
+        instant_live(root, day, d, ses, api, effect, now)
         late = now >= ses["close_t"] - EXIT_BEFORE_CLOSE      # exits are market orders sent 5 minutes before the close
         if br and now >= ses["open_t"]:
             O.guarded(O.send_entries, day, d, br)
@@ -673,6 +701,7 @@ def run(state, minutes, api=None, clock=None, sleep=time.sleep, broker=O.broker,
         sleep(POLL_S)
     if clock() >= ses["close_t"] + SETTLE_AFTER:
         close_day(root, day, d, api)
+        instant_close(root, day, d, cal, api)
         if br:
             O.guarded(O.log_day, root, day, d, br)
         if bra:

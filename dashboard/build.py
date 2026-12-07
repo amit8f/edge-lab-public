@@ -52,7 +52,7 @@ AI = [("AI-B", "K2", "state-ai", "ai/books.json", "B"), ("COMBO-B", "K6", "state
 LIVE_IDEAS = {"P2-OWN", "NXE-EXL", "JUMP1", "NX3", "NX1", "P1", "P2", "P4", "M3", "M4", "M6", "M8", "M10", "P3", "R1", "I1F", "A1F", "META3",
               "SYS1", "SYS2", "SYS2B", "K3", "L1", "NXM", "NXR", "NXK", "NXK2", "NX3-ALL", "NX3-HI", "NX3-ALL-HI", "NX3-AGENT", "NX2", "SP1", "CHR-P", "DAY1", "BOOM-SHORT", "BOOM-ALL", "BOOM1", "CRY-TREND", "CRY-TREND-VT", "CRY-BIG", "CRY-MEME", "CRY-NEWMEME", "CRY-DAY-FWD", "CRY-WIDE", "CRY-MOM", "PICK2-BAD",
               "K4", "K5", "K6", "K7", "K8", "CR1", "SM1", "FLIP1", "SURV1-LONG", "COST1", "NXM-VOTE", "ENS-HI", "LONG-ENS5", "NUM1",
-              "AUTO1", "AUTO2", "AUTO3", "AUTO4", "NX3-FRESH", "CAP1", "WIRE1"}
+              "AUTO1", "AUTO2", "AUTO3", "AUTO4", "NX3-FRESH", "CAP1", "WIRE1", "INSTANT"}
 
 
 def _json(p):
@@ -249,6 +249,47 @@ def nx3_books(st):
     out.append(_book("NX3-AGENT", "NX3-AGENT", 100, sum(x.get("taken") or 0 for x in gsettled if x),
                      sum(e.get("action") != "SKIP" for e in (alast2 or {}).get("events", [])),
                      realized=sum(x.get("book_pnl") or 0 for x in gsettled if x), size=5000.0, first_day="2026-11-05"))
+    out += _safe(instant_books, root) or []
+    return out
+
+
+INSTANT_MODELS = ["NX3", "LGBM", "LIN", "MLP", "ENS", "XGBR", "RFR", "KRR", "CAT"]
+
+
+def instant_books(root, prices=None):
+    """INSTANT (research/prereg/INSTANT.md): each model's pre-market-entry book. Settled days from
+    instant/settled/<day>.json; days not settled yet are marked at the latest price against the entry quote (or the
+    last SIP trade at the decision while the quote isn't read yet), before costs."""
+    base = Path(root) / "instant"
+    settled = {f.stem: _json(f) or {} for f in sorted((base / "settled").glob("*.json"))}
+    open_days = {}
+    for sub in ("live", "days"):           # the after-close record replaces the 9:47 one
+        for f in sorted((base / sub).glob("*.json")):
+            if f.stem not in settled:
+                open_days[f.stem] = _json(f) or {}
+    want = {t["symbol"] for x in open_days.values() for v in (x.get("models") or {}).values() for t in v}
+    px = (prices or latest_prices)(want) if want else {}
+    out = []
+    for m in INSTANT_MODELS:
+        name = "INSTANT-NX3" if m == "NX3" else f"INSTANT-{m}"
+        tr = [(d, t) for d, x in settled.items() for t in ((x.get("models") or {}).get(m) or {}).get("trades", [])]
+        un, n, picks = 0.0, 0, []
+        for x in open_days.values():
+            for t in (x.get("models") or {}).get(m) or []:
+                entry, last = t.get("fill") or t.get("px_tau"), px.get(t["symbol"])
+                if "fill" in t and not t.get("fill"):
+                    continue                # no tight pre-market quote: no trade
+                if entry and last:
+                    un += 500 * t["side"] * (last / entry - 1)
+                    n += 1
+                    picks.append({"symbol": t["symbol"], "side": "long" if t["side"] > 0 else "short",
+                                  "pl_pct": 100 * t["side"] * (last / entry - 1)})
+        out.append(_book(name, "INSTANT", 100, len(tr), n,
+                         realized=sum(((x.get("models") or {}).get(m) or {}).get("usd", 0.0) for x in settled.values()),
+                         unreal=un if n else None, size=5000.0, first_day="2026-12-08",
+                         note=f"{m}'s pre-open news picks bought or shorted at the first tight pre-market quote after "
+                              "the model could decide (not at 9:31); 3 longs + 3 shorts, $500 each, sold at the next close",
+                         sides=_sides([(d, [t]) for d, t in tr]), open_picks=picks))
     return out
 
 
