@@ -5,11 +5,30 @@ import numpy as np
 INPUTS = ["n_articles", "lm_neg", "lm_pos", "lm_net", "fb_pos", "fb_neg", "fb_max_neg", "fb_max_pos", "fb_neu",
           "head_len", "f_earnings", "f_guidance", "f_analyst_up", "f_analyst_down", "f_offering", "f_merger", "f_fda",
           "f_contract", "f_legal", "f_bankruptcy", "f_dividend", "f_executive", "time_bucket", "novelty", "r1", "r5",
-          "r20", "vol20", "log_dv", "log_px", "spy_r1", "spy_r5", "mins_open", "r_open", "r_react", "rv30", "spy_open"]
-NEWS = INPUTS[:23]                       # set to 0 for the "no news" twin of an event
+          "r20", "vol20", "log_dv", "log_px", "spy_r1", "spy_r5", "mins_open", "r_open", "r_react", "rv30", "spy_open",
+          "gap", "gap_vol"]
+NEWS = INPUTS[:23] + ["gap", "gap_vol"]
 BASE = ["r1", "r5", "r20", "vol20", "log_dv", "log_px", "spy_r1", "spy_r5", "mins_open", "r_open", "r_react", "rv30",
-        "spy_open"]
+        "spy_open", "gap", "gap_vol"]
 FIRE_Q, Z_CLIP, HOLD_SCALE = 0.90, 6.0, 1.5 ** 0.5
+
+
+def add_gap_features(df):
+    out = df.copy()
+    entry = out["entry"].to_numpy(float)
+    prev_ac = out["prev_ac"].to_numpy(float)
+    vol20 = out["vol20"].to_numpy(float)
+    
+    with np.errstate(divide="ignore", invalid="ignore"):
+        gap = (entry / prev_ac) - 1.0
+        gap_vol = gap / vol20
+    
+    gap[~np.isfinite(gap)] = 0.0
+    gap_vol[~np.isfinite(gap_vol)] = 0.0
+    
+    out["gap"] = gap
+    out["gap_vol"] = gap_vol
+    return out
 
 
 def zlabel(f):
@@ -33,6 +52,7 @@ class NewsModel:
     baseline; effect = news(x) - news(x with the news inputs at 0); fires at the training 90th percentile."""
 
     def __init__(self, train, learner):
+        train = add_gap_features(train)
         z = zlabel(train)
         t = train.assign(z=z)[np.isfinite(z)]
         pl, re = t[t["kind"] == "placebo"], t[t["kind"] == "real"]
@@ -100,8 +120,10 @@ class Ensemble:
 
 
 def fit(train):
+    train = add_gap_features(train)
     return Ensemble([NewsModel(train, f) for f in (xgb_learner, lgbm_learner, lin_learner, rf_learner, mlp_learner)])
 
 
 def score(model, frame):
+    frame = add_gap_features(frame)
     return model.effect(frame[INPUTS].to_numpy(float)) / model.cut
