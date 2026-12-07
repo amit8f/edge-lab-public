@@ -967,7 +967,7 @@ for (const b of document.querySelectorAll(".tabs button")) b.addEventListener("c
   placeCuts(); setMeters(MODEL.base_score, MODEL.base_score);
   let v0 = "XGB";
   try { v0 = localStorage.getItem("view") || "XGB"; } catch { /* no storage */ }
-  await setView(["KRR", "BOOM"].includes(v0) ? v0 : "XGB");
+  await setView(v0 === "BOOM" ? v0 : "XGB");
   await loadSummary();
   await pollLive();
   setInterval(loadSummary, 5 * 60000);
