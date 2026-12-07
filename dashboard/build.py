@@ -429,6 +429,22 @@ def mark_open_nx3(books, days):
                 if x and x.get("side") and x.get("w") and x.get("net") is None:
                     un[name] = un.get(name, 0.0) + 5000 * x["w"] * x["side"] * (last / px - 1)
                     n[name] = n.get(name, 0) + 1
+    for k, (cap, size) in {"A": (3, 500.0), "B": (5, 300.0), "C": (5, 500.0)}.items():
+        name = f"LONG-ENS5 {k}"
+        for d in days:
+            if d.get("settled") or d.get("excluded") or d.get("day", "") < "2026-12-04":
+                continue
+            longs, seen = [], set()
+            for e in sorted(d["events"], key=lambda x: (str(x.get("t")), x["symbol"])):
+                x = (e.get("arms") or {}).get("ENS-ALL")
+                if x and x.get("side") == 1 and e["symbol"] not in seen:
+                    seen.add(e["symbol"])
+                    longs.append(e)
+            for e in longs[:cap]:        # entry half-spread filter is applied at settle, so a mark may include a skip
+                px, last = e.get("entry_iex"), e.get("last_price")
+                if px and last:
+                    un[name] = un.get(name, 0.0) + size * (last / px - 1)
+                    n[name] = n.get(name, 0) + 1
     for b in books:
         if b["name"] in un and b.get("size") and n[b["name"]]:
             b["open"] = n[b["name"]]
@@ -466,7 +482,29 @@ def boomall_books(st):
         note = None if days else "Starts the morning after its history run picks the line and k (2019-2023)."
         out.append(_book(f"BOOM-ALL {label}s", "BOOM-ALL", 100, closed, 0,
                          realized=sum(x.get(f"{side}_pnl_usd") or 0.0 for x in st_), size=5000.0, days=days, note=note))
+    for b, (side, sign) in zip(out, (("shorts", -1), ("longs", 1))):
+        un, n = boomall_open_marks(led, side, sign)
+        if n:
+            b["open"], b["unrealized"] = n, un
+            b["pnl_pct"] = 100 * ((b["realized"] or 0.0) + un) / 5000.0
     return out
+
+
+def boomall_open_marks(led, side, sign, opens=None, prices=None):
+    """BOOM-ALL trades of days not settled yet, marked at the latest price against the 9:30 open (or the minute
+    after a late decision), $500 each, before costs and stops: (dollars, trades)."""
+    un, n = 0.0, 0
+    for f in sorted((led / "days").glob("*.json")):
+        rec = _json(f) or {}
+        if (led / "settle" / f.name).exists() or rec.get("status") != "decided" or not rec.get(side):
+            continue
+        o = opens(rec[side], f.stem) if opens else session_opens(rec[side], f.stem)
+        px = prices(set(rec[side])) if prices else latest_prices(set(rec[side]))
+        for s in rec[side]:
+            if o.get(s) and px.get(s):
+                un += 500.0 * sign * (px[s] / o[s] - 1)
+                n += 1
+    return un, n
 
 
 def boomall_tab(st):
@@ -485,6 +523,11 @@ def boomall_tab(st):
             tot[side] += nets
             cum[side] += stl.get(f"{side}_pnl_usd") or 0.0
             row[side] = [{"symbol": s, "net": (stl.get(side) or {}).get(s, {}).get("net")} for s in rec.get(side) or []]
+            if not stl and rec.get("status") == "decided" and rec.get(side):     # today: a live mark before costs
+                o, px = session_opens(rec[side], f.stem), latest_prices(set(rec[side]))
+                sign = -1 if side == "shorts" else 1
+                row[side] = [{"symbol": s, "net": sign * (px[s] / o[s] - 1) if o.get(s) and px.get(s) else None,
+                              "live": True} for s in rec[side]]
             row[f"{side}_usd"] = stl.get(f"{side}_pnl_usd") if stl else None
         days.append(row)
     summ = {side: {"trades": len(tot[side]), "target": 100, "pnl_usd": cum[side], "pnl_pct": 100 * cum[side] / 5000.0,
@@ -975,6 +1018,24 @@ def alpaca_get(path, params):
         return r.json() if r.status_code == 200 else None
     except (requests.RequestException, ValueError):
         return None
+
+
+def session_opens(symbols, day):
+    """{symbol: price of the first regular-session minute (9:30 ET, raw SIP)} for one day; the night session's trades
+    are left out on purpose (Nasdaq Night Session from 2026-12-06)."""
+    t0 = pd.Timestamp(f"{day} 09:30", tz="America/New_York").tz_convert("UTC")
+    end = min(t0 + pd.Timedelta(minutes=5), pd.Timestamp.now(tz="UTC") - pd.Timedelta(minutes=16))
+    out, syms = {}, sorted(symbols)
+    if end <= t0:
+        return out
+    for i in range(0, len(syms), 100):
+        j = alpaca_get("/stocks/bars", {"symbols": ",".join(syms[i:i + 100]), "timeframe": "1Min", "feed": "sip",
+                                        "adjustment": "raw", "start": t0.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                                        "end": end.strftime("%Y-%m-%dT%H:%M:%SZ"), "limit": 10000}) or {}
+        for sym, bars in (j.get("bars") or {}).items():
+            if bars:
+                out[sym] = bars[0]["o"]
+    return out
 
 
 def daily_closes(symbols, start, end, adjustment):
