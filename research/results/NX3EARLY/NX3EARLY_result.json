@@ -1,0 +1,54 @@
+{
+ "rule": "NX3-EARLY passes if its daily P&L minus NX3's pre-open book (both $500 a trade, measured costs, next-close exit) has mean > 0 with NW t >= 2 over 2023-01..2025-09, no-trade days as zero",
+ "sessions": 683,
+ "early": {
+  "trades": 1188,
+  "per_trade": 0.019187492287750057,
+  "longs_per_trade": 0.016089980239430594,
+  "shorts_per_trade": 0.020339223095554748,
+  "total_pct_of_5000": 227.94740837847064,
+  "day": {
+   "mean": 0.0033374437537111367,
+   "se_nw": 0.0006884287214051992,
+   "t_nw": 4.847914751288776,
+   "days": 683
+  },
+  "by_year_pct": {
+   "2023": 63.7730980922141,
+   "2024": 99.66946150603829,
+   "2025": 64.50484878021825
+  }
+ },
+ "nx3_preopen": {
+  "trades": 3229,
+  "per_trade": 0.007665387355795746,
+  "longs_per_trade": 0.012228718816990461,
+  "shorts_per_trade": 0.004566213726924034,
+  "total_pct_of_5000": 247.5153577186446,
+  "day": {
+   "mean": 0.0036239437440504334,
+   "se_nw": 0.0007223108029214044,
+   "t_nw": 5.017152906191214,
+   "days": 683
+  },
+  "by_year_pct": {
+   "2023": 91.22132300897935,
+   "2024": 92.50321514136242,
+   "2025": 63.79081956830286
+  }
+ },
+ "early_minus_nx3": {
+  "mean": -0.0002864999903392972,
+  "se_nw": 0.0009007934728632122,
+  "t_nw": -0.31805291553528264,
+  "days": 683
+ },
+ "share_early_picks_also_nx3": 0.24663299663299662,
+ "early_fired_no_tight_quote": 0.09451219512195122,
+ "early_median_minutes_before_open": 255.71835055833333,
+ "verdict": {
+  "passes": false,
+  "near_miss": false,
+  "result": "failed"
+ }
+}
