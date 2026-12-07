@@ -49,3 +49,10 @@ the picks are the same. A model whose pick has no tight pre-market quote before 
 Amit asked for the books to start today, so the first day moves from 2026-12-08 to 2026-12-07, if this change is
 merged before NX3's live job starts that day (9:15 ET). If it is merged later, the first day the job writes is the
 first day counted. Nothing else changes.
+
+## Amendment 3 (2026-12-07, before the first day's picks, no results exist)
+
+Amit asked to see the picks as the pre-market happens. A separate job (`tracks/news/instant_early.py`, state branch
+state-instant) runs from 04:00 ET to the open and rewrites each model's picks so far every 2 minutes, with the same
+inputs and rules as instant_live; the dashboard shows it from 04:00 ET. It is a preview only: the ledger record is
+still instant_day, written after the close by NX3's job, and the verdict uses only that. NX3's own job is unchanged.

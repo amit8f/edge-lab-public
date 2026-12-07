@@ -76,3 +76,18 @@ def test_close_settle_and_dashboard(tmp_path):
     assert [x["symbol"] for x in t] == ["UP"] and abs(t[0]["net"] - (0.1 - IL.E.commission(11.1))) < 1e-9
     b = {x["name"]: x for x in B.instant_books(tmp_path, prices=lambda s: {})}
     assert b["INSTANT-NX3"]["closed"] == 1 and b["INSTANT-NX3"]["open"] == 0 and len(b) == 9
+
+
+def test_early_events_universe_and_dashboard_preview(tmp_path):
+    from tracks.news import instant_early as IE
+    ses, day, eff, kw = _setup()
+    ctx = {s: {"uni": s != "NOB", "prev_c": 10.0, **{k: 0.0 for k in N.STOCK_INPUTS}} for s in ("UP", "DN", "NOB")}
+    nd = pd.DataFrame({"symbol": ["UP"], "date": pd.to_datetime(["2026-12-01"])})
+    ev = IE.events(day.rows, ses, ctx, {"spy_r1": 0.0, "spy_r5": 0.0}, nd, {"DN"})
+    assert set(ev["symbol"]) == {"UP", "DN"} and ev.set_index("symbol").loc["UP", "novelty"] == 1.0
+    x = IL.with_intraday(ev, kw["bars_fn"](), 590.0)
+    IE.write(tmp_path / "early", pd.Timestamp("2026-12-08"), pd.Timestamp("2026-12-08 08:30"), x,
+             IL.models(eff, 1.0, kw["arms"]))
+    b = {z["name"]: z for z in B.instant_books(tmp_path / "nx3", prices=lambda s: {"UP": 12.1, "DN": 9.0},
+                                               early=tmp_path / "early")}
+    assert b["INSTANT-NX3"]["open"] == 2 and abs(b["INSTANT-NX3"]["unrealized"] - 50.0) < 1e-6
