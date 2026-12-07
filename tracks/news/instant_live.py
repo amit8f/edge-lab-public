@@ -20,16 +20,17 @@ from tracks.news import nxm_live as M
 
 FIRST_DAY = "2026-12-07"
 AFTER_OPEN = pd.Timedelta(minutes=17)          # SIP bars are 16 minutes delayed on the free plan
-NAMES = ["NX3", *M.ARMS]
+NAMES = ["NX3", "NX3-HI", *M.ARMS]
+HI = 1.5                                       # NX3-HI's bar: |e| / cut >= 1.5 (research/prereg/NX3HI.md)
 
 
 def book_name(m):
-    return "INSTANT-NX3" if m == "NX3" else f"INSTANT-{m}"
+    return f"INSTANT-{m}"
 
 
 def models(effect, cut, arms=None):
     """{name: (effect function, cut)}: NX3's version 1 model and every arm's version 1 file."""
-    out = {"NX3": (effect, float(cut))}
+    out = {"NX3": (effect, float(cut)), "NX3-HI": (effect, HI * float(cut))}   # NX3-HI: Amendment 4
     for a, m in (arms if arms is not None else M.load()).items():
         out[a] = (m.effect, float(m.cut))
     return out

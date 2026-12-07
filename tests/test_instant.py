@@ -75,7 +75,7 @@ def test_close_settle_and_dashboard(tmp_path):
     t = st["models"]["NX3"]["trades"]
     assert [x["symbol"] for x in t] == ["UP"] and abs(t[0]["net"] - (0.1 - IL.E.commission(11.1))) < 1e-9
     b = {x["name"]: x for x in B.instant_books(tmp_path, prices=lambda s: {})}
-    assert b["INSTANT-NX3"]["closed"] == 1 and b["INSTANT-NX3"]["open"] == 0 and len(b) == 9
+    assert b["INSTANT-NX3"]["closed"] == 1 and b["INSTANT-NX3"]["open"] == 0 and len(b) == 10
 
 
 def test_early_events_universe_and_dashboard_preview(tmp_path):
