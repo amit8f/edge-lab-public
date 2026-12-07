@@ -92,7 +92,7 @@ def main(name):
     res = []
     for r in rows:
         tf = r.get("timeframe") or "1Day"
-        end = r["end"] if tf == "1Day" else f'{r["end"]}T23:59:59Z'
+        end = r["end"] if tf == "1Day" or "T" in r["end"] else f'{r["end"]}T23:59:59Z'
         row = {**r, "raw": bars(r["symbol"], r["start"], end, "raw", headers, tf),
                "all": bars(r["symbol"], r["start"], end, "all", headers, tf)}
         if r.get("news_start"):
