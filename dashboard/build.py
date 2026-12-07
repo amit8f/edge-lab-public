@@ -416,6 +416,19 @@ def mark_open_nx3(books, days):
                 if x and x.get("side") and x.get("w"):
                     un[name] += 5000 * x["w"] * x["side"] * mv
                     n[name] += 1
+    for d in days:                    # the capped NXM/NXR/NXK arms, $500 a trade
+        if d.get("settled") or d.get("excluded"):
+            continue
+        for e in d["events"]:
+            px, last = e.get("entry_iex"), e.get("last_price")
+            if not px or not last:
+                continue
+            for a in NX3_ARMS:
+                x = (e.get("arms") or {}).get(a)
+                if x and x.get("side") and x.get("net") is None:
+                    name = f"{ARM_IDEA.get(a, 'NXM')}-{a}"
+                    un[name] = un.get(name, 0.0) + 500 * x["side"] * (last / px - 1)
+                    n[name] = n.get(name, 0) + 1
     allname = {f"{a}-ALL": f"{ARM_IDEA.get(a, 'NXM')}-{a}-ALL" for a in NX3_ARMS}
     for d in days:
         if d.get("settled") or d.get("excluded"):
@@ -428,6 +441,22 @@ def mark_open_nx3(books, days):
                 x = (e.get("arms") or {}).get(k)
                 if x and x.get("side") and x.get("w") and x.get("net") is None:
                     un[name] = un.get(name, 0.0) + 5000 * x["w"] * x["side"] * (last / px - 1)
+                    n[name] = n.get(name, 0) + 1
+    for k, (cap, size) in {"A": (3, 500.0), "B": (5, 300.0), "C": (5, 500.0)}.items():
+        name = f"LONG-ENS5 {k}"
+        for d in days:
+            if d.get("settled") or d.get("excluded") or d.get("day", "") < "2026-12-04":
+                continue
+            longs, seen = [], set()
+            for e in sorted(d["events"], key=lambda x: (str(x.get("t")), x["symbol"])):
+                x = (e.get("arms") or {}).get("ENS-ALL")
+                if x and x.get("side") == 1 and e["symbol"] not in seen:
+                    seen.add(e["symbol"])
+                    longs.append(e)
+            for e in longs[:cap]:        # entry half-spread filter is applied at settle, so a mark may include a skip
+                px, last = e.get("entry_iex"), e.get("last_price")
+                if px and last:
+                    un[name] = un.get(name, 0.0) + size * (last / px - 1)
                     n[name] = n.get(name, 0) + 1
     for b in books:
         if b["name"] in un and b.get("size") and n[b["name"]]:
@@ -466,7 +495,29 @@ def boomall_books(st):
         note = None if days else "Starts the morning after its history run picks the line and k (2019-2023)."
         out.append(_book(f"BOOM-ALL {label}s", "BOOM-ALL", 100, closed, 0,
                          realized=sum(x.get(f"{side}_pnl_usd") or 0.0 for x in st_), size=5000.0, days=days, note=note))
+    for b, (side, sign) in zip(out, (("shorts", -1), ("longs", 1))):
+        un, n = boomall_open_marks(led, side, sign)
+        if n:
+            b["open"], b["unrealized"] = n, un
+            b["pnl_pct"] = 100 * ((b["realized"] or 0.0) + un) / 5000.0
     return out
+
+
+def boomall_open_marks(led, side, sign, opens=None, prices=None):
+    """BOOM-ALL trades of days not settled yet, marked at the latest price against the 9:30 open (or the minute
+    after a late decision), $500 each, before costs and stops: (dollars, trades)."""
+    un, n = 0.0, 0
+    for f in sorted((led / "days").glob("*.json")):
+        rec = _json(f) or {}
+        if (led / "settle" / f.name).exists() or rec.get("status") != "decided" or not rec.get(side):
+            continue
+        o = opens(rec[side], f.stem) if opens else session_opens(rec[side], f.stem)
+        px = prices(set(rec[side])) if prices else latest_prices(set(rec[side]))
+        for s in rec[side]:
+            if o.get(s) and px.get(s):
+                un += 500.0 * sign * (px[s] / o[s] - 1)
+                n += 1
+    return un, n
 
 
 def boomall_tab(st):
@@ -485,6 +536,11 @@ def boomall_tab(st):
             tot[side] += nets
             cum[side] += stl.get(f"{side}_pnl_usd") or 0.0
             row[side] = [{"symbol": s, "net": (stl.get(side) or {}).get(s, {}).get("net")} for s in rec.get(side) or []]
+            if not stl and rec.get("status") == "decided" and rec.get(side):     # today: a live mark before costs
+                o, px = session_opens(rec[side], f.stem), latest_prices(set(rec[side]))
+                sign = -1 if side == "shorts" else 1
+                row[side] = [{"symbol": s, "net": sign * (px[s] / o[s] - 1) if o.get(s) and px.get(s) else None,
+                              "live": True} for s in rec[side]]
             row[f"{side}_usd"] = stl.get(f"{side}_pnl_usd") if stl else None
         days.append(row)
     summ = {side: {"trades": len(tot[side]), "target": 100, "pnl_usd": cum[side], "pnl_pct": 100 * cum[side] / 5000.0,
@@ -977,6 +1033,24 @@ def alpaca_get(path, params):
         return None
 
 
+def session_opens(symbols, day):
+    """{symbol: price of the first regular-session minute (9:30 ET, raw SIP)} for one day; the night session's trades
+    are left out on purpose (Nasdaq Night Session from 2026-12-06)."""
+    t0 = pd.Timestamp(f"{day} 09:30", tz="America/New_York").tz_convert("UTC")
+    end = min(t0 + pd.Timedelta(minutes=5), pd.Timestamp.now(tz="UTC") - pd.Timedelta(minutes=16))
+    out, syms = {}, sorted(symbols)
+    if end <= t0:
+        return out
+    for i in range(0, len(syms), 100):
+        j = alpaca_get("/stocks/bars", {"symbols": ",".join(syms[i:i + 100]), "timeframe": "1Min", "feed": "sip",
+                                        "adjustment": "raw", "start": t0.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                                        "end": end.strftime("%Y-%m-%dT%H:%M:%SZ"), "limit": 10000}) or {}
+        for sym, bars in (j.get("bars") or {}).items():
+            if bars:
+                out[sym] = bars[0]["o"]
+    return out
+
+
 def daily_closes(symbols, start, end, adjustment):
     """{symbol: {date: close}} from SIP daily bars with the adjustment given."""
     out, token = {}, None
@@ -1187,11 +1261,15 @@ def arm_picks(root, day, rows=()):
         net = {t["symbol"]: t.get("net") for t in st.get("arms", {}).get(a, {}).get("trades", []) if t.get("role") == "picks"}
         out[a] = {p["symbol"]: {"side": p.get("side"), "net": net.get(p["symbol"])}
                   for p in rec.get("arms", {}).get(a, {}).get("picks", [])}
+    if not rec and rows:              # today, before the close writes the books: each arm's picks so far
+        out |= _arms_so_far(rows)
     xrec = _json(root / "nxmall" / "days" / f"{day}.json") or {}     # each arm's -ALL book (research/prereg/NXMALL.md)
     xst = _json(root / "nxmall" / "settled" / f"{day}.json") or {}
     for a in NX3_ARMS:
         net = {t["symbol"]: t.get("net") for t in xst.get("arms", {}).get(a, {}).get("trades", []) if t.get("role") == "picks"}
         picks = xrec.get("arms", {}).get(a, {}).get("picks", [])
+        if not xrec and rows:
+            continue                  # filled by _arms_so_far above
         if picks:
             out[f"{a}-ALL"] = {p["symbol"]: {"side": p.get("side"), "net": net.get(p["symbol"]), "w": p.get("w")} for p in picks}
     al = _json(root / "nx3all" / "days" / f"{day}.json") or {}          # NX3-ALL (research/prereg/NX3ALL.md)
@@ -1310,6 +1388,31 @@ def _vote_so_far(rows):
         return {}
     w = S.conf_sizes([c for _, _, c in picks])
     return {sym: {"side": side, "net": None, "w": float(wi), "live": True} for (sym, side, _), wi in zip(picks, w)}
+
+
+def _arms_so_far(rows):
+    """Each NXM/NXR/NXK arm's capped (3 longs + 3 shorts) and uncapped -ALL picks from the decisions logged so far,
+    from the per-arm effects the live job logs (arm_e; same rules as tracks/news/nxm_live.book and book_all: time
+    order, a short only if easy to borrow). Provisional until the close writes the books."""
+    from tracks.news import nx3_study as S
+    capped, fired = {}, {}
+    for r in sorted(rows, key=lambda x: (x.get("t") or "", x["symbol"])):
+        for a, (e, cut) in (r.get("arm_e") or {}).items():
+            if e is None or not (abs(e) >= cut and abs(e) > 0):
+                continue
+            side = 1 if e > 0 else -1
+            if side < 0 and not r.get("etb"):
+                continue
+            fired.setdefault(a, []).append((r["symbol"], side, abs(e) / cut))
+            c = capped.setdefault(a, {})
+            if sum(1 for v in c.values() if v["side"] == side) < S.PICKS and r["symbol"] not in c:
+                c[r["symbol"]] = {"side": side, "net": None, "live": True}
+    out = dict(capped)
+    for a, p in fired.items():
+        w = S.conf_sizes([c for _, _, c in p])
+        out[f"{a}-ALL"] = {sym: {"side": side, "net": None, "w": float(wi), "live": True}
+                           for (sym, side, _), wi in zip(p, w)}
+    return out
 
 
 def _nx3all_so_far(rows):

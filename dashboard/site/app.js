@@ -542,7 +542,7 @@ function renderBoomAll() {
       : [`${d.picks} picks`,
          d.shorts.length ? `short ${names(d.shorts)}${d.shorts_usd != null ? ` (${usd(d.shorts_usd)})` : ""}` : "no shorts",
          d.longs.length ? `buy ${names(d.longs)}${d.longs_usd != null ? ` (${usd(d.longs_usd)})` : ""}` : "no buys",
-         d.settled ? null : "settles after the close"].filter(Boolean).join(" · ") }))));
+         d.settled ? null : "live marks before costs; settles after the close"].filter(Boolean).join(" · ") }))));
 }
 
 // ---------- data ----------
