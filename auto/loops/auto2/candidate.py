@@ -16,7 +16,8 @@ _ORIG_INPUTS = [
     "rv30", "spy_open",
 ]
 
-# Engineered features that help capture the entry price jump and its non‑linear effects
+# Engineered features that help capture the entry price jump and its non‑linear effects,
+# plus volatility‑scaled returns
 _NEW_FEATURES = [
     "entry_gap",          # (entry / prev_ac) - 1
     "entry_gap_vol",      # entry_gap / vol20
@@ -24,6 +25,9 @@ _NEW_FEATURES = [
     "entry_gap_nov",      # entry_gap * novelty
     "novelty_sq",         # novelty squared
     "early_entry_gap",    # entry_gap weighted by early‑day flag
+    "r1_vol",             # r1 / vol20
+    "r5_vol",             # r5 / vol20
+    "r20_vol",            # r20 / vol20
 ]
 
 # Full list of inputs used by the model
@@ -44,7 +48,7 @@ FIRE_Q, Z_CLIP, HOLD_SCALE = 0.90, 6.0, 1.5 ** 0.5
 
 
 def _add_engineered(df: pd.DataFrame) -> pd.DataFrame:
-    """Add engineered entry‑gap features to a DataFrame."""
+    """Add engineered entry‑gap and volatility‑scaled return features to a DataFrame."""
     df = df.copy()
     # basic gap
     df["entry_gap"] = df["entry"] / df["prev_ac"] - 1.0
@@ -60,6 +64,14 @@ def _add_engineered(df: pd.DataFrame) -> pd.DataFrame:
     # early‑day flag: treat news arriving within first 30 minutes as pre‑open
     early_flag = (df["mins_open"] < 30).astype(float)
     df["early_entry_gap"] = df["entry_gap"] * early_flag
+
+    # volatility‑scaled returns (guard against zero vol)
+    vol = df["vol20"].replace(0, np.nan)
+    df["r1_vol"] = df["r1"] / vol
+    df["r5_vol"] = df["r5"] / vol
+    df["r20_vol"] = df["r20"] / vol
+    df[["r1_vol", "r5_vol", "r20_vol"]] = df[["r1_vol", "r5_vol", "r20_vol"]].fillna(0.0)
+
     return df
 
 
