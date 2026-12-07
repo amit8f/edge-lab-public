@@ -91,3 +91,14 @@ def test_early_events_universe_and_dashboard_preview(tmp_path):
     b = {z["name"]: z for z in B.instant_books(tmp_path / "nx3", prices=lambda s: {"UP": 12.1, "DN": 9.0},
                                                early=tmp_path / "early")}
     assert b["INSTANT-NX3"]["open"] == 2 and abs(b["INSTANT-NX3"]["unrealized"] - 50.0) < 1e-6
+
+
+def test_instant_feed_for_the_day_list(tmp_path):
+    st = tmp_path
+    live = st / "state-instant" / "instant" / "live"
+    live.mkdir(parents=True)
+    live.joinpath("2026-12-07.json").write_text(json.dumps({"day": "2026-12-07", "preview": True, "models": {
+        "NX3": [{"symbol": "UP", "side": 1, "e": 2.0, "tau": "2026-12-07 07:01:00", "px_tau": 10.0}]}}))
+    f = B.instant_feed(st, prices=lambda s: {"UP": 11.0})
+    p = f[0]["models"]["NX3"][0]
+    assert f[0]["day"] == "2026-12-07" and p["t"] == "2026-12-07T07:01:00" and p["entry"] == 10.0 and p["last_price"] == 11.0
