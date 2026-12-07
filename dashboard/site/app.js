@@ -628,12 +628,58 @@ function asModel(ev) {
   return Object.assign({}, ev, { side: a ? a.side : null, w: a ? a.w : null, skip: a ? null : "not picked", nx3_side: ev.side, orig: ev,
     result: a && a.net != null ? { net: a.net } : null });
 }
+// books whose picks come from outside NX3's event log: INSTANT (pre-market entry) and BOOM-ALL; each pick is
+// {symbol, side, t, entry, last, net, settled}
+const INSTANT_ORDER = ["NX3", "NX3-HI", "LGBM", "LIN", "MLP", "ENS", "XGBR", "RFR", "KRR", "CAT"];
+function extraBooks(day) {
+  const out = [];
+  const inst = SUMMARY && (SUMMARY.instant || []).find(x => x.day === day);
+  if (inst) for (const m of INSTANT_ORDER) if (inst.models[m]) out.push([`I:${m}`, `INSTANT ${m}`, inst.models[m].map(p => ({
+    symbol: p.symbol, side: p.side, t: p.t, entry: p.entry, last: p.last_price, settled: p.net != null,
+    net: p.net != null ? p.net : (p.entry && p.last_price ? p.side * (p.last_price / p.entry - 1) : null),
+    note: `effect ${num(p.e, 3)} · decided ${ilTime(fromET(p.t))} Israel · entry ${money(p.entry)}` }))]);
+  const ba = SUMMARY && SUMMARY.boomall && (SUMMARY.boomall.days || []).find(x => x.day === day);
+  if (ba && ba.status === "decided") for (const [k, label, side] of [["shorts", "BOOM-ALL shorts", -1], ["longs", "BOOM-ALL buys", 1]])
+    out.push([`B:${k}`, label, (ba[k] || []).map(p => ({ symbol: p.symbol, side, net: p.net, settled: !!ba.settled,
+      note: "picked before 9:30 ET · entry at the open · out at -8%, +8% or the close" }))]);
+  return out;
+}
+function extraCard(p, today) {
+  const word = p.side === 1 ? "BUY" : "SHORT", cls = p.side === 1 ? "buy" : "short";
+  const res = el("div", { class: "res" });
+  if (p.last) res.append(el("div", { class: "small" }, el("span", { text: `now ${money(p.last)}` })));
+  res.append(p.net == null ? el("div", { class: "muted small", text: today ? "trade open" : "settling" })
+    : el("div", { class: `small ${p.net >= 0 ? "up" : "down"}`, text: `trade ${pct(p.net)} ${p.settled ? "net" : "so far"}` }));
+  return el("div", { class: "ev" }, logo(p.symbol),
+    el("div", {}, el("div", { class: "l1" }, el("span", { text: p.symbol }), el("span", { class: `dec ${cls}`, text: word })),
+      el("div", { class: "l2", text: p.note || "" })), res);
+}
+function renderExtra(day, label, picks, chips) {
+  const tot = picks.reduce((a, p) => a + (p.net == null ? 0 : 0.1 * p.net), 0);
+  $("daysum").textContent = `${label}: ${picks.length} picks` + (picks.some(p => p.net != null) ? ` · book P&L ${pct(tot)} of $5,000 so far ($500 a trade, before costs while open)` : "");
+  const shown = feedFilter === "all" ? picks : picks.filter(p => (p.side === 1 ? "buy" : "short") === feedFilter);
+  $("feedfilter").replaceChildren(...[["all", "All"], ["buy", "Buy"], ["short", "Short"]].map(([k, l]) => {
+    const n = k === "all" ? picks.length : picks.filter(p => (p.side === 1 ? "buy" : "short") === k).length;
+    const b = el("button", { "aria-pressed": String(feedFilter === k), text: `${l} ${n}` });
+    b.addEventListener("click", () => { feedFilter = k; renderFeed(day); });
+    return b;
+  }));
+  $("feed").replaceChildren(...shown.map(p => extraCard(p, day === etDate())));
+  if (!shown.length) $("feed").append(el("p", { class: "muted small", text: "No picks yet on this day." }));
+}
 function renderFeed(day) {
+  const extra = extraBooks(day);
   const d = SUMMARY && SUMMARY.nx3.find(x => x.day === day);
   const evs = [...dayEvents(day)].sort((a, b) => (b.t > a.t ? 1 : -1)).map(asModel);
   // the NXM / NXR books pick after the close, so on today's list they only appear once they have
   const booksIn = day !== etDate() || evs.some(ev => ev.arms);
-  if (!booksIn) selModel = "NX3";
+  if (!booksIn && !extra.some(([k]) => k === selModel)) selModel = "NX3";
+  if ((selModel.startsWith("I:") || selModel.startsWith("B:")) && !extra.some(([k]) => k === selModel)) selModel = "NX3";
+  const extraChips = extra.map(([k, label, picks]) => {
+    const b = el("button", { "aria-pressed": String(selModel === k), text: `${label} ${picks.length}` });
+    b.addEventListener("click", () => { selModel = k; feedFilter = "all"; renderFeed(day); });
+    return b;
+  });
   $("modelfilter").replaceChildren(...MODELS.filter(([k]) => booksIn || k === "NX3").map(([k, label]) => {
     const n = k === "NX3" ? evs.filter(ev => ev.side).length : evs.filter(ev => (ev.arms || {})[modelKey(k)]).length;
     const b = el("button", { "aria-pressed": String(selModel === k), text: `${label} ${n}`,
@@ -645,7 +691,9 @@ function renderFeed(day) {
       title: "this model's uncapped -ALL book: every event it fires, sized 5-10% by confidence (counts from 2026-11-16)" });
     b.addEventListener("click", () => { noCap = !noCap; feedFilter = "all"; renderFeed(day); });
     return b;
-  })()] : []));
+  })()] : []), ...extraChips);
+  const ex = extra.find(([k]) => k === selModel);
+  if (ex) { renderExtra(day, ex[1], ex[2]); return; }
   const c = d ? d.counts : null;
   $("daysum").textContent = !d ? "No decisions logged yet for this day." :
     `${c.seen} headlines seen · ${c.decided} decided · ${c.fired} fired · ${c.picks} picks` +
@@ -751,8 +799,6 @@ function renderBooks() {
   const alls = Object.fromEntries(S.books.filter(b => b.base).map(b => [b.base, b]));
   const card = b => bookCard(b, twins, alls);
   $("books").replaceChildren(...S.books.filter(b => !b.control && !(b.base && S.books.some(x => x.name === b.base))).map(card));
-  // INSTANT books on the Live tab too: picks bought or shorted in the pre-market, updating every 10 minutes from 4 AM ET
-  $("instantlive").replaceChildren(...S.books.filter(b => b.idea === "INSTANT").map(card));
   renderAccounts();
 }
 
@@ -921,7 +967,7 @@ for (const b of document.querySelectorAll(".tabs button")) b.addEventListener("c
   placeCuts(); setMeters(MODEL.base_score, MODEL.base_score);
   let v0 = "XGB";
   try { v0 = localStorage.getItem("view") || "XGB"; } catch { /* no storage */ }
-  await setView(["KRR", "BOOM"].includes(v0) ? v0 : "XGB");
+  await setView(v0 === "BOOM" ? v0 : "XGB");
   await loadSummary();
   await pollLive();
   setInterval(loadSummary, 5 * 60000);

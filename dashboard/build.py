@@ -253,6 +253,36 @@ def nx3_books(st):
     return out
 
 
+def instant_feed(st, prices=None, days=10):
+    """INSTANT's picks per day for the Live tab's day list: [{day, models: {model: [pick]}}], newest first. A pick
+    has its decision time (tau), side, effect, entry (the pre-market quote once read after the close, before that the
+    last SIP trade at the decision), the latest price while open and the net once settled."""
+    base, early = st / "state-nx3" / "nx3" / "instant", st / "state-instant" / "instant"
+    recs = {}
+    for src in (early / "live", base / "live", base / "days"):
+        for f in sorted(src.glob("*.json"))[-days:]:
+            recs[f.stem] = _json(f) or {}
+    settled = {f.stem: _json(f) or {} for f in sorted((base / "settled").glob("*.json"))[-days:]}
+    want = {t["symbol"] for d, x in recs.items() if d not in settled for v in (x.get("models") or {}).values() for t in v}
+    px = (prices or instant_prices)(want) if want else {}
+    out = []
+    for d in sorted(recs, reverse=True)[:days]:
+        sm = settled.get(d, {}).get("models") or {}
+        models = {}
+        for m, v in (recs[d].get("models") or {}).items():
+            nets = {(t["symbol"], t["side"]): t.get("net") for t in (sm.get(m) or {}).get("trades", [])}
+            rows = []
+            for t in v:
+                if "fill" in t and not t.get("fill"):
+                    continue                 # no tight pre-market quote: no trade
+                rows.append({"symbol": t["symbol"], "side": t["side"], "e": t.get("e"), "t": str(t["tau"]).replace(" ", "T"),
+                             "entry": t.get("fill") or t.get("px_tau"), "last_price": None if d in settled else px.get(t["symbol"]),
+                             "net": nets.get((t["symbol"], t["side"]))})
+            models[m] = rows
+        out.append({"day": d, "preview": bool(recs[d].get("preview")), "as_of": recs[d].get("as_of"), "models": models})
+    return out
+
+
 INSTANT_MODELS = ["NX3", "NX3-HI", "LGBM", "LIN", "MLP", "ENS", "XGBR", "RFR", "KRR", "CAT"]
 
 
@@ -1612,7 +1642,7 @@ def build(states, out, repo_root=".", repo=None, token=None):
            "adaptive": adaptive_status(st), "accounts": account_rows(), "jobs": job_rows(repo, token),
            "timeouts": workflow_timeouts(repo_root),
            "nx3": nx3, "boomshort": _safe(boomshort_days, st) or [],
-           "boom": _safe(boom_tab, st, b1days) or None, "boomall": _safe(boomall_tab, st) or None, "ideas": ideas(repo_root, books),
+           "boom": _safe(boom_tab, st, b1days) or None, "boomall": _safe(boomall_tab, st) or None, "instant": _safe(instant_feed, st) or [], "ideas": ideas(repo_root, books),
            "loops": _safe(loops, st) or []}
     Path(out).mkdir(parents=True, exist_ok=True)
     tmp = Path(out) / "summary.json.tmp"
