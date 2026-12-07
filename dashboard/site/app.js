@@ -617,6 +617,12 @@ const MODELS = [["NX3", "NX3"], ["LGBM", "NXM LightGBM"], ["LIN", "NXM linear"],
   ["ENS", "NXM-ENS (blend of 5 models)"], ["XGBR", "NXR XGBoost"], ["RFR", "NXR forest"], ["KRR", "NXK kernel model"], ["CAT", "NXK2 CatBoost"], ["ALL", "NX3-ALL (no cap)"],
   ["HI", "NX3-HI"], ["ALLHI", "NX3-ALL-HI (no cap)"], ["AGENT", "NX3-AGENT (Gemini)"],
   ["ENSHI", "ENS-HI (blend, high bar)"], ["VOTE", "NXM-VOTE (all four agree)"], ["COST1", "COST1 (wide spreads skipped)"], ["SURV1", "SURV1-LONG (longs held)"]];
+// tabs over the day list's books, the same groups as the Books tab
+const DAY_GROUPS = [["regular", "Regular"], ["hi", "HI"], ["instant", "INSTANT"], ["boom", "BOOM"], ["news", "Other news tests"]];
+const DAY_GROUP = { NX3: "regular", LGBM: "regular", LIN: "regular", MLP: "regular", ENS: "regular", XGBR: "regular", RFR: "regular",
+  KRR: "regular", CAT: "regular", ALL: "regular", HI: "hi", ALLHI: "hi", ENSHI: "hi" };
+let dayTab = "regular";
+try { dayTab = localStorage.getItem("dayTab") || "regular"; } catch { /* no storage */ }
 // the NXM / NXR / NXK arms each have an uncapped "-ALL" copy (research/prereg/NXMALL.md); the "no cap" switch shows it
 const HAS_ALL = new Set(["LGBM", "LIN", "MLP", "ENS", "XGBR", "RFR", "KRR", "CAT"]);
 let noCap = false;
@@ -671,22 +677,31 @@ function renderFeed(day) {
   const extra = extraBooks(day);
   const d = SUMMARY && SUMMARY.nx3.find(x => x.day === day);
   const evs = [...dayEvents(day)].sort((a, b) => (b.t > a.t ? 1 : -1)).map(asModel);
-  // the NXM / NXR books pick after the close, so on today's list they only appear once they have
-  const booksIn = day !== etDate() || evs.some(ev => ev.arms);
-  if (!booksIn && !extra.some(([k]) => k === selModel)) selModel = "NX3";
+  // every book keeps its chip (0 until its picks are in), grouped into tabs like the Books tab
   if ((selModel.startsWith("I:") || selModel.startsWith("B:")) && !extra.some(([k]) => k === selModel)) selModel = "NX3";
-  const extraChips = extra.map(([k, label, picks]) => {
+  const grp = k => k.startsWith("I:") ? "instant" : k.startsWith("B:") ? "boom" : DAY_GROUP[k] || "news";
+  if (grp(selModel) !== dayTab) {
+    const first = [...MODELS.map(([k]) => k), ...extra.map(([k]) => k)].find(k => grp(k) === dayTab);
+    if (first) selModel = first;
+  }
+  $("modelgroups").replaceChildren(...DAY_GROUPS.map(([g, label]) => {
+    const n = MODELS.filter(([k]) => grp(k) === g).length + extra.filter(([k]) => grp(k) === g).length;
+    const b = el("button", { "aria-pressed": String(dayTab === g), text: `${label} ${n}` });
+    b.addEventListener("click", () => { dayTab = g; feedFilter = "all"; try { localStorage.setItem("dayTab", g); } catch { /* no storage */ } renderFeed(day); });
+    return b;
+  }));
+  const extraChips = extra.filter(([k]) => grp(k) === dayTab).map(([k, label, picks]) => {
     const b = el("button", { "aria-pressed": String(selModel === k), text: `${label} ${picks.length}` });
     b.addEventListener("click", () => { selModel = k; feedFilter = "all"; renderFeed(day); });
     return b;
   });
-  $("modelfilter").replaceChildren(...MODELS.filter(([k]) => booksIn || k === "NX3").map(([k, label]) => {
+  $("modelfilter").replaceChildren(...MODELS.filter(([k]) => grp(k) === dayTab).map(([k, label]) => {
     const n = k === "NX3" ? evs.filter(ev => ev.side).length : evs.filter(ev => (ev.arms || {})[modelKey(k)]).length;
     const b = el("button", { "aria-pressed": String(selModel === k), text: `${label} ${n}`,
       title: k === "NX3" ? "NX3, the model the tree shows" : "this book's picks; the tree still shows NX3" });
     b.addEventListener("click", () => { selModel = k; feedFilter = "all"; renderFeed(day); });
     return b;
-  }), ...(booksIn && HAS_ALL.has(selModel) ? [(() => {
+  }), ...(HAS_ALL.has(selModel) ? [(() => {
     const b = el("button", { "aria-pressed": String(noCap), text: "no cap (-ALL)",
       title: "this model's uncapped -ALL book: every event it fires, sized 5-10% by confidence (counts from 2026-11-16)" });
     b.addEventListener("click", () => { noCap = !noCap; feedFilter = "all"; renderFeed(day); });
