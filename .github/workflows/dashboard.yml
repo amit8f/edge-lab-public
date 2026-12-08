@@ -10,6 +10,7 @@ on:
     - cron: "*/10 13-21 * * 1-5"
     - cron: "*/10 8-12 * * 1-5"      # pre-market (INSTANT preview from 04:00 ET)
     - cron: "30 3 * * *"
+    - cron: "5,35 0-7 * * 0-5"       # overnight and Sunday evening (Night Session) restart point for the chain
   push:
     branches: [main]
     paths: ["dashboard/**", ".github/workflows/dashboard.yml"]
@@ -89,6 +90,28 @@ jobs:
           echo "dashboard data written by .github/workflows/dashboard.yml; replaced on every run" > README.md
           git add -A && git commit -q -m "dashboard ${{ github.run_id }}"
           git "${auth[@]}" push -q -f "https://github.com/${GITHUB_REPOSITORY}.git" HEAD:state-dash
+
+  # GitHub skips cron timers for hours at a time, so after every build (pass or fail) wait 5 minutes and start the next
+  # one, all week: from Sunday 20:00 ET (the Night Session) to Friday 20:00 ET. Cron and pushes stay as a backup;
+  # the concurrency group keeps at most one build running and one waiting, so extra starts merge into one chain.
+  next:
+    if: always() && github.repository == 'amit8f/edge-lab-public'
+    needs: data
+    permissions:
+      actions: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Start the next build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          dow=$(TZ=America/New_York date +%u); hr=$(TZ=America/New_York date +%H)
+          if { [ "$dow" = 5 ] && [ "$hr" -ge 20 ]; } || [ "$dow" = 6 ] || { [ "$dow" = 7 ] && [ "$hr" -lt 20 ]; }; then
+            echo "weekend break, chain stops (cron restarts it)"; exit 0
+          fi
+          sleep 300
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/actions/workflows/dashboard.yml/dispatches" -f ref=main
 
   site:
     if: github.repository == 'amit8f/edge-lab-public' && github.event_name != 'schedule'
