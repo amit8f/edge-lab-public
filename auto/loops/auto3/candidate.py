@@ -100,7 +100,7 @@ def rf_learner(X, y):
     from sklearn.impute import SimpleImputer
     from sklearn.pipeline import make_pipeline
     return make_pipeline(SimpleImputer(strategy="median"),
-                         RandomForestRegressor(n_estimators=200, max_features=0.33, min_samples_leaf=200,
+                         RandomForestRegressor(n_estimators=100, max_features=0.33, min_samples_leaf=200,
                                                max_samples=0.3, n_jobs=4, random_state=20261024)).fit(X, y)
 
 
@@ -111,7 +111,7 @@ def mlp_learner(X, y):
     from sklearn.preprocessing import StandardScaler
     return make_pipeline(SimpleImputer(strategy="median", add_indicator=True), StandardScaler(),
                          MLPRegressor(hidden_layer_sizes=(64, 32), alpha=1e-3, batch_size=1024, learning_rate_init=1e-3,
-                                      max_iter=60, early_stopping=True, validation_fraction=0.1, n_iter_no_change=5,
+                                      max_iter=30, early_stopping=True, validation_fraction=0.1, n_iter_no_change=5,
                                       random_state=20261024)).fit(X, y)
 
 
