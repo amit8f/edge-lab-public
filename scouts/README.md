@@ -1,6 +1,6 @@
 # SYS2B scout picker (shadow books, no orders)
 
-Last pass 2026-12-09T14:20 ET: 240 events touched, 0 scout calls, 0 finalists. research/prereg/SYS2B.md
+Last pass 2026-12-09T14:25 ET: 244 events touched, 0 scout calls, 0 finalists. research/prereg/SYS2B.md
 
 | Book | Equity | Return | Closed trades | Won | Holding | Status |
 |---|---|---|---|---|---|---|
