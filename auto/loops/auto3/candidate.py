@@ -59,8 +59,13 @@ class NewsModel:
         self.base = learner(pl[BASE].to_numpy(float), pl["z"].to_numpy(float))
         X = re[INPUTS].to_numpy(float)
         self.news = learner(X, re["z"].to_numpy(float) - self.base.predict(re[BASE].to_numpy(float)))
-        self.cut = float(np.quantile(np.abs(self.effect(X)), FIRE_Q))
+        eff = self.effect(X)
         self.real_X = X
+        self.eff_std = float(np.std(eff))
+        if self.eff_std < 1e-8:
+            self.eff_std = 1.0
+        self.cut = float(np.quantile(np.abs(eff), FIRE_Q))
+        self.scale = self.eff_std
 
     def effect(self, X):
         return self.news.predict(X) - self.news.predict(no_news(X))
@@ -113,10 +118,13 @@ def mlp_learner(X, y):
 class Ensemble:
     def __init__(self, members):
         self.members = members
-        self.cut = float(np.quantile(np.abs(self.effect(members[0].real_X)), FIRE_Q))
+        # Compute aggregate effect on the first member's real data to set the global cut
+        X_ref = members[0].real_X
+        agg_eff = np.mean([m.effect(X_ref) / m.scale for m in self.members], axis=0)
+        self.cut = float(np.quantile(np.abs(agg_eff), FIRE_Q))
 
     def effect(self, X):
-        return np.mean([m.effect(X) / m.cut for m in self.members], axis=0)
+        return np.mean([m.effect(X) / m.scale for m in self.members], axis=0)
 
 
 def fit(train):
