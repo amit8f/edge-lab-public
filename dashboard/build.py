@@ -223,13 +223,15 @@ def nx3_books(st):
     ldays5 = sorted((root / "longens5" / "days").glob("*.json"))
     llast5 = _json(ldays5[-1]) if ldays5 and ldays5[-1].stem > max((x["day"] for x in lsettled5), default="") else None
     aud = _json(root / "longens5" / "audit.json") or {}
+    t_all = aud.get("A_day_t_all_days")           # the audit logs S.tstat's dict; older files may hold the number
+    t_all = t_all.get("t_nw") if isinstance(t_all, dict) else t_all
     pct = lambda x: "-" if x is None else f"{100 * x:.0f}%"
     med = (aud.get("half_spread_quantiles") or {}).get("0.5")
     aud_note = ("" if not aud.get("days") else
                 f"; audit over {aud['days']} days: quotes found {pct(aud.get('quote_coverage'))} (history 96%), "
                 f"skipped as too wide {pct(aud.get('skipped_share'))} (history 40%), median half-spread "
                 f"{'-' if med is None else f'{100 * med:.2f}%'}, day t over all days "
-                f"{'-' if aud.get('A_day_t_all_days') is None else round(aud['A_day_t_all_days'], 2)} (history 1.85)")
+                f"{'-' if t_all is None or t_all != t_all else round(t_all, 2)} (history 1.85)")
     for k, (cap, size, what) in {"A": (3, 500, "first 3 longs, $500 each"), "B": (5, 300, "first 5 longs, $300 each (primary)"),
                                  "C": (5, 500, "first 5 longs, $500 each")}.items():
         n_tr = sum(len((x.get("pnl") or {}).get("chosen_A" if k == "A" else "chosen_B") or []) for x in lsettled5)
