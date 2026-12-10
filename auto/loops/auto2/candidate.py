@@ -17,7 +17,7 @@ _ORIG_INPUTS = [
 ]
 
 # Engineered features that help capture the entry price jump and its non‑linear effects,
-# plus volatility‑scaled returns
+# plus volatility‑scaled returns and early‑day signals
 _NEW_FEATURES = [
     "entry_gap",          # (entry / prev_ac) - 1
     "entry_gap_vol",      # entry_gap / vol20
@@ -25,6 +25,8 @@ _NEW_FEATURES = [
     "entry_gap_nov",      # entry_gap * novelty
     "novelty_sq",         # novelty squared
     "early_entry_gap",    # entry_gap weighted by early‑day flag
+    "pre_open",           # binary flag: mins_open < 30
+    "pre_open_gap",       # entry_gap * pre_open
     "r1_vol",             # r1 / vol20
     "r5_vol",             # r5 / vol20
     "r20_vol",            # r20 / vol20
@@ -44,11 +46,13 @@ BASE = [
     "rv30", "spy_open",
 ]
 
-FIRE_Q, Z_CLIP, HOLD_SCALE = 0.90, 6.0, 1.5 ** 0.5
+# More aggressive fire‑quantile and tighter bar for trade selection
+FIRE_Q, Z_CLIP, HOLD_SCALE = 0.95, 6.0, 1.5 ** 0.5
+BAR = 1.0  # tighter scaling for the final score
 
 
 def _add_engineered(df: pd.DataFrame) -> pd.DataFrame:
-    """Add engineered entry‑gap and volatility‑scaled return features to a DataFrame."""
+    """Add engineered entry‑gap, volatility‑scaled returns and early‑day features."""
     df = df.copy()
     # basic gap
     df["entry_gap"] = df["entry"] / df["prev_ac"] - 1.0
@@ -64,6 +68,10 @@ def _add_engineered(df: pd.DataFrame) -> pd.DataFrame:
     # early‑day flag: treat news arriving within first 30 minutes as pre‑open
     early_flag = (df["mins_open"] < 30).astype(float)
     df["early_entry_gap"] = df["entry_gap"] * early_flag
+
+    # explicit pre‑open flag and interaction
+    df["pre_open"] = early_flag
+    df["pre_open_gap"] = df["entry_gap"] * df["pre_open"]
 
     # volatility‑scaled returns (guard against zero vol)
     vol = df["vol20"].replace(0, np.nan)
@@ -127,16 +135,13 @@ def xgb_learner(X, y):
         learning_rate=0.05,
         subsample=0.8,
         colsample_bytree=0.8,
-        min_child_weight=50,
+        min_child_weight=10,          # finer granularity than the original 50
         objective="reg:pseudohubererror",
         huber_slope=1.0,
         tree_method="hist",
         random_state=20261024,
         n_jobs=4,
     ).fit(X, y)
-
-
-BAR = 1.5
 
 
 def fit(train):
