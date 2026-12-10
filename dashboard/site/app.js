@@ -618,7 +618,7 @@ const MODELS = [["NX3", "NX3"], ["LGBM", "NXM LightGBM"], ["LIN", "NXM linear"],
   ["HI", "NX3-HI"], ["ALLHI", "NX3-ALL-HI (no cap)"], ["AGENT", "NX3-AGENT (Gemini)"],
   ["ENSHI", "ENS-HI (blend, high bar)"], ["VOTE", "NXM-VOTE (all four agree)"], ["COST1", "COST1 (wide spreads skipped)"], ["SURV1", "SURV1-LONG (longs held)"]];
 // tabs over the day list's books, the same groups as the Books tab
-const DAY_GROUPS = [["regular", "Regular"], ["hi", "HI"], ["instant", "INSTANT + BOOM"], ["news", "Other news tests"]];
+const DAY_GROUPS = [["regular", "Regular"], ["hi", "HI"], ["instant", "INSTANT"], ["boom", "BOOM"], ["news", "Other news tests"]];
 const DAY_GROUP = { NX3: "regular", LGBM: "regular", LIN: "regular", MLP: "regular", ENS: "regular", XGBR: "regular", RFR: "regular",
   KRR: "regular", CAT: "regular", ALL: "regular", HI: "hi", ALLHI: "hi", ENSHI: "hi" };
 let dayTab = "regular";
@@ -644,6 +644,11 @@ function extraBooks(day) {
     symbol: p.symbol, side: p.side, t: p.t, entry: p.entry, last: p.last_price, settled: p.net != null,
     net: p.net != null ? p.net : (p.entry && p.last_price ? p.side * (p.last_price / p.entry - 1) : null),
     note: `effect ${num(p.e, 3)} · decided ${ilTime(fromET(p.t))} Israel · entry ${money(p.entry)}` }))]);
+  const bi = SUMMARY && (SUMMARY.boomi || []).find(x => x.day === day);
+  if (bi) for (const [k, label] of [["shorts", "BOOM-ALL-I shorts"], ["longs", "BOOM-ALL-I buys"]]) out.push([`BI:${k}`, label, (bi[k] || []).map(p => ({
+    symbol: p.symbol, side: p.side, t: p.t, entry: p.entry, last: p.last_price, settled: p.net != null,
+    net: p.net != null ? p.net : (p.entry && p.last_price ? p.side * (p.last_price / p.entry - 1) : null),
+    note: `chosen ${ilTime(fromET(p.t))} Israel · D6 ${num(p.d6, 2)} · entry ${money(p.entry)}` }))]);
   const ba = SUMMARY && SUMMARY.boomall && (SUMMARY.boomall.days || []).find(x => x.day === day);
   if (ba && ba.status === "decided") for (const [k, label, side] of [["shorts", "BOOM-ALL shorts", -1], ["longs", "BOOM-ALL buys", 1]])
     out.push([`B:${k}`, label, (ba[k] || []).map(p => ({ symbol: p.symbol, side, net: p.net, settled: !!ba.settled,
@@ -678,8 +683,8 @@ function renderFeed(day) {
   const d = SUMMARY && SUMMARY.nx3.find(x => x.day === day);
   const evs = [...dayEvents(day)].sort((a, b) => (b.t > a.t ? 1 : -1)).map(asModel);
   // every book keeps its chip (0 until its picks are in), grouped into tabs like the Books tab
-  if ((selModel.startsWith("I:") || selModel.startsWith("B:")) && !extra.some(([k]) => k === selModel)) selModel = "NX3";
-  const grp = k => k.startsWith("I:") || k.startsWith("B:") ? "instant" : DAY_GROUP[k] || "news";
+  if ((selModel.startsWith("I:") || selModel.startsWith("B:") || selModel.startsWith("BI:")) && !extra.some(([k]) => k === selModel)) selModel = "NX3";
+  const grp = k => k.startsWith("I:") || k.startsWith("BI:") ? "instant" : k.startsWith("B:") ? "boom" : DAY_GROUP[k] || "news";
   if (grp(selModel) !== dayTab) {
     const first = [...MODELS.map(([k]) => k), ...extra.map(([k]) => k)].find(k => grp(k) === dayTab);
     if (first) selModel = first;
@@ -812,7 +817,7 @@ const BOOK_GROUPS = [["regular", "Regular"], ["hi", "HI"], ["instant", "INSTANT"
   ["news", "Other news tests"], ["crypto", "Crypto"], ["other", "Daily pickers & penny"], ["all", "All"]];
 function bookGroup(b) {
   const n = b.name, i = b.idea || "";
-  if (i === "INSTANT") return "instant";
+  if (i === "INSTANT" || i === "BOOM-ALL-I") return "instant";
   if (/^BOOM/.test(n) || /^BOOM/.test(i)) return "boom";
   if (/^CRY-/.test(n)) return "crypto";
   if (/HI\b|-HI|JUMP1/.test(n)) return "hi";

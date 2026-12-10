@@ -52,7 +52,7 @@ AI = [("AI-B", "K2", "state-ai", "ai/books.json", "B"), ("COMBO-B", "K6", "state
 LIVE_IDEAS = {"P2-OWN", "NXE-EXL", "JUMP1", "NX3", "NX1", "P1", "P2", "P4", "M3", "M4", "M6", "M8", "M10", "P3", "R1", "I1F", "A1F", "META3",
               "SYS1", "SYS2", "SYS2B", "K3", "L1", "NXM", "NXR", "NXK", "NXK2", "NX3-ALL", "NX3-HI", "NX3-ALL-HI", "NX3-AGENT", "NX2", "SP1", "CHR-P", "DAY1", "BOOM-SHORT", "BOOM-ALL", "BOOM1", "CRY-TREND", "CRY-TREND-VT", "CRY-BIG", "CRY-MEME", "CRY-NEWMEME", "CRY-DAY-FWD", "CRY-WIDE", "CRY-MOM", "PICK2-BAD",
               "K4", "K5", "K6", "K7", "K8", "CR1", "SM1", "FLIP1", "SURV1-LONG", "COST1", "NXM-VOTE", "ENS-HI", "LONG-ENS5", "NUM1",
-              "AUTO1", "AUTO2", "AUTO3", "AUTO4", "NX3-FRESH", "CAP1", "WIRE1", "INSTANT"}
+              "AUTO1", "AUTO2", "AUTO3", "AUTO4", "NX3-FRESH", "CAP1", "WIRE1", "INSTANT", "BOOM-ALL-I"}
 
 
 def _json(p):
@@ -252,6 +252,7 @@ def nx3_books(st):
                      sum(e.get("action") != "SKIP" for e in (alast2 or {}).get("events", [])),
                      realized=sum(x.get("book_pnl") or 0 for x in gsettled if x), size=5000.0, first_day="2026-11-05"))
     out += _safe(instant_books, root, None, st / "state-instant" / "instant") or []
+    out += _safe(boomi_books, st) or []
     return out
 
 
@@ -282,6 +283,70 @@ def instant_feed(st, prices=None, days=10):
                              "net": nets.get((t["symbol"], t["side"]))})
             models[m] = rows
         out.append({"day": d, "preview": bool(recs[d].get("preview")), "as_of": recs[d].get("as_of"), "models": models})
+    return out
+
+
+def _boomi_days(st):
+    """BOOM-ALL-I (research/prereg/BOOMALLI.md): {day: {live, fills, settle}} from state-instant/boomi."""
+    base = st / "state-instant" / "boomi"
+    days = {}
+    for f in sorted((base / "live").glob("*.json")):
+        days[f.stem] = {"live": _json(f) or {}, "fills": _json(base / "ledger" / "days" / f.name),
+                        "settle": _json(base / "ledger" / "settle" / f.name)}
+    return days
+
+
+def boomi_books(st, prices=None):
+    """BOOM-ALL-I card: settled days from the ledger; the open days marked at the latest price against the fill (or the
+    last pre-market price at the commit while the fill isn't read yet), $500 a trade, before costs."""
+    days = _boomi_days(st)
+    if not days:
+        return []
+    open_ = {d: x for d, x in days.items() if not x["settle"]}
+    want = {t["symbol"] for x in open_.values() for t in x["live"].get("shorts", []) + x["live"].get("longs", [])}
+    px = (prices or instant_prices)(want) if want else {}
+    tr = [(d, t) for d, x in days.items() if x["settle"] for t in x["settle"].get("trades", [])]
+    un, n = 0.0, 0
+    for x in open_.values():
+        fills = {t["symbol"]: t.get("fill") for t in ((x["fills"] or {}).get("trades") or [])}
+        for t in x["live"].get("shorts", []) + x["live"].get("longs", []):
+            entry = fills.get(t["symbol"]) or t.get("px_commit")
+            if entry and px.get(t["symbol"]):
+                un += 500 * t["side"] * (px[t["symbol"]] / entry - 1)
+                n += 1
+    return [_book("BOOM-ALL-I", "BOOM-ALL-I", 100, sum(1 for _, t in tr if t.get("status") == "settled"), n,
+                  realized=sum(x["settle"].get("usd") or 0.0 for x in days.values() if x["settle"]),
+                  unreal=un if n else None, size=5000.0, first_day="2026-12-10",
+                  note="BOOM-ALL's rule re-run from 04:00 ET; each stock is bought or shorted at the first tight "
+                       "pre-market quote after it is chosen (3 + 3, $500), out at +-8% or the close",
+                  sides=_sides([(d, [t for t in x["settle"].get("trades", []) if t.get("status") == "settled"])
+                                for d, x in days.items() if x["settle"]]))]
+
+
+def boomi_feed(st, prices=None, days=10):
+    """BOOM-ALL-I's picks per day for the Live tab's day list: [{day, shorts: [pick], longs: [pick]}], newest first."""
+    all_ = _boomi_days(st)
+    open_ = {d: x for d, x in all_.items() if not x["settle"]}
+    want = {t["symbol"] for x in open_.values() for t in x["live"].get("shorts", []) + x["live"].get("longs", [])}
+    px = (prices or instant_prices)(want) if want else {}
+    out = []
+    for d in sorted(all_, reverse=True)[:days]:
+        x = all_[d]
+        fills = {t["symbol"]: t for t in ((x["fills"] or {}).get("trades") or [])}
+        nets = {t["symbol"]: t for t in ((x["settle"] or {}).get("trades") or [])}
+        rec = {"day": d, "as_of": x["live"].get("as_of"), "preview": not x["fills"]}
+        for key in ("shorts", "longs"):
+            rows = []
+            for t in x["live"].get(key, []):
+                f, r = fills.get(t["symbol"]), nets.get(t["symbol"])
+                if x["fills"] and not (f or {}).get("fill"):
+                    continue                 # no tight pre-market quote: no trade
+                rows.append({"symbol": t["symbol"], "side": t["side"], "t": str(t["committed_at"]).replace(" ", "T"),
+                             "d6": t.get("d6"), "entry": (f or {}).get("fill") or t.get("px_commit"),
+                             "last_price": None if x["settle"] else px.get(t["symbol"]),
+                             "net": r.get("net") if r and r.get("status") == "settled" else None})
+            rec[key] = rows
+        out.append(rec)
     return out
 
 
@@ -1644,7 +1709,7 @@ def build(states, out, repo_root=".", repo=None, token=None):
            "adaptive": adaptive_status(st), "accounts": account_rows(), "jobs": job_rows(repo, token),
            "timeouts": workflow_timeouts(repo_root),
            "nx3": nx3, "boomshort": _safe(boomshort_days, st) or [],
-           "boom": _safe(boom_tab, st, b1days) or None, "boomall": _safe(boomall_tab, st) or None, "instant": _safe(instant_feed, st) or [], "ideas": ideas(repo_root, books),
+           "boom": _safe(boom_tab, st, b1days) or None, "boomall": _safe(boomall_tab, st) or None, "instant": _safe(instant_feed, st) or [], "boomi": _safe(boomi_feed, st) or [], "ideas": ideas(repo_root, books),
            "loops": _safe(loops, st) or []}
     Path(out).mkdir(parents=True, exist_ok=True)
     tmp = Path(out) / "summary.json.tmp"

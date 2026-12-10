@@ -62,6 +62,8 @@ jobs:
           stop=$(( $(date +%s) + 330 * 60 ))
           while (( $(date +%s) + 10 * 60 < stop )); do
             rc=0; PYTHONPATH=. .venv/bin/python -m tracks.news.instant_early --state state --minutes 10 || rc=$?
+            # BOOM-ALL-I (idea 217): one pass of BOOM-ALL's rule on the pre-market so far; a failure only skips this look
+            PYTHONPATH=. .venv/bin/python -m tracks.main.boom_instant --state state || echo "::warning::boom_instant failed"
             if (( rc == 3 )); then echo "done for today"; touch /tmp/session_over; break; fi
             (( rc != 0 )) && { echo "::warning::instant_early exited $rc; restarting"; sleep 10; }
             bash deploy/state.sh save || echo "::warning::state save failed"
