@@ -618,7 +618,7 @@ const MODELS = [["NX3", "NX3"], ["LGBM", "NXM LightGBM"], ["LIN", "NXM linear"],
   ["HI", "NX3-HI"], ["ALLHI", "NX3-ALL-HI (no cap)"], ["AGENT", "NX3-AGENT (Gemini)"],
   ["ENSHI", "ENS-HI (blend, high bar)"], ["VOTE", "NXM-VOTE (all four agree)"], ["COST1", "COST1 (wide spreads skipped)"], ["SURV1", "SURV1-LONG (longs held)"]];
 // tabs over the day list's books, the same groups as the Books tab
-const DAY_GROUPS = [["regular", "Regular"], ["hi", "HI"], ["instant", "INSTANT"], ["boom", "BOOM"], ["news", "Other news tests"]];
+const DAY_GROUPS = [["regular", "Regular"], ["hi", "HI"], ["instant", "INSTANT + BOOM"], ["news", "Other news tests"]];
 const DAY_GROUP = { NX3: "regular", LGBM: "regular", LIN: "regular", MLP: "regular", ENS: "regular", XGBR: "regular", RFR: "regular",
   KRR: "regular", CAT: "regular", ALL: "regular", HI: "hi", ALLHI: "hi", ENSHI: "hi" };
 let dayTab = "regular";
@@ -679,7 +679,7 @@ function renderFeed(day) {
   const evs = [...dayEvents(day)].sort((a, b) => (b.t > a.t ? 1 : -1)).map(asModel);
   // every book keeps its chip (0 until its picks are in), grouped into tabs like the Books tab
   if ((selModel.startsWith("I:") || selModel.startsWith("B:")) && !extra.some(([k]) => k === selModel)) selModel = "NX3";
-  const grp = k => k.startsWith("I:") ? "instant" : k.startsWith("B:") ? "boom" : DAY_GROUP[k] || "news";
+  const grp = k => k.startsWith("I:") || k.startsWith("B:") ? "instant" : DAY_GROUP[k] || "news";
   if (grp(selModel) !== dayTab) {
     const first = [...MODELS.map(([k]) => k), ...extra.map(([k]) => k)].find(k => grp(k) === dayTab);
     if (first) selModel = first;
