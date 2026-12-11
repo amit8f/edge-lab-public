@@ -110,9 +110,9 @@ jobs:
           if { [ "$dow" = 5 ] && [ "$hr" -ge 20 ]; } || [ "$dow" = 6 ] || { [ "$dow" = 7 ] && [ "$hr" -lt 20 ]; }; then
             echo "weekend break, chain stops (cron restarts it)"; exit 0
           fi
-          # the INSTANT pre-market preview has its own timers, which GitHub also skips: start it from here on weekdays
-          # between 03:00 and 09:30 ET if it is not already running
-          if [ "$dow" -le 5 ] && [ "$hr" -ge 3 ] && [ "$hr" -lt 10 ]; then
+          # the INSTANT preview has its own timers, which GitHub also skips: start it from here if it is not running,
+          # on weekday mornings until 10:00 ET and on the evenings before a Night Session (Sun-Thu, from 20:00 ET)
+          if { [ "$dow" -le 5 ] && [ "$hr" -lt 10 ]; } || { [ "$dow" != 5 ] && [ "$dow" != 6 ] && [ "$hr" -ge 20 ]; }; then
             busy=$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/instant-early.yml/runs?per_page=5" --jq '[.workflow_runs[]|select(.status!="completed")]|length')
             [ "$busy" = 0 ] && gh api -X POST "repos/${GITHUB_REPOSITORY}/actions/workflows/instant-early.yml/dispatches" -f ref=main || true
           fi

@@ -65,3 +65,12 @@ Amit asked for an INSTANT version of NX3-HI: a tenth book, INSTANT-NX3-HI, with 
 are marked at the last SIP minute today, because before 8:00 ET IEX has no trades and the latest-price fallback
 was a daily close, which can show a pre-market gap as profit or loss (suspected for MOD -31.8% and EPRX +15.2% on
 2026-12-07).
+
+## Amendment 5 (2026-12-10): night preview on the Live tab (display only)
+
+At Amit's request the dashboard's pre-market preview now starts at the Night Session open, 21:00 ET the evening
+before (Sun-Thu), instead of 04:00 ET: tau's floor is 21:00 ET until 04:00 ET and the last SIP trade before tau may be a
+night trade. **Nothing registered changes**: the ledger books (`instant_day`, `instant_settle`) still use tau =
+max(first headline, 04:00 ET) + 1 minute and the first tight quote from then. The preview file is flagged `night` and
+is replaced at 04:00 ET by the registered rule's picks. Whether to move the books to the night open is a separate
+decision, to be made after seeing how many night picks have a tight quote (half-spread <= 0.5%).

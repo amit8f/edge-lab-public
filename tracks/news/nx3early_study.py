@@ -43,9 +43,10 @@ def edir(cache):
 
 # ---------- pure helpers (tested) ----------
 
-def early_events(rows, ses):
+def early_events(rows, ses, earliest=None):
     """Deduplicated headline rows -> per (symbol, d) whose first headline after the previous close comes before
-    open - 5 minutes: tau = max(first headline, 04:00) + 1 minute and the news inputs over the headlines up to tau."""
+    open - 5 minutes: tau = max(first headline, 04:00) + 1 minute and the news inputs over the headlines up to tau.
+    `earliest` (a Timedelta from midnight, negative for the evening before) replaces 04:00: the dashboard's night preview."""
     r = rows.sort_values("t").copy()
     k = pd.DatetimeIndex(ses["prev_close_t"]).searchsorted(pd.DatetimeIndex(r["t"]), side="left") - 1
     ok = k >= 0
@@ -58,7 +59,7 @@ def early_events(rows, ses):
     first = r.groupby(["symbol", "d"])["t"].transform("min")
     r = r[first < r["open_t"] - LAST_FIRST]
     first = first[r.index]
-    r["tau"] = np.maximum(first, r["d"] + EARLIEST) + WAIT
+    r["tau"] = np.maximum(first, r["d"] + (EARLIEST if earliest is None else earliest)) + WAIT
     r = r[r["t"] <= r["tau"]]
     g = r.groupby(["symbol", "d"])
     e = g.agg(tau=("tau", "first"), n_articles=("id", "size"), lm_neg=("lm_neg", "sum"), lm_pos=("lm_pos", "sum"),
