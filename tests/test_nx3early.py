@@ -28,6 +28,16 @@ def test_early_events_tau_and_headlines_up_to_tau():
     assert (e["time_bucket"] == 0).all()
 
 
+def test_early_events_night_floor_moves_tau_back_to_the_evening():
+    rows = _rows([("A", "2024-03-04 22:30"), ("B", "2024-03-05 03:00"), ("C", "2024-03-04 18:00")])
+    day = pd.Timedelta(hours=-3)                                # 21:00 ET the evening before
+    e = E.early_events(rows, _ses(), day).set_index("symbol")
+    assert e.loc["A", "tau"] == pd.Timestamp("2024-03-04 22:31") and e.loc["B", "tau"] == pd.Timestamp("2024-03-05 03:01")
+    assert e.loc["C", "tau"] == pd.Timestamp("2024-03-04 21:01")  # a pre-night headline waits for the night open
+    d = E.early_events(rows, _ses()).set_index("symbol")        # the registered rule is unchanged
+    assert d.loc["A", "tau"] == pd.Timestamp("2024-03-05 04:01")
+
+
 def test_px_at_take_and_first_tight():
     b = pd.DataFrame({"t": pd.to_datetime(["2024-03-05 08:00", "2024-03-05 08:05"]), "c": [10.0, 11.0]})
     assert E.px_at(b, pd.Timestamp("2024-03-05 08:06")) == 11.0 and E.px_at(b, pd.Timestamp("2024-03-05 08:05")) == 10.0

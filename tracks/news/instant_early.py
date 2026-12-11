@@ -23,14 +23,15 @@ from tracks.news import nx3_study as S
 from tracks.news import nx3early_study as E
 
 POLL_S = 120
+NIGHT = pd.Timedelta(hours=3)             # the Night Session opens 21:00 ET, 3 hours before midnight
 DELAY = pd.Timedelta(minutes=16)        # free SIP bars
 
 
-def events(rows, ses, ctx, market, nd, short_ok):
+def events(rows, ses, ctx, market, nd, short_ok, earliest=None):
     """The pre-open events so far with every input but the intraday ones (universe stocks only, like NX3)."""
     if rows is None or rows.empty:
         return pd.DataFrame()
-    ev = E.early_events(rows, pd.DataFrame([ses]))
+    ev = E.early_events(rows, pd.DataFrame([ses]), earliest)
     if ev.empty:
         return ev
     ev = ev[ev["symbol"].map(lambda s: bool((ctx.get(s) or {}).get("uni")))]
@@ -43,10 +44,10 @@ def events(rows, ses, ctx, market, nd, short_ok):
     return ev
 
 
-def write(root, d, now, x, mods):
+def write(root, d, now, x, mods, night=False):
     day_s = f"{d:%Y-%m-%d}"
     p = IL.picks(x, mods) if len(x) else {m: x for m in mods}
-    rec = {"day": day_s, "as_of": str(now), "events": len(x), "preview": True,
+    rec = {"day": day_s, "as_of": str(now), "events": len(x), "preview": True, "night": night,
            "models": {m: IL._slim(v) for m, v in p.items()}}
     f = Path(root) / "live" / f"{day_s}.json"
     f.parent.mkdir(parents=True, exist_ok=True)
@@ -67,13 +68,18 @@ def run(state, minutes, api=None, clock=None, sleep=time.sleep):
     cal = api.calendar((now - pd.Timedelta(days=NX.LOOKBACK_DAYS + 10)).date(), (now + pd.Timedelta(days=10)).date())
     cal["date"] = pd.to_datetime(cal["date"])
     d = now.normalize()
+    if now.hour >= 20:                   # evening: the Night Session (from 21:00 ET, Sun-Thu) belongs to the next session
+        nxt = cal.loc[cal["date"] > d, "date"].min()
+        if pd.isna(nxt) or (nxt - d).days != 1:
+            return 3
+        d = nxt
     ses = NX.session_row(cal, d)
     if ses is None or f"{d:%Y-%m-%d}" < IL.FIRST_DAY or now >= ses["open_t"]:
         return 3
-    start = d + E.EARLIEST
-    while time.monotonic() < stop and clock() < start:
+    night_start = d - NIGHT                  # 21:00 ET the evening before: the preview (not the ledger rule) starts here
+    while time.monotonic() < stop and clock() < night_start:
         sleep(30)
-    if clock() < start:
+    if clock() < night_start:
         return 0
     day = NX.Day(root, d)
     a = api.assets()
@@ -92,6 +98,8 @@ def run(state, minutes, api=None, clock=None, sleep=time.sleep):
         if now >= ses["open_t"]:
             break
         t0 = time.monotonic()
+        night = now < d + E.EARLIEST             # before 04:00 the preview's tau floor is 21:00 the evening before
+        start = d - NIGHT if night else d + E.EARLIEST
         try:
             NX.poll(day, api, ses, now, finbert, last)
             syms = sorted(set(day.rows["symbol"]) if day.rows is not None else set())
@@ -100,14 +108,14 @@ def run(state, minutes, api=None, clock=None, sleep=time.sleep):
                 c, market = NX.stock_context(api, ask, ses["prev"], cal)
                 ctx |= c
                 day.ctx["no_ctx"] = sorted(set(day.ctx.get("no_ctx", [])) | (set(ask) - set(c)))
-            ev = events(day.rows, ses, ctx, market, nd, short_ok)
+            ev = events(day.rows, ses, ctx, market, nd, short_ok, start - d)
             end = min(now - DELAY, ses["open_t"])
             ev = ev[ev["tau"] <= end] if len(ev) else ev
             x = pd.DataFrame()
             if len(ev) and end > start:
                 bars = S.day_bars(sorted(set(ev["symbol"]) | {"SPY"}), d, start, end, api.h)
                 x = IL.with_intraday(ev, bars, market["spy_prev_c"])
-            rec = write(root, d, now, x, mods)
+            rec = write(root, d, now, x, mods, night)
             print(f"[instant-early] {now:%H:%M} events {rec['events']}, NX3 picks {len(rec['models']['NX3'])}")
         except Exception as ex:          # a bad read waits for the next poll
             print(f"[instant-early] poll failed: {type(ex).__name__}: {ex}")

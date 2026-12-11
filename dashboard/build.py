@@ -282,7 +282,8 @@ def instant_feed(st, prices=None, days=10):
                              "entry": t.get("fill") or t.get("px_tau"), "last_price": None if d in settled else px.get(t["symbol"]),
                              "net": nets.get((t["symbol"], t["side"]))})
             models[m] = rows
-        out.append({"day": d, "preview": bool(recs[d].get("preview")), "as_of": recs[d].get("as_of"), "models": models})
+        out.append({"day": d, "preview": bool(recs[d].get("preview")), "night": bool(recs[d].get("night")), "as_of": recs[d].get("as_of"),
+                    "models": models})
     return out
 
 
