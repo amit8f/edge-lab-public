@@ -684,7 +684,7 @@ function renderFeed(day) {
   const evs = [...dayEvents(day)].sort((a, b) => (b.t > a.t ? 1 : -1)).map(asModel);
   // every book keeps its chip (0 until its picks are in), grouped into tabs like the Books tab
   if ((selModel.startsWith("I:") || selModel.startsWith("B:") || selModel.startsWith("BI:")) && !extra.some(([k]) => k === selModel)) selModel = "NX3";
-  const grp = k => k.startsWith("I:") || k.startsWith("BI:") ? "instant" : k.startsWith("B:") ? "boom" : DAY_GROUP[k] || "news";
+  const grp = k => k.startsWith("I:") ? "instant" : k.startsWith("B:") || k.startsWith("BI:") ? "boom" : DAY_GROUP[k] || "news";
   if (grp(selModel) !== dayTab) {
     const first = [...MODELS.map(([k]) => k), ...extra.map(([k]) => k)].find(k => grp(k) === dayTab);
     if (first) selModel = first;
@@ -817,7 +817,7 @@ const BOOK_GROUPS = [["regular", "Regular"], ["hi", "HI"], ["instant", "INSTANT"
   ["news", "Other news tests"], ["crypto", "Crypto"], ["other", "Daily pickers & penny"], ["all", "All"]];
 function bookGroup(b) {
   const n = b.name, i = b.idea || "";
-  if (i === "INSTANT" || i === "BOOM-ALL-I") return "instant";
+  if (i === "INSTANT") return "instant";
   if (/^BOOM/.test(n) || /^BOOM/.test(i)) return "boom";
   if (/^CRY-/.test(n)) return "crypto";
   if (/HI\b|-HI|JUMP1/.test(n)) return "hi";
