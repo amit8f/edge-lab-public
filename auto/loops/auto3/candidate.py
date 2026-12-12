@@ -134,4 +134,15 @@ def fit(train):
 
 def score(model, frame):
     frame = add_gap_features(frame)
-    return model.effect(frame[INPUTS].to_numpy(float)) / model.cut
+    eff = model.effect(frame[INPUTS].to_numpy(float)) / model.cut
+    
+    # Restrict buy signals to pre-open news (mins_open <= 0)
+    # Pre-open news showed significantly higher returns (+0.34%) compared to mid-morning news (-1.03%)
+    mins_open = frame["mins_open"].to_numpy(float)
+    is_pre_open = mins_open <= 0
+    
+    # For buys (positive eff), only allow pre-open news
+    # For shorts (negative eff), allow all times (no specific restriction mentioned for shorts)
+    eff[~is_pre_open & (eff > 0)] = 0.0
+    
+    return eff
