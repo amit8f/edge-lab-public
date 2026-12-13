@@ -167,15 +167,34 @@ def mlp_learner(X, y):
 
 
 class Ensemble:
+    """Aggregates multiple NewsModel members, using separate buy/short cut thresholds."""
+
     def __init__(self, members, short_px_cut):
         self.members = members
         self.short_px_cut = short_px_cut
-        # Compute aggregate effect on the first member's real data to set the global cut
+
+        # Use the first member's real_X as reference for aggregation
         X_ref = members[0].real_X
-        agg_eff = np.mean([m.effect(X_ref) / m.scale for m in self.members], axis=0)
-        self.cut = float(np.quantile(np.abs(agg_eff), FIRE_Q))
+        # Normalized effects from each member
+        norm_eff = np.mean([m.effect(X_ref) / m.scale for m in self.members], axis=0)
+
+        # Separate quantiles for positive (buy) and negative (short) effects
+        pos = norm_eff[norm_eff > 0]
+        neg = -norm_eff[norm_eff < 0]  # take absolute values
+
+        # Guard against empty sets
+        if pos.size == 0:
+            self.buy_cut = 1.0
+        else:
+            self.buy_cut = float(np.quantile(pos, FIRE_Q))
+
+        if neg.size == 0:
+            self.short_cut = 1.0
+        else:
+            self.short_cut = float(np.quantile(neg, FIRE_Q))
 
     def effect(self, X):
+        """Mean normalized effect across members."""
         return np.mean([m.effect(X) / m.scale for m in self.members], axis=0)
 
 
@@ -190,16 +209,23 @@ def fit(train):
 
 def score(model, frame):
     frame = add_gap_features(frame)
-    eff = model.effect(frame[INPUTS].to_numpy(float)) / model.cut
+    raw_eff = model.effect(frame[INPUTS].to_numpy(float))
+
+    # Scale using separate buy/short cuts
+    scaled_eff = np.where(
+        raw_eff > 0,
+        raw_eff / model.buy_cut,
+        raw_eff / model.short_cut,
+    )
 
     # Restrict buy signals to pre‑open news (mins_open <= 0)
     mins_open = frame["mins_open"].to_numpy(float)
     is_pre_open = mins_open <= 0
-    eff[~is_pre_open & (eff > 0)] = 0.0
+    scaled_eff[~is_pre_open & (scaled_eff > 0)] = 0.0
 
     # Restrict short signals to cheap stocks (log_px <= median log_px from training)
     log_px = frame["log_px"].to_numpy(float)
     is_cheap = log_px <= model.short_px_cut
-    eff[(eff < 0) & (~is_cheap)] = 0.0
+    scaled_eff[(scaled_eff < 0) & (~is_cheap)] = 0.0
 
-    return eff
+    return scaled_eff
