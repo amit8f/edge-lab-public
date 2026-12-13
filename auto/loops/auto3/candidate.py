@@ -18,14 +18,14 @@ def add_gap_features(df):
     entry = out["entry"].to_numpy(float)
     prev_ac = out["prev_ac"].to_numpy(float)
     vol20 = out["vol20"].to_numpy(float)
-    
+
     with np.errstate(divide="ignore", invalid="ignore"):
         gap = (entry / prev_ac) - 1.0
         gap_vol = gap / vol20
-    
+
     gap[~np.isfinite(gap)] = 0.0
     gap_vol[~np.isfinite(gap_vol)] = 0.0
-    
+
     out["gap"] = gap
     out["gap_vol"] = gap_vol
     return out
@@ -58,7 +58,10 @@ class NewsModel:
         pl, re = t[t["kind"] == "placebo"], t[t["kind"] == "real"]
         self.base = learner(pl[BASE].to_numpy(float), pl["z"].to_numpy(float))
         X = re[INPUTS].to_numpy(float)
-        self.news = learner(X, re["z"].to_numpy(float) - self.base.predict(re[BASE].to_numpy(float)))
+        self.news = learner(
+            X,
+            re["z"].to_numpy(float) - self.base.predict(re[BASE].to_numpy(float))
+        )
         eff = self.effect(X)
         self.real_X = X
         self.eff_std = float(np.std(eff))
@@ -73,17 +76,40 @@ class NewsModel:
 
 def xgb_learner(X, y):
     import xgboost as xgb
-    return xgb.XGBRegressor(n_estimators=400, max_depth=4, learning_rate=0.05, subsample=0.8, colsample_bytree=0.8,
-                            min_child_weight=50, objective="reg:pseudohubererror", huber_slope=1.0, tree_method="hist",
-                            random_state=20261024, n_jobs=4).fit(X, y)
+    return xgb.XGBRegressor(
+        n_estimators=400,
+        max_depth=4,
+        learning_rate=0.05,
+        subsample=0.8,
+        colsample_bytree=0.8,
+        min_child_weight=50,
+        objective="reg:pseudohubererror",
+        huber_slope=1.0,
+        tree_method="hist",
+        random_state=20261024,
+        n_jobs=4,
+    ).fit(X, y)
 
 
 def lgbm_learner(X, y):
     import lightgbm as lgb
-    return lgb.LGBMRegressor(n_estimators=400, num_leaves=15, max_depth=4, learning_rate=0.05, subsample=0.8,
-                             subsample_freq=1, colsample_bytree=0.8, min_child_samples=50, objective="huber",
-                             alpha=1.0, random_state=20261024, deterministic=True, force_col_wise=True,
-                             verbose=-1, n_jobs=4).fit(X, y)
+    return lgb.LGBMRegressor(
+        n_estimators=400,
+        num_leaves=15,
+        max_depth=4,
+        learning_rate=0.05,
+        subsample=0.8,
+        subsample_freq=1,
+        colsample_bytree=0.8,
+        min_child_samples=50,
+        objective="huber",
+        alpha=1.0,
+        random_state=20261024,
+        deterministic=True,
+        force_col_wise=True,
+        verbose=-1,
+        n_jobs=4,
+    ).fit(X, y)
 
 
 def lin_learner(X, y):
@@ -91,17 +117,30 @@ def lin_learner(X, y):
     from sklearn.linear_model import HuberRegressor
     from sklearn.pipeline import make_pipeline
     from sklearn.preprocessing import StandardScaler
-    return make_pipeline(SimpleImputer(strategy="median", add_indicator=True), StandardScaler(),
-                         HuberRegressor(epsilon=1.35, alpha=1e-4, max_iter=200)).fit(X, y)
+
+    return make_pipeline(
+        SimpleImputer(strategy="median", add_indicator=True),
+        StandardScaler(),
+        HuberRegressor(epsilon=1.35, alpha=1e-4, max_iter=200),
+    ).fit(X, y)
 
 
 def rf_learner(X, y):
     from sklearn.ensemble import RandomForestRegressor
     from sklearn.impute import SimpleImputer
     from sklearn.pipeline import make_pipeline
-    return make_pipeline(SimpleImputer(strategy="median"),
-                         RandomForestRegressor(n_estimators=100, max_features=0.33, min_samples_leaf=200,
-                                               max_samples=0.3, n_jobs=4, random_state=20261024)).fit(X, y)
+
+    return make_pipeline(
+        SimpleImputer(strategy="median"),
+        RandomForestRegressor(
+            n_estimators=100,
+            max_features=0.33,
+            min_samples_leaf=200,
+            max_samples=0.3,
+            n_jobs=4,
+            random_state=20261024,
+        ),
+    ).fit(X, y)
 
 
 def mlp_learner(X, y):
@@ -109,15 +148,28 @@ def mlp_learner(X, y):
     from sklearn.neural_network import MLPRegressor
     from sklearn.pipeline import make_pipeline
     from sklearn.preprocessing import StandardScaler
-    return make_pipeline(SimpleImputer(strategy="median", add_indicator=True), StandardScaler(),
-                         MLPRegressor(hidden_layer_sizes=(64, 32), alpha=1e-3, batch_size=1024, learning_rate_init=1e-3,
-                                      max_iter=30, early_stopping=True, validation_fraction=0.1, n_iter_no_change=5,
-                                      random_state=20261024)).fit(X, y)
+
+    return make_pipeline(
+        SimpleImputer(strategy="median", add_indicator=True),
+        StandardScaler(),
+        MLPRegressor(
+            hidden_layer_sizes=(64, 32),
+            alpha=1e-3,
+            batch_size=1024,
+            learning_rate_init=1e-3,
+            max_iter=30,
+            early_stopping=True,
+            validation_fraction=0.1,
+            n_iter_no_change=5,
+            random_state=20261024,
+        ),
+    ).fit(X, y)
 
 
 class Ensemble:
-    def __init__(self, members):
+    def __init__(self, members, short_px_cut):
         self.members = members
+        self.short_px_cut = short_px_cut
         # Compute aggregate effect on the first member's real data to set the global cut
         X_ref = members[0].real_X
         agg_eff = np.mean([m.effect(X_ref) / m.scale for m in self.members], axis=0)
@@ -129,20 +181,25 @@ class Ensemble:
 
 def fit(train):
     train = add_gap_features(train)
-    return Ensemble([NewsModel(train, f) for f in (xgb_learner, lgbm_learner, lin_learner, rf_learner, mlp_learner)])
+    # Global median of log price for cheap‑stock short filter
+    short_px_cut = float(train["log_px"].median())
+    learners = (xgb_learner, lgbm_learner, lin_learner, rf_learner, mlp_learner)
+    members = [NewsModel(train, f) for f in learners]
+    return Ensemble(members, short_px_cut)
 
 
 def score(model, frame):
     frame = add_gap_features(frame)
     eff = model.effect(frame[INPUTS].to_numpy(float)) / model.cut
-    
-    # Restrict buy signals to pre-open news (mins_open <= 0)
-    # Pre-open news showed significantly higher returns (+0.34%) compared to mid-morning news (-1.03%)
+
+    # Restrict buy signals to pre‑open news (mins_open <= 0)
     mins_open = frame["mins_open"].to_numpy(float)
     is_pre_open = mins_open <= 0
-    
-    # For buys (positive eff), only allow pre-open news
-    # For shorts (negative eff), allow all times (no specific restriction mentioned for shorts)
     eff[~is_pre_open & (eff > 0)] = 0.0
-    
+
+    # Restrict short signals to cheap stocks (log_px <= median log_px from training)
+    log_px = frame["log_px"].to_numpy(float)
+    is_cheap = log_px <= model.short_px_cut
+    eff[(eff < 0) & (~is_cheap)] = 0.0
+
     return eff
