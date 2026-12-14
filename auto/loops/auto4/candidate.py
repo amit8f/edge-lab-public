@@ -1,30 +1,35 @@
-"""AUTO4 start: NXM-LGBM as frozen (NX3's design with LightGBM; plain firing line, 3 buys and 3 shorts a day)."""
+"""AUTO4 updated: added log_vol20 and pre_open × entry_jump interaction; tighter label clipping."""
 import numpy as np
 
 # ----- Feature definitions -----
 INPUTS = [
     "n_articles", "lm_neg", "lm_pos", "lm_net", "fb_pos", "fb_neg", "fb_max_neg", "fb_max_pos", "fb_neu",
     "head_len", "f_earnings", "f_guidance", "f_analyst_up", "f_analyst_down", "f_offering", "f_merger", "f_fda",
-    "f_contract", "f_legal", "f_bankruptcy", "f_dividend", "f_executive", "time_bucket", "pre_open",  # new flag
+    "f_contract", "f_legal", "f_bankruptcy", "f_dividend", "f_executive", "time_bucket", "pre_open",
     "novelty", "r1", "r5",
-    "r20", "vol20", "log_dv", "log_px", "spy_r1", "spy_r5", "mins_open", "r_open", "r_react", "rv30", "spy_open",
+    "r20", "vol20", "log_vol20", "log_dv", "log_px", "spy_r1", "spy_r5", "mins_open", "r_open", "r_react",
+    "rv30", "spy_open",
     "entry_jump",          # gap between entry price and previous adjusted close
     "entry_jump_vol",      # gap scaled by 20‑day volatility
     "entry_jump_abs",      # absolute gap
     "entry_jump_vol_abs",  # absolute gap scaled by volatility
+    "pre_open_entry_jump", # interaction of pre‑open flag with entry jump
     "neglect_interaction"  # r_react * r20 interaction for neglect effect
 ]
 # News‑specific inputs (zeroed for the no‑news baseline)
-NEWS = INPUTS[:23] + ["entry_jump", "entry_jump_vol", "entry_jump_abs", "entry_jump_vol_abs", "neglect_interaction"]
+NEWS = INPUTS[:23] + [
+    "entry_jump", "entry_jump_vol", "entry_jump_abs", "entry_jump_vol_abs",
+    "pre_open_entry_jump", "neglect_interaction"
+]
 # Baseline inputs (no news features, unchanged) – now include time‑of‑day signals
 BASE = [
-    "r1", "r5", "r20", "vol20", "log_dv", "log_px", "spy_r1", "spy_r5",
+    "r1", "r5", "r20", "vol20", "log_vol20", "log_dv", "log_px", "spy_r1", "spy_r5",
     "mins_open", "r_open", "r_react", "rv30", "spy_open",
-    "time_bucket", "novelty", "pre_open",   # added to capture daily drift without news
+    "time_bucket", "novelty", "pre_open",
 ]
 
 # Stricter firing threshold: only top 10% absolute effects trigger trades
-FIRE_Q, Z_CLIP, HOLD_SCALE = 0.90, 5.0, 1.5 ** 0.5
+FIRE_Q, Z_CLIP, HOLD_SCALE = 0.90, 3.0, 1.5 ** 0.5
 
 
 def zlabel(f):
@@ -88,6 +93,7 @@ def lgbm_learner(X, y):
 def _add_features(df):
     """Add derived features to dataframe."""
     df = df.copy()
+    # entry jump relative to previous adjusted close
     df["entry_jump"] = df["entry"] / df["prev_ac"] - 1.0
     df["entry_jump_vol"] = df["entry_jump"] / (df["vol20"] + 1e-9)
     df["entry_jump_abs"] = np.abs(df["entry_jump"])
@@ -96,16 +102,20 @@ def _add_features(df):
     df["neglect_interaction"] = df["r_react"] * df["r20"]
     # Pre‑open flag: news released before market open (within first 30 minutes)
     df["pre_open"] = (df["mins_open"] < 30).astype(float)
+    # Interaction of pre‑open with entry jump
+    df["pre_open_entry_jump"] = df["pre_open"] * df["entry_jump"]
+    # Log‑scaled volatility
+    df["log_vol20"] = np.log1p(df["vol20"])
     return df
 
 
 def fit(train):
-    # add gap features used only by the news model
+    # add gap and interaction features used only by the news model
     train = _add_features(train)
     return NewsModel(train, lgbm_learner)
 
 
 def score(model, frame):
-    # compute the same gap features for scoring data
+    # compute the same derived features for scoring data
     frame = _add_features(frame)
     return model.effect(frame[INPUTS].to_numpy(float)) / model.cut
