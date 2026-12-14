@@ -1,4 +1,4 @@
-"""AUTO4 updated: added log_vol20 and pre_open × entry_jump interaction; tighter label clipping."""
+"""AUTO4 updated: added log_vol20, pre_open × entry_jump interaction, and asymmetric scaling thresholds."""
 import numpy as np
 
 # ----- Feature definitions -----
@@ -49,24 +49,41 @@ def no_news(X):
 
 
 class NewsModel:
-    """NX3's design: a baseline fitted on placebo (no-news) events, a news model on real events' label minus the
+    """NX3's design: a baseline fitted on placebo (no‑news) events, a news model on real events' label minus the
     baseline; effect = news(x) - news(x with the news inputs at 0); fires at the training 90th percentile."""
 
     def __init__(self, train, learner):
         z = zlabel(train)
         t = train.assign(z=z)[np.isfinite(z)]
         pl, re = t[t["kind"] == "placebo"], t[t["kind"] == "real"]
+        # baseline on placebo
         self.base = learner(pl[BASE].to_numpy(float), pl["z"].to_numpy(float))
+        # news model on residuals
         X = re[INPUTS].to_numpy(float)
-        self.news = learner(
-            X,
-            re["z"].to_numpy(float) - self.base.predict(re[BASE].to_numpy(float))
-        )
-        self.cut = float(np.quantile(np.abs(self.effect(X)), FIRE_Q))
+        residual = re["z"].to_numpy(float) - self.base.predict(re[BASE].to_numpy(float))
+        self.news = learner(X, residual)
+
+        # asymmetric scaling thresholds
+        eff = self.effect(X)  # signed effects on training real data
+        pos = eff[eff > 0]
+        neg = -eff[eff < 0]   # absolute values of negative effects
+        # fallback to 1.0 if no examples of a side (should not happen)
+        self.pos_cut = float(np.quantile(np.abs(pos), FIRE_Q)) if pos.size else 1.0
+        self.neg_cut = float(np.quantile(np.abs(neg), FIRE_Q)) if neg.size else 1.0
+
         self.real_X = X
 
     def effect(self, X):
+        """Raw effect (signed) of news on a set of inputs."""
         return self.news.predict(X) - self.news.predict(no_news(X))
+
+    def scaled_effect(self, X):
+        """Scale positive and negative effects with separate thresholds."""
+        raw = self.effect(X)
+        # avoid division by zero
+        pos_scale = self.pos_cut if self.pos_cut != 0 else 1.0
+        neg_scale = self.neg_cut if self.neg_cut != 0 else 1.0
+        return np.where(raw >= 0, raw / pos_scale, raw / neg_scale)
 
 
 def lgbm_learner(X, y):
@@ -118,4 +135,4 @@ def fit(train):
 def score(model, frame):
     # compute the same derived features for scoring data
     frame = _add_features(frame)
-    return model.effect(frame[INPUTS].to_numpy(float)) / model.cut
+    return model.scaled_effect(frame[INPUTS].to_numpy(float))
