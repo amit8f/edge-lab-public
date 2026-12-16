@@ -24,3 +24,11 @@ the news-implied move minus the gap.
 
 **Prediction (written first).** Our own hint and NX3's design (it sees the open move as an input) point to
 continuation, not to "priced in". P(|t| >= 2) about 0.35.
+
+## Clarification 2026-12-16 (before the run; how the data is put together)
+
+The fired trades come from `research/results/NX3/NX3_fired_trades.csv` (NX3's walk-forward, every fired event with
+its side and net after costs). Each is matched to the stock's first real event that day in NX3's event table for its
+time, entry and previous close, then capped at the first 3 buys and 3 shorts a day by time. The previous close used is
+the adjusted one (`prev_ac`), which is on the same price basis as `entry`; the raw close would be wrong across splits.
+Code: `tracks/news/gap1_study.py`, stage `gap1` of nx3-study.yml.
