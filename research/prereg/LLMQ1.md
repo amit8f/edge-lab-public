@@ -61,3 +61,9 @@ is the sum of that day's trade returns after costs (equal $500 trades), 0 on a t
 draws as many longs (from the day's events) and shorts (from its liquid events) as the book took, 200 draws averaged.
 (5) The exploratory "added to NX3's inputs" run is left for a later registration if the primary passes. Code:
 `tracks/news/llmq1_study.py`, workflow `llmq1` (items, answer in 12 resumable shards, test).
+
+**Note 2026-12-16 (before any answer is used).** The items stage found 163,470 pre-open events with a headline
+(2022: 40,809; 2023: 42,907; 2024: 43,919; 2025 to Sep: 35,835), not the ~30,000 the registration guessed. A 5-item
+smoke run measured roughly 15 seconds per event per machine, so all of them take about 680 machine-hours. Nothing in
+the design changes; the answering runs at weekends (12 machines, a self-restarting chain) so it doesn't hold up the
+live trading jobs, and the test waits until every event is answered.
