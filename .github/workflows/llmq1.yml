@@ -1,0 +1,239 @@
+# LLMQ1 (research/prereg/LLMQ1.md, tracks/news/llmq1_study.py): Llama 3.1 8B (local, CPU) answers 20 fixed
+# questions about each NX3 pre-open event's first headline; ridge on the answers trades a 3+3 book.
+# Run stage=items once (needs NX1's and NX3's caches; headline text stays in the Actions cache), then stage=answer
+# until every shard reports 0 left (12 parallel shards, resumable; answers, numbers only, go to the llmq1-answers
+# branch), then stage=test once (one look; the result is committed to the branch that ran it).
+name: llmq1
+
+on:
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: "items, answer or test"
+        required: true
+        default: answer
+      limit:
+        description: "answer: at most this many items per shard (empty = as many as time allows)"
+        required: false
+        default: ""
+
+concurrency:
+  group: llmq1
+  cancel-in-progress: false
+
+permissions: {}
+
+env:
+  MODEL_URL: https://huggingface.co/bartowski/Meta-Llama-3.1-8B-Instruct-GGUF/resolve/main/Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf
+
+jobs:
+  items:
+    if: inputs.stage == 'items'
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7  # v10.2.0
+        with:
+          version: "0.13.0"
+          enable-cache: true
+          cache-dependency-glob: requirements.txt
+
+      - name: Python and packages
+        run: |
+          uv python install 3.12.10
+          uv venv --python 3.12.10 .venv
+          uv pip install --python .venv/bin/python -r requirements.txt
+
+      - name: Restore NX1's cache
+        uses: actions/cache/restore@v4
+        with:
+          path: cache/nx1
+          key: nx1-v1-none
+          restore-keys: nx1-v1-
+          fail-on-cache-miss: true
+
+      - name: Bring back the old headline months from the encrypted backup if the cache lost them
+        env:
+          EVIDENCE_TOKEN: ${{ secrets.EVIDENCE_TOKEN }}
+          ALPACA_API_SECRET_KEY: ${{ secrets.ALPACA_API_SECRET_KEY }}
+        run: bash deploy/news_restore.sh cache/nx1/g1/news
+
+      - name: Restore NX3's cache
+        uses: actions/cache/restore@v4
+        with:
+          path: cache/nx1/nx3
+          key: nx3-v1-none
+          restore-keys: nx3-v1-
+          fail-on-cache-miss: true
+
+      - name: Build the items
+        env:
+          ALPACA_API_KEY_ID: ${{ secrets.ALPACA_API_KEY_ID }}
+          ALPACA_API_SECRET_KEY: ${{ secrets.ALPACA_API_SECRET_KEY }}
+        run: PYTHONPATH=. .venv/bin/python -u -m tracks.news.llmq1_study --stage items --cache cache/nx1 --state cache/llmq1
+
+      - name: Save the items
+        uses: actions/cache/save@v4
+        with:
+          path: cache/llmq1
+          key: llmq1-items-v1-${{ github.run_id }}
+
+  answer:
+    if: inputs.stage == 'answer'
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7  # v10.2.0
+        with:
+          version: "0.13.0"
+          enable-cache: true
+          cache-dependency-glob: requirements.txt
+
+      - name: Python and packages (llama.cpp's CPU build)
+        run: |
+          uv python install 3.12.10
+          uv venv --python 3.12.10 .venv
+          uv pip install --python .venv/bin/python -r requirements.txt
+          uv pip install --python .venv/bin/python --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu \
+            --index-strategy unsafe-best-match llama-cpp-python==0.3.16
+
+      - name: Restore the items
+        uses: actions/cache/restore@v4
+        with:
+          path: cache/llmq1
+          key: llmq1-items-v1-none
+          restore-keys: llmq1-items-v1-
+          fail-on-cache-miss: true
+
+      - name: Fetch this shard's earlier answers
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p ans && cd ans && git init -q && git remote add origin "https://github.com/${GITHUB_REPOSITORY}"
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          if git -c "http.extraheader=$auth" fetch -q origin llmq1-answers 2>/dev/null; then
+            git checkout -q -B llmq1-answers FETCH_HEAD
+          else
+            git checkout -q --orphan llmq1-answers
+          fi
+          ls -la
+
+      - name: Download the model
+        run: |
+          curl -sSfL --retry 4 -o model.gguf "$MODEL_URL"
+          sha256sum model.gguf
+
+      - name: Answer
+        env:
+          SHARD: ${{ matrix.shard }}
+          LIMIT: ${{ inputs.limit }}
+        run: |
+          PYTHONPATH=. .venv/bin/python -u -m tracks.news.llmq1_study --stage answer --state cache/llmq1 --answers ans \
+            --shard "$SHARD" --model model.gguf --budget-min 300 ${LIMIT:+--limit "$LIMIT"}
+
+      - name: Push the answers (numbers only) to the llmq1-answers branch
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHARD: ${{ matrix.shard }}
+        run: |
+          cd ans
+          [ -f "answers_${SHARD}.parquet" ] || { echo "No answers"; exit 0; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "answers_${SHARD}.parquet"
+          git diff --cached --quiet && { echo "Nothing new"; exit 0; }
+          git commit -q -m "LLMQ1 answers shard ${SHARD} (run ${GITHUB_RUN_ID})"
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          for i in 1 2 3 4 5 6; do
+            git -c "http.extraheader=$auth" push -q origin HEAD:llmq1-answers && exit 0
+            sleep $((RANDOM % 20 + 5))
+            git -c "http.extraheader=$auth" fetch -q origin llmq1-answers && git rebase -q FETCH_HEAD
+          done
+          exit 1
+
+  test:
+    if: inputs.stage == 'test'
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7  # v10.2.0
+        with:
+          version: "0.13.0"
+          enable-cache: true
+          cache-dependency-glob: requirements.txt
+
+      - name: Python and packages
+        run: |
+          uv python install 3.12.10
+          uv venv --python 3.12.10 .venv
+          uv pip install --python .venv/bin/python -r requirements.txt
+
+      - name: Restore NX1's cache
+        uses: actions/cache/restore@v4
+        with:
+          path: cache/nx1
+          key: nx1-v1-none
+          restore-keys: nx1-v1-
+          fail-on-cache-miss: true
+
+      - name: Restore NX3's cache
+        uses: actions/cache/restore@v4
+        with:
+          path: cache/nx1/nx3
+          key: nx3-v1-none
+          restore-keys: nx3-v1-
+          fail-on-cache-miss: true
+
+      - name: Fetch the answers
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p ans && cd ans && git init -q && git remote add origin "https://github.com/${GITHUB_REPOSITORY}"
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          git -c "http.extraheader=$auth" fetch -q origin llmq1-answers && git checkout -q FETCH_HEAD && ls -la
+
+      - name: Test (one look)
+        run: PYTHONPATH=. .venv/bin/python -u -m tracks.news.llmq1_study --stage test --cache cache/nx1 --answers ans --out research/results/LLMQ1
+
+      - name: Commit the result to this branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research/results/LLMQ1
+          git diff --cached --quiet && { echo "Nothing new"; exit 0; }
+          git commit -q -m "LLMQ1 result (run ${{ github.run_id }})"
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          git -c "http.extraheader=$auth" pull -q --rebase origin "${GITHUB_REF_NAME}"
+          git -c "http.extraheader=$auth" push -q origin "HEAD:${GITHUB_REF_NAME}"
