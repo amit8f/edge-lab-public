@@ -1,12 +1,11 @@
-"""AUTO2 start: NX3-HI as frozen (NX3's XGBoost news model; trade at confidence |e|/cut >= 1.5, 3 buys and 3
-shorts a day). The harness trades score >= 1 / <= -1, so score = e / (1.5 * cut)."""
 import numpy as np
 
 INPUTS = ["n_articles", "lm_neg", "lm_pos", "lm_net", "fb_pos", "fb_neg", "fb_max_neg", "fb_max_pos", "fb_neu",
           "head_len", "f_earnings", "f_guidance", "f_analyst_up", "f_analyst_down", "f_offering", "f_merger", "f_fda",
           "f_contract", "f_legal", "f_bankruptcy", "f_dividend", "f_executive", "time_bucket", "novelty", "r1", "r5",
           "r20", "vol20", "log_dv", "log_px", "spy_r1", "spy_r5", "mins_open", "r_open", "r_react", "rv30", "spy_open"]
-NEWS = INPUTS[:23]                       # set to 0 for the "no news" twin of an event
+INPUTS += ["jump", "jump_vol"]
+NEWS = INPUTS[:23] + ["jump", "jump_vol"]
 BASE = ["r1", "r5", "r20", "vol20", "log_dv", "log_px", "spy_r1", "spy_r5", "mins_open", "r_open", "r_react", "rv30",
         "spy_open"]
 FIRE_Q, Z_CLIP, HOLD_SCALE = 0.90, 6.0, 1.5 ** 0.5
@@ -28,10 +27,17 @@ def no_news(X):
     return X0
 
 
-class NewsModel:
-    """NX3's design: a baseline fitted on placebo (no-news) events, a news model on real events' label minus the
-    baseline; effect = news(x) - news(x with the news inputs at 0); fires at the training 90th percentile."""
+def add_features(f):
+    f = f.copy()
+    e, p, v = f["entry"].to_numpy(float), f["prev_ac"].to_numpy(float), f["vol20"].to_numpy(float)
+    j = np.divide(e, p, out=np.ones_like(e), where=p != 0) - 1.0
+    jv = np.divide(j, v, out=np.zeros_like(j), where=v > 0)
+    j[~np.isfinite(j)], jv[~np.isfinite(jv)] = 0, 0
+    f["jump"], f["jump_vol"] = j, jv
+    return f
 
+
+class NewsModel:
     def __init__(self, train, learner):
         z = zlabel(train)
         t = train.assign(z=z)[np.isfinite(z)]
@@ -57,8 +63,8 @@ BAR = 1.5
 
 
 def fit(train):
-    return NewsModel(train, xgb_learner)
+    return NewsModel(add_features(train), xgb_learner)
 
 
 def score(model, frame):
-    return model.effect(frame[INPUTS].to_numpy(float)) / (BAR * model.cut)
+    return model.effect(add_features(frame)[INPUTS].to_numpy(float)) / (BAR * model.cut)
