@@ -45,3 +45,19 @@ answers made live by the same model each morning. Verdict at 100 trades.
 **Prediction (written first).** Headlines carry less than full articles and our book is not small-cap heavy as theirs
 is, so the gain is smaller; P(pass) about 0.2. Cost: about 30,000 events times ~10 seconds on CPU, spread over
 parallel Actions jobs.
+
+**Clarification 2026-12-16 (written before any answer exists).** Details the registration left open, fixed here.
+(1) Pre-open events are NX3's real events with decision time at or before the open (`mins_open <= 0`); the first
+headline is the earliest headline NX3 counts for the event (its 3-day repeat rule applied) after the previous close.
+Ticker and company name become "the company". (2) The prompt is Llama 3.1's chat format: a fixed system line, then
+one user turn with the headline and all 20 questions, then "Answer question i with Yes or No." and the assistant
+header; the answer to question i is P(yes) = the softmax of the "Yes" and "No" next-token scores. The headline and
+questions part is computed once per event and reused for the 20 endings. Build: llama-cpp-python 0.3.16 (CPU), file
+`Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf` from bartowski's Hugging Face repo; its SHA-256 is stored with every answer
+and the test refuses mixed files. (3) All pre-open events share one decision time, so the book's 3 longs and 3 shorts
+are the highest and lowest predictions past the +-0.5% line (ties by symbol). "Easy to borrow" uses the stand-in
+SHORT-FIX used, since the history has no borrow data: 20-day dollar volume >= $20M and price >= $5. (4) Daily net P&L
+is the sum of that day's trade returns after costs (equal $500 trades), 0 on a test day with no trade; the control
+draws as many longs (from the day's events) and shorts (from its liquid events) as the book took, 200 draws averaged.
+(5) The exploratory "added to NX3's inputs" run is left for a later registration if the primary passes. Code:
+`tracks/news/llmq1_study.py`, workflow `llmq1` (items, answer in 12 resumable shards, test).
