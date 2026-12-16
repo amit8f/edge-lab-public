@@ -27,3 +27,14 @@ dashboard (log only), verdict at 4 weeks and 30 trades vs NX3 (Plan v3).
 
 **Prediction (written first).** XGBoost already sees the flags, so most of this is there; the new part is how a type's
 reaction drifts over time. P(pass) about 0.2.
+
+**Clarification 2026-12-16 (written before the run).** Details the registration left open, fixed here before any
+number exists. (1) A flag counts when its column `f_<flag>` is above 0; "exit before d" is the event's exit session
+`next` before d. (2) `cat_n` for an event with flags is the sum of the per-flag counts (an event with two of the
+flags counts once for each); with no flag it is the count of all real events. (3) The no-news copy x0 that NX3 uses
+for e = N(x) - N(x0) gets the no-flag values (all real events' mean and count), as its flags are 0. The inputs go
+into the news model only, not the placebo baseline. (4) "Daily net P&L" of a book is the sum of that day's trade
+returns after costs (equal size per trade), 0 on a test day where it makes no trade; the primary test runs over
+every test day (days with real events, 2019-01 to 2025-09). "Own net mean > 0" is NX3+EVCAT's daily P&L mean.
+(5) NX3-HI's bar in the exploratory row is 1.5. The run is `nx3-study` stage `evcat1`
+(`tracks/news/evcat1_study.py`).
