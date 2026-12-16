@@ -63,3 +63,14 @@ llama-3.3-70b-versatile return 404; Google: gemini-2.5-flash-lite), so AUTO2-4 s
 "out of quota". `auto/agent.py` now tries gpt-oss-120b, qwen3.8-27b and gpt-oss-20b on Groq, then gemini-3-flash-preview,
 gemini-3.5-flash-lite and gemini-2.5-flash. Only the model that writes the proposal changes; the frozen harness scores
 every trial as before. The same file serves AUTO1.
+
+## Clarification 2026-12-16 (proposer only; no change to the harness, score, keep rule or checks)
+
+Groq's free tier fell to 100 requests a day per model around 2026-12-14; on the night of 12-15 AUTO2 ran 6 of its 15
+trials before every model was out of quota. From 2026-12-16 `auto/agent.py` asks Gemini first and Groq second. About
+a quarter of trials so far crashed on code errors, so each proposal now first runs `auto/smoke.py` in the sandbox
+(fit on a 20% sample of 2018-2019 events, score the first 40 trading days of 2020, the harness's shape and look-ahead
+checks; it prints only "ok" or the error, never a score). On a crash the agent gets the error and up to 2 tries to fix
+it (`auto.agent --repair`). Whatever comes out is scored by the frozen harness2 and logged as one trial, as before;
+repairs are not extra trials. The trial runner moved into `auto/trials.sh` (same steps). This was written after
+seeing the tuning scores (2020-2022) of ~190 trials per loop and before any 2023 check.

@@ -1,6 +1,7 @@
 # AUTO2-AUTO4 (research/prereg/AUTO2.md): self-improving loops for NX3-HI (auto2), the Ensemble (auto3) and LightGBM
 # (auto4), each on its own branch named after it. Same rules as AUTO1: an AI proposes one change to the loop's
-# candidate.py, the frozen harness2 scores it offline (no secrets, no network), keep if +0.05 Sharpe. Live models never
+# candidate.py (Gemini first, then Groq; a smoke run + up to 2 repairs since 2026-12-16), the frozen harness2 scores it
+# offline (no secrets, no network), keep if +0.05 Sharpe. Live models never
 # import auto/. check (2023) and test (2024-01..2025-09) are run once per loop, by hand.
 name: auto-models
 
@@ -104,6 +105,9 @@ jobs:
           # The loop branches keep their own old copy of auto/agent.py (the free-model caller, not the scorer).
           # Use main's copy so model-list fixes (PR #240) reach the loops; it stays unstaged and is never committed.
           git show "$GITHUB_SHA":auto/agent.py > auto/agent.py
+          # 2026-12-16 (AUTO2.md Clarification): the smoke test + repair step and the shared trial runner, also from main.
+          git show "$GITHUB_SHA":auto/smoke.py > auto/smoke.py
+          git show "$GITHUB_SHA":auto/trials.sh > auto/trials.sh && chmod +x auto/trials.sh
 
       - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7  # v10.2.0
         if: steps.want.outputs.go == '1'
@@ -154,30 +158,12 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           N: ${{ inputs.trials || '15' }}
           L: ${{ matrix.loop }}
+          HARNESS: auto.harness2
+          DECIDE: auto.decide
+          PROGRAM: auto/program2.md
         run: |
-          T="research/results/${L^^}/trials.jsonl"
-          C="auto/loops/$L/candidate.py"
-          LIMIT=$([ "$L" = auto3 ] && echo 1800 || echo 900)
-          mkdir -p "$(dirname "$T")"
-          sandbox() {   # the candidate runs with no secrets and no network
-            sudo unshare -n -- sudo -u "$USER" env -i PATH="$PATH" HOME="$HOME" PYTHONPATH=. \
-              timeout "$LIMIT" .venv/bin/python -m auto.harness2 --stage tune --loop "$L" --events cache/auto2/events.parquet --candidate "$1"
-          }
-          for i in $(seq 1 "$N"); do
-            done_n=$( [ -f "$T" ] && wc -l < "$T" || echo 0 )
-            [ "$done_n" -ge "$MAX_TRIALS" ] && { echo "$L reached $MAX_TRIALS trials; run stage check"; break; }
-            if [ "$done_n" -eq 0 ]; then
-              cp "auto/loops/$L/start.py" /tmp/new.py && echo '{"idea": "starting recipe (the frozen model)"}' > /tmp/idea.json
-            else
-              PYTHONPATH=. .venv/bin/python -m auto.agent --program auto/program2.md --candidate "$C" --trials "$T" --out /tmp/new.py > /tmp/idea.json || { echo "agent failed (quota?)"; break; }
-            fi
-            sandbox /tmp/new.py > /tmp/score.json 2>/tmp/err.txt || true
-            [ -s /tmp/score.json ] || tail -c 300 /tmp/err.txt | tr '\n' ' ' > /tmp/score.json
-            PYTHONPATH=. .venv/bin/python -m auto.decide --new /tmp/new.py --idea-json /tmp/idea.json --score-json /tmp/score.json --candidate "$C" --trials "$T"
-            git add "$T" "$C" && git commit -q -m "${L^^} trial $done_n" || true
-            [ $((i % 5)) -eq 0 ] && git push -q origin "$L" || true
-          done
-          git push -q origin "$L"
+          export LIMIT=$([ "$L" = auto3 ] && echo 1800 || echo 900)
+          auto/trials.sh
 
       - name: Check or test (once each, by hand)
         if: steps.want.outputs.go == '1' && (inputs.stage == 'check' || inputs.stage == 'test')
