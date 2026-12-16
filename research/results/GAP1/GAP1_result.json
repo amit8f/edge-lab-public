@@ -1,0 +1,119 @@
+{
+ "rule": "GAP1 primary: 2023-01..2025-09 top minus bottom gap_with tercile mean net per trade, day bootstrap |t| >= 2 (two-sided)",
+ "cut_points_2019_2022": {
+  "bottom_max": 0.0172475888666379,
+  "top_min": 0.0707390940872471
+ },
+ "trades_2019_2022": 4370,
+ "trades_test": 3521,
+ "test_days": 683,
+ "primary": {
+  "top_minus_bottom": -0.0010668371377122172,
+  "se": 0.004531389798206373,
+  "t": -0.23543265647428868,
+  "pass": false,
+  "direction": "priced in (moves with the bet do worse)"
+ },
+ "test_terciles": {
+  "bottom": {
+   "trades": 1454,
+   "net_mean": 0.0031067861072902343
+  },
+  "middle": {
+   "trades": 1048,
+   "net_mean": -0.0019506965648854963
+  },
+  "top": {
+   "trades": 1019,
+   "net_mean": 0.0020399489695780175
+  }
+ },
+ "exploratory": {
+  "longs": {
+   "bottom": {
+    "trades": 946,
+    "net_mean": 0.00046235412262156486
+   },
+   "middle": {
+    "trades": 538,
+    "net_mean": -0.0005313308550185874
+   },
+   "top": {
+    "trades": 382,
+    "net_mean": 0.007476515706806282
+   }
+  },
+  "shorts": {
+   "bottom": {
+    "trades": 508,
+    "net_mean": 0.008031259842519685
+   },
+   "middle": {
+    "trades": 510,
+    "net_mean": -0.0034479882352941174
+   },
+   "top": {
+    "trades": 637,
+    "net_mean": -0.001220284144427002
+   }
+  },
+  "by_year": {
+   "2023": {
+    "bottom": {
+     "trades": 475,
+     "net_mean": 0.003435086315789474
+    },
+    "middle": {
+     "trades": 363,
+     "net_mean": -0.003918446280991736
+    },
+    "top": {
+     "trades": 375,
+     "net_mean": 0.0072553439999999995
+    }
+   },
+   "2024": {
+    "bottom": {
+     "trades": 582,
+     "net_mean": 0.00038253608247422715
+    },
+    "middle": {
+     "trades": 366,
+     "net_mean": -0.0011329945355191256
+    },
+    "top": {
+     "trades": 382,
+     "net_mean": -0.0013347539267015707
+    }
+   },
+   "2025": {
+    "bottom": {
+     "trades": 397,
+     "net_mean": 0.00670772040302267
+    },
+    "middle": {
+     "trades": 319,
+     "net_mean": -0.0006497115987460816
+    },
+    "top": {
+     "trades": 262,
+     "net_mean": -0.0005044656488549608
+    }
+   }
+  },
+  "terciles_2019_2022": {
+   "bottom": {
+    "trades": 1457,
+    "net_mean": -0.004620067947838024
+   },
+   "middle": {
+    "trades": 1456,
+    "net_mean": -0.0005542184065934065
+   },
+   "top": {
+    "trades": 1457,
+    "net_mean": 0.004026554564172958
+   }
+  }
+ }
+}
