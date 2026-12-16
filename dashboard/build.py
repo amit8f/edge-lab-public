@@ -52,7 +52,7 @@ AI = [("AI-B", "K2", "state-ai", "ai/books.json", "B"), ("COMBO-B", "K6", "state
 LIVE_IDEAS = {"P2-OWN", "NXE-EXL", "JUMP1", "NX3", "NX1", "P1", "P2", "P4", "M3", "M4", "M6", "M8", "M10", "P3", "R1", "I1F", "A1F", "META3",
               "SYS1", "SYS2", "SYS2B", "K3", "L1", "NXM", "NXR", "NXK", "NXK2", "NX3-ALL", "NX3-HI", "NX3-ALL-HI", "NX3-AGENT", "NX2", "SP1", "CHR-P", "DAY1", "BOOM-SHORT", "BOOM-ALL", "BOOM1", "CRY-TREND", "CRY-TREND-VT", "CRY-BIG", "CRY-MEME", "CRY-NEWMEME", "CRY-DAY-FWD", "CRY-WIDE", "CRY-MOM", "PICK2-BAD",
               "K4", "K5", "K6", "K7", "K8", "CR1", "SM1", "FLIP1", "SURV1-LONG", "COST1", "NXM-VOTE", "ENS-HI", "LONG-ENS5", "NUM1",
-              "AUTO1", "AUTO2", "AUTO3", "AUTO4", "NX3-FRESH", "CAP1", "WIRE1", "INSTANT", "BOOM-ALL-I"}
+              "AUTO1", "AUTO2", "AUTO3", "AUTO4", "AUTO5", "NX3-FRESH", "CAP1", "WIRE1", "INSTANT", "BOOM-ALL-I"}
 
 
 def _json(p):
@@ -941,7 +941,9 @@ def boomshort_days(st, n=5):
 
 
 LOOPS = [("AUTO1", "auto1", "NX3's events, buys only"), ("AUTO2", "auto2", "NX3-HI"), ("AUTO3", "auto3", "Ensemble"),
-         ("AUTO4", "auto4", "LightGBM")]
+         ("AUTO4", "auto4", "LightGBM"), ("AUTO5", "auto5", "NX3-HI, strict keep rule"),
+         ("AUTO6", "auto6", "Ensemble, strict keep rule"), ("AUTO7", "auto7", "LightGBM, strict keep rule"),
+         ("AUTO5C", "auto5c", "Control: LightGBM on shuffled outcomes")]
 LOOP_MAX = 200
 
 
@@ -957,7 +959,8 @@ def loops(st):
                     "best_score": max((r["score"] for r in kept), default=None),
                     "kept": max(len(kept) - 1, 0),
                     "last": [{"n": r.get("n"), "idea": (r.get("idea") or "")[:160], "score": r.get("score"),
-                              "kept": bool(r.get("kept")), "error": (r.get("error") or "")[:120] or None,
+                              "kept": bool(r.get("kept")), "verdict": r.get("verdict"),
+                              "error": (r.get("error") or "")[:120] or None,
                               "time": r.get("time")} for r in rows[-5:]][::-1]})
     return out
 

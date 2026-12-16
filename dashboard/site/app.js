@@ -992,7 +992,7 @@ function renderLoops() {
     el("div", { class: "kv small" }, el("span", { text: `start ${f(l.start_score)}` }),
       el("span", { class: l.best_score > l.start_score ? "up" : "muted", text: `best ${f(l.best_score)} · ${l.kept} kept` })),
     el("ol", { class: "steps" }, ...l.last.map(r => el("li", { class: r.kept ? "done" : "" },
-      el("span", { text: `${r.kept ? "✓" : r.error ? "✗" : "○"} #${r.n} ${r.idea || r.error || ""} (${f(r.score)})` })))))) :
+      el("span", { text: `${r.kept ? "✓" : r.error ? "✗" : "○"} #${r.n} ${r.idea || r.error || ""} (${f(r.score)}${r.verdict && !r.kept ? `, ${r.verdict}` : ""})` })))))) :
     [el("div", { class: "muted small", text: "no loop has run yet" })]));
 }
 
