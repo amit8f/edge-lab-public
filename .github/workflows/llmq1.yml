@@ -3,6 +3,8 @@
 # Run stage=items once (needs NX1's and NX3's caches; headline text stays in the Actions cache), then stage=answer
 # until every shard reports 0 left (12 parallel shards, resumable; answers, numbers only, go to the llmq1-answers
 # branch), then stage=test once (one look; the result is committed to the branch that ran it).
+# Answering takes days of CPU, so it runs at weekends only, when the stock jobs are idle: every Saturday the timer
+# starts a chain of answer runs that re-dispatches itself while headlines are left, until Sunday 20:00 UTC.
 name: llmq1
 
 on:
@@ -16,6 +18,16 @@ on:
         description: "answer: at most this many items per shard (empty = as many as time allows)"
         required: false
         default: ""
+      chain:
+        description: "answer: yes = start the next answer run after this one while headlines are left (weekends only)"
+        required: false
+        default: "no"
+      prev:
+        description: "chain: answers counted before this run (set by the chain)"
+        required: false
+        default: "0"
+  schedule:
+    - cron: "5 0 * * 6"     # Saturday 00:05 UTC: start the weekend chain
 
 concurrency:
   group: llmq1
@@ -87,7 +99,7 @@ jobs:
           key: llmq1-items-v1-${{ github.run_id }}
 
   answer:
-    if: inputs.stage == 'answer'
+    if: (inputs.stage || 'answer') == 'answer'
     permissions:
       contents: write
     runs-on: ubuntu-24.04
@@ -237,3 +249,35 @@ jobs:
           auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
           git -c "http.extraheader=$auth" pull -q --rebase origin "${GITHUB_REF_NAME}"
           git -c "http.extraheader=$auth" push -q origin "HEAD:${GITHUB_REF_NAME}"
+
+  next:
+    needs: answer
+    if: always() && (inputs.stage || 'answer') == 'answer' && (github.event_name == 'schedule' || inputs.chain == 'yes')
+    permissions:
+      contents: read
+      actions: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Count what is left and start the next run (weekends only, stops when a run adds under 500 answers)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREV: ${{ inputs.prev || '0' }}
+        run: |
+          mkdir -p ans && cd ans && git init -q && git remote add origin "https://github.com/${GITHUB_REPOSITORY}"
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          git -c "http.extraheader=$auth" fetch -q origin llmq1-answers && git checkout -q FETCH_HEAD
+          python3 -m venv /tmp/v && /tmp/v/bin/pip install -q pyarrow
+          done_n=$(/tmp/v/bin/python -c "import glob, pyarrow.parquet as pq; print(sum(pq.ParquetFile(f).metadata.num_rows for f in glob.glob('answers_*.parquet')))")
+          total=163470
+          echo "answered $done_n of $total (before this run: $PREV)"
+          [ "$done_n" -ge "$total" ] && { echo "All answered: dispatch stage=test"; exit 0; }
+          [ $((done_n - PREV)) -lt 500 ] && { echo "Under 500 new answers this run: chain stopped"; exit 0; }
+          dow=$(date -u +%u); hour=$(date -u +%H)
+          if [ "$dow" = 6 ] || { [ "$dow" = 7 ] && [ "$hour" -lt 20 ]; }; then
+            gh api -X POST "repos/${GITHUB_REPOSITORY}/actions/workflows/llmq1.yml/dispatches" -f ref=main \
+              -f 'inputs[stage]=answer' -f 'inputs[chain]=yes' -f "inputs[prev]=$done_n"
+            echo "Next answer run started"
+          else
+            echo "Weekend window over: the chain resumes next Saturday"
+          fi
