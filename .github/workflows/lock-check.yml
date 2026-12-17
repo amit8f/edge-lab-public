@@ -1,0 +1,37 @@
+# Scoring lock check (LOCK1, research/prereg/LOCK1.md). Runs the BASE branch's core/lock.py on every PR
+# (pull_request_target: the PR's own code is only read as files, never run), so a PR can't weaken the check it is
+# judged by. Fails when a locked scoring file, a registered plan (other than appending) or an IDEAS.md row changes,
+# unless the owner added the "scoring-change" label. Make it a required check in branch protection.
+name: lock-check
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions: {}
+
+jobs:
+  check:
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out the base branch (trusted)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+          persist-credentials: false
+
+      - name: Check out the PR as plain files (never run)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: head
+          persist-credentials: false
+
+      - name: Compare
+        env:
+          LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+        run: cd base && python3 -m core.lock --pr . ../head --labels "$LABELS"

@@ -1741,6 +1741,12 @@ def last_change(repo_root, names):
     return r.stdout.strip() or None
 
 
+def lock_tab(repo_root):
+    """LOCK1: is the scoring code on main the locked version (core/lock.py)?"""
+    from core.lock import status
+    return status(repo_root)
+
+
 def lab_tab(st):
     """OPPS1's nightly summary (lab/run.py writes it on state-lab; research/prereg/OPPS1.md)."""
     return _json(st / "state-lab" / "lab" / "summary.json")
@@ -1761,7 +1767,7 @@ def build(states, out, repo_root=".", repo=None, token=None):
            "timeouts": workflow_timeouts(repo_root),
            "nx3": nx3, "boomshort": _safe(boomshort_days, st) or [],
            "boom": _safe(boom_tab, st, b1days) or None, "boomall": _safe(boomall_tab, st) or None, "instant": _safe(instant_feed, st) or [], "boomi": _safe(boomi_feed, st) or [], "ideas": ideas(repo_root, books),
-           "loops": _safe(loops, st) or [], "lab": _safe(lab_tab, st)}
+           "loops": _safe(loops, st) or [], "lab": _safe(lab_tab, st), "lock": _safe(lock_tab, repo_root)}
     Path(out).mkdir(parents=True, exist_ok=True)
     tmp = Path(out) / "summary.json.tmp"
     tmp.write_text(json.dumps(_clean(res), separators=(",", ":"), default=str))

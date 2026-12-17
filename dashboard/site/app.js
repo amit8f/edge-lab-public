@@ -1083,7 +1083,15 @@ function mdNodes(md) {
   return out;
 }
 
+function renderLock() {
+  const k = SUMMARY && SUMMARY.lock;
+  if (!k) { $("rptlock").replaceChildren(); return; }
+  const txt = k.ok ? `Scoring lock: on, ${k.files} files frozen (version ${k.hash}). Tests scored under another version don't count.`
+    : `Scoring lock: BROKEN, these differ from the locked copy: ${(k.differs || []).join(", ")}`;
+  $("rptlock").replaceChildren(el("p", { class: k.ok ? "muted" : "bad", text: txt }));
+}
 function renderReport() {
+  renderLock();
   const L = SUMMARY && SUMMARY.lab;
   const days = ((L && L.days) || []).filter(d => d.report);
   if (!days.length) {

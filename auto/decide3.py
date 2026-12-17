@@ -21,6 +21,7 @@ from pathlib import Path
 import numpy as np
 
 from auto.harness3 import nw_t
+from core.lock import lock_hash, verify
 
 MIN_TRADES, PAIRED_T = 300, 1.5
 
@@ -86,7 +87,8 @@ def main():
     summary = {k: v for k, v in res.items() if k not in ("daily", "days_index")} if res else None
     row = {"n": n, "time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "idea": idea.get("idea", ""),
            "repairs": idea.get("repairs", 0), "score": res.get("sharpe") if res else None, "result": summary,
-           "kept": bool(kept), "verdict": why, "error": err, "sha256": hashlib.sha256(src.encode()).hexdigest()}
+           "kept": bool(kept), "verdict": why, "error": err, "sha256": hashlib.sha256(src.encode()).hexdigest(),
+           "lock": lock_hash(), "lock_ok": not verify()}
     with tf.open("a") as fh:
         fh.write(json.dumps(row) + "\n")
     if res:
