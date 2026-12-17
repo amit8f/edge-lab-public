@@ -23,8 +23,9 @@ appended to (amendments). Rows in `research/IDEAS.md` may be updated with result
    PR can't weaken the check that judges it. It fails on any locked change unless the PR carries the
    `scoring-change` label.
 4. Only Amit adds the `scoring-change` label. Claude never adds it, never merges, and never edits branch protection.
-5. Amit turns on branch protection for `main` (require pull request, require code owner review, require the
-   `lock-check / check` status). Until then the check is visible but not enforced.
+5. Study jobs commit results straight to `main`, so `main` can't require PRs. Instead `lock-check` also runs on
+   every push to `main` (from the commit before the push) and opens a `lab-alert` issue when a locked file changed
+   without a labelled, merged PR. Results scored after such a commit don't count until Amit reviews it.
 6. The dashboard Report tab shows whether the lock is on and its version.
 
 ## Changing the lock
