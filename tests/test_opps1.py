@@ -162,3 +162,70 @@ def test_ledger_writes_and_summary(tmp_path):
     s = R.write_summary(root, [])
     assert s["days"][0]["day"] == "2026-12-15" and s["days"][0]["news"]["events"] == 5
     json.dumps(s)
+
+
+def _att_frame():
+    rows = []
+    for i, (sym, e, fired, picked, net, etb) in enumerate([
+            ("A1", 0.3, True, True, -0.02, True), ("A2", 0.2, True, True, -0.01, True), ("A3", 0.25, True, True, 0.0, True),
+            ("Z1", 0.9, True, False, 0.05, True), ("Z2", 0.8, True, False, 0.04, True),
+            ("S1", -0.3, True, True, 0.01, True), ("S2", -0.9, True, False, 0.03, True), ("S3", -0.95, True, False, 0.0, False),
+            ("B1", 0.01, False, False, -0.005, True)] + [(f"N{k}", 0.001 * k, False, False, 0.0001 * k, True) for k in range(12)]):
+        rows.append({"symbol": sym, "status": "decided", "e": e, "fired": fired, "picked": picked, "net": net,
+                     "mret": net, "etb": etb, "entry": 10.0, "exit_ac": 10.5,
+                     "reason": "picked" if picked else ("selection: side full" if fired else "prediction: below bar")})
+    return pd.DataFrame(rows)
+
+
+def test_attribution_selection_and_execution():
+    from lab import attrib as AT
+    df = _att_frame()
+    r = AT.ranked_picks(df)
+    assert set(r["symbol"]) == {"Z1", "Z2", "A1", "S2", "S1"}            # S3 not borrowable
+    entry = [{"kind": "entry", "symbol": "A1", "http": 200, "body": {"side": "buy"}, "alpaca": {"filled_avg_price": "10.1"}},
+             {"kind": "entry", "symbol": "S1", "http": 422, "body": {"side": "sell"}, "alpaca": {}, "message": "halt"}]
+    exit_ = [{"kind": "exit", "symbol": "A1", "alpaca": {"filled_avg_price": "10.5"}}]
+    a = AT.day(df, entry, exit_)
+    assert a["selection"]["picked_were_top_ranked"] == 2 and a["selection"]["order_effect"] < 0
+    assert abs(a["execution"]["entry_slip"] - (-0.01)) < 1e-9 and a["execution"]["exit_slip"] == 0
+    assert a["execution"]["rejected"][0]["symbol"] == "S1"
+    assert a["prediction"]["ic"] is not None
+    assert AT.verdict(a).startswith("Biggest drag")
+
+
+def test_report_markdown_weekly_and_ai_guard():
+    from lab import attrib as AT
+    from lab import report as RP
+    a = AT.day(_att_frame())
+    mv = {"by_tier": {"main": {"up": 3, "down": 2}}, "by_label": {"observation: no news": 4, "picked": 1},
+          "reactive": {"5m": {"n": 5, "mean_net": -0.004, "share_positive": 0.4}}}
+    rep = RP.daily("2026-12-16", mv, None, a, {"overall": "fail", "inputs": [
+        {"item": "BOOM1 picks", "status": "missing", "note": "none"}], "jobs": {"failed_24h": []}}, AT.verdict(a))
+    md = rep["markdown"]
+    assert "BOOM1 picks" in md and "observation: no news: 4 (80%)" in md and "| selection |" in md
+    assert RP.numbers_ok("Most movers (80%) had no news.", md)
+    assert not RP.numbers_ok("NX3 made 12.7% today.", md)
+    w = RP.weekly([rep, rep], "| X1 | news | 2026-12-15 | idea | src | pre | FAILED 2026-12-16 |\n", ("2026-12-14", "2026-12-18"))
+    assert "observation: no news: 8" in w and "X1" in w
+
+    class R:
+        status_code = 200
+
+        def json(self):
+            return {"candidates": [{"content": {"parts": [{"text": "It made 99.9% today."}]}}]}
+    import os
+    os.environ["GEMINI_API_KEY"] = "k"
+    try:
+        assert RP.ai_summary(md, post=lambda *x, **k: R()) is None      # a number not in the table drops it
+    finally:
+        del os.environ["GEMINI_API_KEY"]
+
+
+def test_alert_skips_duplicate_titles():
+    from lab import report as RP
+
+    class G:
+        def json(self):
+            return [{"title": "Lab alert 2026-12-16: x"}]
+    assert RP.alert("o/r", "t", "Lab alert 2026-12-16: x", "b", post=None, get=lambda *a, **k: G()) == "exists"
+    assert RP.alert(None, None, "t", "b") is None

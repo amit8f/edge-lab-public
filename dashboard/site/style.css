@@ -149,3 +149,8 @@ select { background: var(--panel2); color: var(--text); border: 1px solid var(--
 .task.finished { opacity: .75; }
 @media (prefers-reduced-motion: reduce) { .pbar .pfill { transition: none; } }
 .sim { margin-top: 8px; } .simchart { width: 100%; height: 74px; color: var(--accent, currentColor); display: block; margin: 6px 0; }
+
+table.rpt { border-collapse: collapse; width: 100%; margin: 6px 0 10px; font-size: 13px; }
+table.rpt th, table.rpt td { border-bottom: 1px solid var(--line, #e5e7eb); padding: 4px 6px; text-align: left; }
+#rptdays .job { cursor: pointer; }
+#rptdays .job.sel { outline: 2px solid var(--accent, #3b82f6); }

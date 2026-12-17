@@ -12,6 +12,11 @@ COLS = ["day", "symbol", "key", "t", "seen_at", "seen_src", "decided_at", "statu
         "origin", "log_written_utc", "bug_day"]
 
 
+def _flag(s):
+    """True/False from a column of bools with gaps (missing = False), without pandas' downcasting warning."""
+    return s.map(lambda v: False if v is None or v is pd.NA or v != v else bool(v)).astype(bool)
+
+
 def reason(ev, picked):
     """Why a logged event was or wasn't traded, in OPPS1's words."""
     st = ev.get("status")
@@ -89,7 +94,7 @@ def day_summary(df):
     """Counts and mean net by reason (descriptive)."""
     g = df.groupby("reason")
     out = {"events": int(len(df)), "decided": int((df["status"] == "decided").sum()),
-           "fired": int(df["fired"].fillna(False).astype(bool).sum()), "picked": int(df["picked"].sum()),
+           "fired": int(_flag(df["fired"]).sum()), "picked": int(df["picked"].sum()),
            "with_outcome": int(df["net"].notna().sum()) if "net" in df else 0, "by_reason": {}}
     for r, x in g:
         n = x["net"] if "net" in x else pd.Series(dtype=float)

@@ -10,6 +10,11 @@ MIN_PRICE = 1.0
 DELAYS = (1, 5)
 
 
+def _flag(s):
+    """True/False from a column of bools with gaps (missing = False), without pandas' downcasting warning."""
+    return s.map(lambda v: False if v is None or v is pd.NA or v != v else bool(v)).astype(bool)
+
+
 def tier(price, dv20):
     if price >= 5 and dv20 >= 5e6:
         return "main"
@@ -98,7 +103,7 @@ def label(row, news, boom):
     if len(dec):
         if dec["picked"].any():
             return "picked"
-        f = dec[dec["fired"].fillna(False).astype(bool)]
+        f = dec[_flag(dec["fired"])]
         if len(f):
             same = f[np.sign(f["e"]) == sign]
             if len(same):
@@ -147,7 +152,7 @@ def attribute(movers, news, boom_picks):
             e = g["e"].dropna()
             if len(e):
                 m.at[i, "best_e"] = float(e.iloc[np.argmax(np.abs(e.to_numpy()))])
-            m.at[i, "fired"] = bool(g["fired"].fillna(False).astype(bool).any())
+            m.at[i, "fired"] = bool(_flag(g["fired"]).any())
             m.at[i, "picked"] = bool(g["picked"].any())
         m.at[i, "label"] = label(r, g, bp.get(r["symbol"]))
     return m
@@ -168,5 +173,5 @@ def day_summary(m):
             out["reactive"][f"{k}m"] = {"n": int(len(v)), "mean_net": float(v.mean()) if len(v) else None,
                                         "share_positive": float((v > 0).mean()) if len(v) else None}
     if "boom_pick" in m and m["boom_pick"].notna().any():
-        out["boom"] = {"picks_that_moved": int(m["boom_pick"].fillna(False).astype(bool).sum())}
+        out["boom"] = {"picks_that_moved": int(_flag(m["boom_pick"]).sum())}
     return out
