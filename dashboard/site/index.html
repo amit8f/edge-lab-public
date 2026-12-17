@@ -15,6 +15,7 @@
     <button role="tab" data-tab="progress" aria-selected="false">Progress</button>
     <button role="tab" data-tab="books" aria-selected="false">Books</button>
     <button role="tab" data-tab="boom" aria-selected="false">Boom</button>
+    <button role="tab" data-tab="opps" aria-selected="false">Opportunities</button>
     <button role="tab" data-tab="ideas" aria-selected="false">Ideas</button>
   </nav>
   <div class="updated muted" id="updated">loading…</div>
@@ -127,6 +128,14 @@
     <p class="muted small">No fixed bar: each morning it takes BOOM1's top picks (a share of all stocks, not a fixed 20), shorts the ones the direction model ranks lowest and buys the ones it ranks highest, $500 each, closed at 8% either way or at the close. Shorts and buys are judged separately at 100 trades each, against random picks from the same day on the same side. BOOM-D7, a new direction model that also reads the market, shows its history result here once it runs.</p>
     <div id="boomasum" class="grid"></div>
     <div id="boomadays" class="jobs"></div>
+  </section>
+
+  <section id="tab-opps" class="tab" hidden>
+    <h2>Opportunities: what moved, what we saw, where we lost it</h2>
+    <p class="muted small">Research lab stage 1 (OPPS1, descriptive, changes no book). Each night: every stock that moved 8% up or down that day, and whether NX3 or BOOM1 saw it; and every news event NX3 scored, traded or not, with what it would have earned under NX3's rule. "Where lost" is the first step that failed: observation (never saw it, saw it late, or outside the universe), prediction (scored it below the bar or on the wrong side), selection (the 3+3 cap was full), execution (short not borrowable). Thin stocks (under $1M a day, or under $5M at $5+) are counted but not labelled.</p>
+    <div id="oppshealth"></div>
+    <div id="oppssum" class="grid"></div>
+    <div id="oppsdays" class="jobs"></div>
   </section>
 
   <section id="tab-ideas" class="tab" hidden>

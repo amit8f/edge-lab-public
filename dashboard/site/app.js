@@ -567,7 +567,7 @@ async function loadSummary() {
     replayDay = withEvents.day;
     replayList = traded(withEvents).sort((a, b) => (a.t < b.t ? -1 : 1)); replayIx = 0;
   }
-  renderDays(); renderBooks(); renderIdeas(); renderProgress(); renderBoom(); renderBoomTab(); renderBoomAll();
+  renderDays(); renderBooks(); renderIdeas(); renderProgress(); renderBoom(); renderBoomTab(); renderBoomAll(); renderOpps();
 }
 async function pollLive() {
   const day = etDate();
@@ -996,8 +996,65 @@ function renderLoops() {
     [el("div", { class: "muted small", text: "no loop has run yet" })]));
 }
 
+
+function renderOpps() {
+  const L = SUMMARY && SUMMARY.lab;
+  if (!L || !L.days || !L.days.length) {
+    $("oppshealth").replaceChildren(el("div", { class: "muted small", text: "No opportunity data yet: the first nightly build hasn't run." }));
+    return;
+  }
+  const pc = (x, d = 1) => x == null ? "–" : `${x >= 0 ? "+" : ""}${(100 * x).toFixed(d)}%`;
+  const stat = (label, value, cls, sub) => el("div", { class: "card book" },
+    el("div", { class: "muted small", text: label }), el("div", { class: `name ${cls || ""}`, text: value }),
+    sub ? el("div", { class: "muted small", text: sub }) : null);
+  const d0 = L.days.find(d => d.movers) || L.days[0];
+  const h0 = L.days[0].health;
+  const hcls = h => !h ? "muted" : h.overall === "ok" ? "up" : h.overall === "warn" ? "warn" : "down";
+  const healthBox = (d, h) => !h ? el("div", { class: "muted small", text: `${d}: no health report` }) :
+    el("details", { open: h.overall !== "ok" }, el("summary", { class: hcls(h),
+      text: `Health ${d}: ${h.overall}${h.backfill ? " (built later from the logs)" : ""}` }),
+      el("div", { class: "jobs" }, ...(h.inputs || []).map(x => el("div", { class: `job ${x.status !== "ok" ? "bad" : ""}` },
+        el("span", { text: `${x.status === "ok" ? "✓" : x.status === "warn" ? "!" : "✗"} ${x.item}` }),
+        el("span", { class: "muted small", text: x.note || "" }))),
+        ...((h.jobs && h.jobs.failed_24h) || []).map(f => el("div", { class: "job bad" },
+          el("span", { text: `✗ ${f.name} ${f.conclusion}` }), el("span", { class: "muted small", text: f.at }))),
+        h.jobs && h.jobs.note ? el("div", { class: "muted small", text: h.jobs.note }) : null));
+  $("oppshealth").replaceChildren(healthBox(L.days[0].day, h0));
+  const mv = d0.movers || {};
+  const tiers = mv.by_tier || {};
+  const tierTxt = t => tiers[t] ? `${tiers[t].up} up · ${tiers[t].down} down` : "0";
+  const lab = mv.by_label || {};
+  const nLab = Object.values(lab).reduce((a, b) => a + b, 0);
+  const seen = Object.entries(lab).filter(([k]) => !k.startsWith("observation: no news")).reduce((a, [, v]) => a + v, 0);
+  const r5 = (mv.reactive || {})["5m"] || {};
+  $("oppssum").replaceChildren(
+    stat(`8% movers ${d0.day}`, String(mv.movers ?? "–"), "", `main ${tierTxt("main")} · penny ${tierTxt("penny")} · thin ${tierTxt("thin")}`),
+    stat("Main + penny movers NX3 had news on", nLab ? `${seen} of ${nLab}` : "–", "", nLab ? `${(100 * seen / nLab).toFixed(0)}%; picked ${lab.picked || 0}` : ""),
+    stat("Enter 5 min after the 8% touch", r5.mean_net == null ? "–" : pc(r5.mean_net, 2), r5.mean_net == null ? "muted" : r5.mean_net >= 0 ? "up" : "down",
+      r5.n ? `left to the close after costs, ${r5.n} movers, ${(100 * r5.share_positive).toFixed(0)}% positive (reactive view, one day)` : ""),
+    stat("BOOM1 picks that moved", mv.boom && mv.boom.picks_that_moved != null ? `${mv.boom.picks_that_moved} of 20` : "–", "", "predictive view"));
+  const labLine = m => Object.entries((m && m.by_label) || {}).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(" · ");
+  const newsLine = n => !n ? "news outcomes after the next close" : `${n.events} news events · ${n.decided} scored · ${n.fired} fired · ${n.picked} picked`;
+  const reasons = n => !n ? null : el("div", { class: "jobs" }, ...Object.entries(n.by_reason).sort((a, b) => b[1].n - a[1].n).map(([k, v]) =>
+    el("div", { class: "job" }, el("span", { text: `${k}: ${v.n}` }),
+      el("span", { class: v.mean_net == null ? "muted small" : v.mean_net >= 0 ? "up small" : "down small",
+        text: v.mean_net == null ? "no outcome" : `${pc(v.mean_net, 2)} a trade after costs if taken (${v.n_outcome})` }))));
+  const top = d => !d.top || !d.top.length ? null : el("details", {}, el("summary", { text: `Biggest main/penny movers (${d.top.length})` }),
+    el("div", { class: "jobs" }, ...d.top.map(r => el("div", { class: "job" },
+      el("span", { text: `${r.symbol} ${r.dir_final === "up" ? "▲" : "▼"} ${pc(r.dir_final === "up" ? r.hi : r.lo)} intraday, close ${pc(r.ret)} · ${r.tier}` }),
+      el("span", { class: "muted small", text: [r.label, r.touch_t ? `8% at ${r.touch_t}` : "gapped past 8%",
+        r.first_seen ? `news seen ${r.first_seen}` : null, r.best_e != null ? `NX3 score ${r.best_e.toFixed(3)}` : null,
+        r.boom_rank ? `BOOM1 #${r.boom_rank}` : null, r.rest_5m_net != null ? `5-min entry ${pc(r.rest_5m_net, 2)}` : null]
+        .filter(Boolean).join(" · ") })))));
+  $("oppsdays").replaceChildren(...L.days.map(d => el("div", { class: `job ${d.health && d.health.overall === "fail" ? "bad" : ""}` },
+    el("div", {}, el("b", { text: d.day }), " ", el("span", { class: "muted small", text: d.movers ? `${d.movers.movers} movers · ${labLine(d.movers)}` : "no census" })),
+    el("div", { class: "muted small", text: newsLine(d.news) }),
+    d.news ? el("details", {}, el("summary", { text: "News events by outcome" }), reasons(d.news)) : null,
+    top(d), d !== L.days[0] ? healthBox(d.day, d.health) : null)));
+}
+
 // ---------- tabs and start ----------
-const TABS = ["live", "progress", "books", "boom", "ideas"];
+const TABS = ["live", "progress", "books", "boom", "opps", "ideas"];
 function showTab(name) {
   for (const x of document.querySelectorAll(".tabs button")) x.setAttribute("aria-selected", String(x.dataset.tab === name));
   for (const t of TABS) $(`tab-${t}`).hidden = t !== name;
