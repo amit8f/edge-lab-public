@@ -567,7 +567,7 @@ async function loadSummary() {
     replayDay = withEvents.day;
     replayList = traded(withEvents).sort((a, b) => (a.t < b.t ? -1 : 1)); replayIx = 0;
   }
-  renderDays(); renderBooks(); renderIdeas(); renderProgress(); renderBoom(); renderBoomTab(); renderBoomAll(); renderOpps();
+  renderDays(); renderBooks(); renderIdeas(); renderProgress(); renderBoom(); renderBoomTab(); renderBoomAll(); renderOpps(); renderReport();
 }
 async function pollLive() {
   const day = etDate();
@@ -1053,8 +1053,65 @@ function renderOpps() {
     top(d), d !== L.days[0] ? healthBox(d.day, d.health) : null)));
 }
 
+
+function mdNodes(md) {
+  // a small Markdown reader for the lab's own reports: headings, bullets, tables, paragraphs
+  const out = [];
+  let table = null, list = null;
+  const flush = () => { table = null; list = null; };
+  for (const line of (md || "").split("\n")) {
+    if (line.startsWith("|")) {
+      const cells = line.split("|").slice(1, -1).map(c => c.trim());
+      if (cells.every(c => /^-+$/.test(c))) continue;
+      if (!table) { table = el("table", { class: "rpt" }); out.push(table); list = null; }
+      table.append(el("tr", {}, ...cells.map(c => el(table.children.length ? "td" : "th", { text: c.replace(/\*\*/g, "") }))));
+      continue;
+    }
+    if (line.startsWith("- ")) {
+      if (!list) { list = el("ul", {}); out.push(list); table = null; }
+      list.append(el("li", { text: line.slice(2).replace(/\*\*/g, "") }));
+      continue;
+    }
+    flush();
+    if (line.startsWith("## ")) out.push(el("h3", { text: line.slice(3) }));
+    else if (line.startsWith("# ")) out.push(el("h3", { text: line.slice(2) }));
+    else if (line.trim()) out.push(el("p", { text: line.replace(/\*\*/g, "") }));
+  }
+  return out;
+}
+
+function renderReport() {
+  const L = SUMMARY && SUMMARY.lab;
+  const days = ((L && L.days) || []).filter(d => d.report);
+  if (!days.length) {
+    $("rptbody").replaceChildren(el("div", { class: "muted small", text: "No report yet: the first stage 2 build hasn't run." }));
+    return;
+  }
+  const pc = x => x == null ? "–" : `${x >= 0 ? "+" : ""}${(100 * x).toFixed(2)}%`;
+  let pick = days[0];
+  const show = d => {
+    pick = d;
+    $("rptai").replaceChildren(d.report.ai ? el("div", { class: "card small" }, el("b", { text: `AI summary (${d.report.ai.model})` }),
+      el("p", { text: d.report.ai.text })) : el("span"));
+    $("rptbody").replaceChildren(...mdNodes(d.report.markdown));
+    for (const x of document.querySelectorAll("#rptdays .job")) x.classList.toggle("sel", x.dataset.day === d.day);
+  };
+  $("rptdays").replaceChildren(...days.slice(0, 10).map(d => {
+    const a = (L.days.find(x => x.attrib && x.day < d.day) || {}).attrib;
+    const row = el("div", { class: "job", "data-day": d.day, role: "button", tabindex: "0" },
+      el("b", { text: d.day }),
+      el("span", { class: "muted small", text: a ? `NX3 day before: fired ${pc(a.prediction.fired_net)} · picked ${pc(a.selection.picked_net)} · `
+        + `score-ranked ${pc(a.selection.ranked_net)} · fills ${pc(a.execution.entry_slip)}` : (d.health ? `health ${d.health.overall}` : "") }));
+    row.addEventListener("click", () => show(d));
+    row.addEventListener("keydown", e => { if (e.key === "Enter") show(d); });
+    return row;
+  }));
+  show(pick);
+  $("rptweek").replaceChildren(...(L.weekly ? mdNodes(L.weekly.markdown) : [el("div", { class: "muted small", text: "The first weekly summary comes after Friday's close." })]));
+}
+
 // ---------- tabs and start ----------
-const TABS = ["live", "progress", "books", "boom", "opps", "ideas"];
+const TABS = ["live", "progress", "books", "boom", "opps", "report", "ideas"];
 function showTab(name) {
   for (const x of document.querySelectorAll(".tabs button")) x.setAttribute("aria-selected", String(x.dataset.tab === name));
   for (const t of TABS) $(`tab-${t}`).hidden = t !== name;

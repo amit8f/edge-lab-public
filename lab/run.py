@@ -19,7 +19,9 @@ import pandas as pd
 from core import alpaca
 from core.env import alpaca_headers
 from core.ledger import Ledger
+from lab import attrib as AT
 from lab import health as H
+from lab import report as RP
 from lab import movers as MV
 from lab import opps as OP
 from tracks.news import nx3_study as S
@@ -40,6 +42,10 @@ def read_json(p):
 
 def nx3_rec(root, d):
     return read_json(Path(root) / "nx3" / "nx3" / "days" / f"{d:%Y-%m-%d}.json")
+
+
+def orders_rec(root, d):
+    return read_json(Path(root) / "nx3" / "nx3" / "orders" / f"{d:%Y-%m-%d}.json")
 
 
 def boom_rec(root, d):
@@ -146,11 +152,52 @@ def build_news(led, d, nxt, nx3, cal, headers, now):
     return df
 
 
+def _summ(root, sub, d):
+    f = root / sub / f"{d}.parquet"
+    if not f.exists():
+        return None
+    m = pd.read_parquet(f)
+    return (MV.day_summary(m) if len(m) else {"movers": 0}) if sub == "movers" else OP.day_summary(m)
+
+
+def write_report(led, root, d, ses, today, repo=None, token=None):
+    """OPPS2: the day's report (movers of d, NX3 attribution of the session before), its alert, and on the week's
+    last session the weekly summary."""
+    ds = str(d.date())
+    idx = list(ses.index)
+    k = idx.index(d)
+    prev = str(idx[k - 1].date()) if k else None
+    att = read_json(root / "attrib" / f"{prev}.json") if prev else None
+    health = read_json(root / "health" / f"{ds}.json")
+    rep = RP.daily(ds, _summ(root, "movers", ds), _summ(root, "news", prev) if prev else None, att, health,
+                   (att or {}).get("verdict"))
+    backfill = bool(today > d + pd.Timedelta(days=1))
+    rep["backfill"] = backfill
+    rep["ai"] = None if backfill else RP.ai_summary(rep["markdown"])
+    led.write_json("lab_report", ds, f"report/{ds}.json", RP.to_json(rep))
+    if not backfill and health and health.get("overall") == "fail":
+        bad = [x["item"] for x in health.get("inputs", []) if x["status"] == "missing"] + \
+              [f["name"] for f in (health.get("jobs") or {}).get("failed_24h", [])]
+        url = RP.alert(repo, token, f"Lab alert {ds}: {', '.join(bad)[:80]}",
+                       rep["markdown"] + "\n\nOpened by the lab job (research/prereg/OPPS2.md). Close it once handled.")
+        print(f"alert: {url}")
+    nxt = idx[k + 1] if k + 1 < len(idx) else None
+    week = d.isocalendar()[:2]
+    if nxt is not None and nxt.isocalendar()[:2] != week and not led.has("lab_weekly", ds):
+        lo = str((d - pd.Timedelta(days=d.weekday())).date())
+        reps = [read_json(root / "report" / f"{x.date()}.json") for x in idx if lo <= str(x.date()) <= ds]
+        reps = [r for r in reps if r] + [RP.to_json(rep)] if not any(r and r["day"] == ds for r in reps) else reps
+        ideas = Path("research/IDEAS.md").read_text() if Path("research/IDEAS.md").exists() else None
+        md = RP.weekly(reps, ideas, (lo, ds))
+        led.write_bytes("lab_weekly", ds, f"weekly/{ds}.md", md.encode())
+
+
 def write_summary(root, cal_dates):
     """lab/summary.json for the dashboard: the last SUMMARY_DAYS days that have any output (derived; rewritten)."""
     root = Path(root)
     days = []
-    for d in sorted({p.stem for sub in ("movers", "news", "health") for p in (root / sub).glob("*.*")}, reverse=True):
+    for d in sorted({p.stem for sub in ("movers", "news", "health", "attrib", "report") for p in (root / sub).glob("*.*")},
+                    reverse=True):
         rec = {"day": d}
         mf, nf, hf = root / "movers" / f"{d}.parquet", root / "news" / f"{d}.parquet", root / "health" / f"{d}.json"
         if mf.exists():
@@ -166,11 +213,19 @@ def write_summary(root, cal_dates):
         if hf.exists():
             h = json.loads(hf.read_text())
             rec["health"] = {k: h.get(k) for k in ("overall", "inputs", "jobs", "backfill")}
+        af, rf = root / "attrib" / f"{d}.json", root / "report" / f"{d}.json"
+        if af.exists():
+            a = json.loads(af.read_text())
+            rec["attrib"] = {k: a.get(k) for k in ("prediction", "selection", "execution", "verdict", "n")}
+        if rf.exists():
+            r = json.loads(rf.read_text())
+            rec["report"] = {"markdown": r.get("markdown"), "ai": r.get("ai")}
         days.append(rec)
         if len(days) >= SUMMARY_DAYS:
             break
+    wk = sorted((root / "weekly").glob("*.md"))
     out = {"generated_utc": pd.Timestamp.now(tz="UTC").strftime("%Y-%m-%dT%H:%M:%SZ"), "days": days,
-           "prereg": "research/prereg/OPPS1.md"}
+           "prereg": "research/prereg/OPPS1.md", "weekly": {"day": wk[-1].stem, "markdown": wk[-1].read_text()} if wk else None}
     tmp = root / "summary.json.tmp"
     tmp.write_text(json.dumps(out, separators=(",", ":"), default=str))
     tmp.replace(root / "summary.json")
@@ -230,6 +285,13 @@ def run(state, nx3_root, boom_root, start=None, day=None, budget_min=50, now=Non
         if nxt is not None and nxt in closed and nx3 is not None and not led.has("lab_news", ds):
             df = build_news(led, d, nxt, nx3, cal, headers, now)
             print(f"{ds}: {len(df)} news rows, {int(df['net'].notna().sum())} with outcome")
+        if led.has("lab_news", ds) and not led.has("lab_attrib", ds) and nxt is not None and nxt in closed:
+            df = pd.read_parquet(root / "news" / f"{ds}.parquet")
+            a = AT.day(df, (orders_rec(nx3_root, d) or {}).get("orders"), (orders_rec(nx3_root, nxt) or {}).get("orders"))
+            a.update(day=ds, verdict=AT.verdict(a), backfill=bool(today > nxt))
+            led.write_json("lab_attrib", ds, f"attrib/{ds}.json", a)
+        if led.has("lab_movers", ds) and not led.has("lab_report", ds):
+            write_report(led, root, d, ses, today, repo, token)
     probs = led.verify()
     if probs:
         raise SystemExit("ledger check failed: " + "; ".join(probs[:5]))

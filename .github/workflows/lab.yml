@@ -1,6 +1,7 @@
-# Research lab stage 1, OPPS1 (lab/run.py, research/prereg/OPPS1.md). Descriptive only: reads NX3's and BOOM1's
+# Research lab stages 1-2, OPPS1 and OPPS2 (lab/run.py, research/prereg/OPPS1.md, OPPS2.md). Descriptive only: reads NX3's and BOOM1's
 # live logs and Alpaca SIP bars, and writes an append-only, hash-chained opportunity ledger, the day's 8% mover
-# census and a health report to the orphan branch `state-lab`. No orders; no existing book, model or log is touched.
+# census, a health report, NX3's loss attribution, the daily report and the weekly summary to the orphan branch
+# `state-lab`; a failed health check opens one GitHub issue labelled lab-alert. No orders; no existing book, model or log is touched.
 # Runs after 10pm ET (03:20 UTC = 22:20 EST / 23:20 EDT); the 05:20 run resumes anything the first left undone.
 name: lab
 
@@ -31,6 +32,7 @@ jobs:
     permissions:
       contents: write
       actions: read
+      issues: write         # OPPS2 alerts: one issue labelled lab-alert when a night's health check fails
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
@@ -76,6 +78,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           ALPACA_API_KEY_ID: ${{ secrets.ALPACA_API_KEY_ID }}
           ALPACA_API_SECRET_KEY: ${{ secrets.ALPACA_API_SECRET_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           START: ${{ inputs.start }}
           DAY: ${{ inputs.day }}
         run: |
