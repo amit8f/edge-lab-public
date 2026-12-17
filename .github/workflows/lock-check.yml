@@ -1,0 +1,63 @@
+# Scoring lock check (LOCK1, research/prereg/LOCK1.md). Fails when a locked scoring file, a registered plan (other
+# than appending) or an IDEAS.md row changes, unless the owner added the "scoring-change" label.
+# On a PR it runs the BASE branch's core/lock.py (pull_request_target; the PR's own code is only read as files, never
+# run), so a PR can't weaken the check that judges it. On a push to main (study jobs commit results there, so main
+# can't require PRs) it runs the previous commit's core/lock.py and opens a lab-alert issue on a locked change.
+name: lock-check
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+  push:
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  check:
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out the trusted side (PR base, or main before the push)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          ref: ${{ github.event_name == 'push' && github.event.before || github.event.pull_request.base.sha }}
+          path: base
+          persist-credentials: false
+
+      - name: Check out the change as plain files (never run)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          ref: ${{ github.event_name == 'push' && github.sha || github.event.pull_request.head.sha }}
+          path: head
+          persist-credentials: false
+
+      - name: Compare
+        id: cmp
+        env:
+          LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -o pipefail
+          if [[ "${{ github.event_name }}" == push ]]; then
+            # a merged PR's labels still count (the owner labelled it before merging)
+            LABELS=$(gh api "repos/${{ github.repository }}/commits/${{ github.sha }}/pulls" \
+              --jq '[.[] | select(.merged_at != null) | .labels[].name] | join(",")' || true)
+          fi
+          cd base
+          if [[ ! -f core/lock.py ]]; then echo "no lock on the trusted side yet"; exit 0; fi
+          python3 -m core.lock --pr . ../head --labels "$LABELS" | tee ../out.txt
+
+      - name: Alert on a locked change pushed straight to main
+        if: failure() && github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          body="$(cat out.txt 2>/dev/null)
+          Commit ${{ github.sha }} (run ${{ github.run_id }}). Results scored after this commit don't count until the owner reviews it (research/prereg/LOCK1.md)."
+          gh api "repos/${{ github.repository }}/issues" -f title="Scoring lock: locked file changed on main" \
+            -f body="$body" -f 'labels[]=lab-alert' > /dev/null
