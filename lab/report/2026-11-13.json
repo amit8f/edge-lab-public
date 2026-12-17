@@ -1,0 +1,157 @@
+{
+ "ai": null,
+ "attrib": {
+  "backfill": true,
+  "day": "2026-11-12",
+  "execution": {
+   "entry_slip": -0.00024322765181814635,
+   "exit_slip": 0.000609963410352304,
+   "n_compared": 6,
+   "orders": 6,
+   "rejected": []
+  },
+  "kind": "lab_attrib",
+  "n": {
+   "decided": 869,
+   "fired": 45,
+   "picked": 6,
+   "with_outcome": 863
+  },
+  "prediction": {
+   "below_bar_net": 1.0593128563509873e-05,
+   "fired_hit": 0.5555555555555556,
+   "fired_net": 0.007619580947960183,
+   "ic": -0.06234342248859876
+  },
+  "prev_sha256": "7626f2ffb9ca7f4c786ca5c5757eedc9a5d080daeca251630782ecbbed49ba6b",
+  "selection": {
+   "all_fired_net": 0.007619580947960183,
+   "cap_effect": 0.004733769929535914,
+   "order_effect": 0.027890992292624907,
+   "picked_net": 0.012353350877496097,
+   "picked_were_top_ranked": 2,
+   "ranked_net": -0.015537641415128811,
+   "side_full": 39
+  },
+  "verdict": "No step lost money on average today.",
+  "written_utc": "2026-12-17T18:26:17.669309Z"
+ },
+ "backfill": true,
+ "day": "2026-11-13",
+ "health": {
+  "backfill": true,
+  "day": "2026-11-13",
+  "inputs": [
+   {
+    "item": "NX3 day log",
+    "note": "1918 events, 951 decided, 106 fired, 0 missed, written 2026-11-13T21:20:11.230928Z",
+    "status": "ok"
+   },
+   {
+    "item": "BOOM1 picks",
+    "note": "20 picks, decided 2026-11-13T09:28:00.000415",
+    "status": "ok"
+   },
+   {
+    "item": "Daily bars",
+    "note": "5113 of 5290 symbols have a bar (97%)",
+    "status": "ok"
+   },
+   {
+    "item": "Minute bars for movers",
+    "note": "647 movers, 0 without minute bars",
+    "status": "ok"
+   }
+  ],
+  "jobs": {
+   "failed_24h": [],
+   "last": [],
+   "note": "backfill: job history not checked",
+   "status": "unknown"
+  },
+  "kind": "lab_health",
+  "overall": "warn",
+  "prev_sha256": "5ef9f0d6e3939a1bdf1d3e54a4fa6e9fff5071b685402c42b4cba7ec4627b76f",
+  "written_utc": "2026-12-17T08:57:20.140063Z"
+ },
+ "kind": "lab_report",
+ "markdown": "# Lab report 2026-11-13\n\nHealth: **warn** (built later from the logs)\n\n## What moved 8%\n\n| tier | up | down |\n|---|---|---|\n| main | 32 | 104 |\n| penny | 29 | 77 |\n| thin | 155 | 250 |\n\nMain and penny movers by where we lost them:\n\n- observation: no news: 143 (59%)\n- prediction: below bar: 45 (19%)\n- observation: late: 29 (12%)\n- selection: side full: 15 (6%)\n- picked: 5 (2%)\n- prediction: wrong side: 3 (1%)\n- execution: not borrowable: 2 (1%)\n\nEntering 5 minutes after the 8% touch and holding to the close: -2.15% a trade after costs over 238 movers, 27% positive.\n\n## NX3 attribution (2026-11-12)\n\n| step | measure | value |\n|---|---|---|\n| prediction | rank correlation of score and outcome, all scored events | -0.062 |\n| prediction | everything fired, per trade after costs | +0.76% |\n| prediction | below the bar, per trade if taken | +0.00% |\n| selection | the 6 picked, per trade | +1.24% |\n| selection | the 6 a score ranking would have picked | -1.55% |\n| selection | picks that were also top-ranked | 2 of 6 |\n| execution | paper entry fill vs ledger price | -0.02% |\n| execution | paper exit fill vs ledger price | +0.06% |\n| execution | orders rejected | 0 |\n\nNo step lost money on average today.\n",
+ "movers": {
+  "boom": {
+   "picks_that_moved": 13
+  },
+  "by_label": {
+   "execution: not borrowable": 2,
+   "observation: late": 29,
+   "observation: no news": 143,
+   "picked": 5,
+   "prediction: below bar": 45,
+   "prediction: wrong side": 3,
+   "selection: side full": 15
+  },
+  "by_tier": {
+   "main": {
+    "down": 104,
+    "up": 32
+   },
+   "penny": {
+    "down": 77,
+    "up": 29
+   },
+   "thin": {
+    "down": 250,
+    "up": 155
+   }
+  },
+  "movers": 647,
+  "reactive": {
+   "1m": {
+    "mean_net": -0.02429065201072155,
+    "n": 242,
+    "share_positive": 0.2396694214876033
+   },
+   "5m": {
+    "mean_net": -0.021471254342539957,
+    "n": 238,
+    "share_positive": 0.27310924369747897
+   }
+  }
+ },
+ "news": {
+  "by_reason": {
+   "observation: missed": {
+    "mean_net": null,
+    "n": 110,
+    "n_outcome": 0
+   },
+   "observation: not in universe": {
+    "mean_net": null,
+    "n": 751,
+    "n_outcome": 0
+   },
+   "picked": {
+    "mean_net": 0.012353350877496097,
+    "n": 6,
+    "n_outcome": 6
+   },
+   "prediction: below bar": {
+    "mean_net": 1.0593128563510009e-05,
+    "n": 824,
+    "n_outcome": 818
+   },
+   "selection: side full": {
+    "mean_net": 0.006891308651108498,
+    "n": 39,
+    "n_outcome": 39
+   }
+  },
+  "decided": 869,
+  "events": 1730,
+  "fired": 45,
+  "picked": 6,
+  "with_outcome": 863
+ },
+ "prev_sha256": "2e84ec9f14e1a0d998dd28e20cc54994ed0311b9842693021cd8adbc16bbfa1d",
+ "verdict": "No step lost money on average today.",
+ "written_utc": "2026-12-17T18:26:17.729284Z"
+}

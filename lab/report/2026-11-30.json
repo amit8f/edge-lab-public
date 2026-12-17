@@ -1,0 +1,155 @@
+{
+ "ai": null,
+ "attrib": {
+  "backfill": true,
+  "day": "2026-11-27",
+  "execution": {
+   "entry_slip": -0.012152285143737727,
+   "exit_slip": -0.007680923187368796,
+   "n_compared": 6,
+   "orders": 6,
+   "rejected": []
+  },
+  "kind": "lab_attrib",
+  "n": {
+   "decided": 571,
+   "fired": 46,
+   "picked": 6,
+   "with_outcome": 560
+  },
+  "prediction": {
+   "below_bar_net": -0.018406867661082717,
+   "fired_hit": 0.4090909090909091,
+   "fired_net": -0.017280401721267356,
+   "ic": -0.1476351965408053
+  },
+  "prev_sha256": "5a6903046f58b6cb4ae7ee6c0d82fc06b0f77f8cf0b2dc58ea8a36a85cd84e24",
+  "selection": {
+   "all_fired_net": -0.017280401721267356,
+   "cap_effect": -0.02760821134052398,
+   "order_effect": -0.026073157246024735,
+   "picked_net": -0.04488861306179134,
+   "picked_were_top_ranked": 2,
+   "ranked_net": -0.018815455815766602,
+   "side_full": 39
+  },
+  "verdict": "Biggest drag: selection (first-come picks vs score-ranked picks -2.61%).",
+  "written_utc": "2026-12-17T18:26:18.096875Z"
+ },
+ "backfill": true,
+ "day": "2026-11-30",
+ "health": {
+  "backfill": true,
+  "day": "2026-11-30",
+  "inputs": [
+   {
+    "item": "NX3 day log",
+    "note": "1360 events, 668 decided, 34 fired, 0 missed, written 2026-11-30T21:20:17.521626Z",
+    "status": "ok"
+   },
+   {
+    "item": "BOOM1 picks",
+    "note": "20 picks, decided 2026-11-30T09:28:00.000502",
+    "status": "ok"
+   },
+   {
+    "item": "Daily bars",
+    "note": "5128 of 5290 symbols have a bar (97%)",
+    "status": "ok"
+   },
+   {
+    "item": "Minute bars for movers",
+    "note": "657 movers, 0 without minute bars",
+    "status": "ok"
+   }
+  ],
+  "jobs": {
+   "failed_24h": [],
+   "last": [],
+   "note": "backfill: job history not checked",
+   "status": "unknown"
+  },
+  "kind": "lab_health",
+  "overall": "warn",
+  "prev_sha256": "11f29436d1ed57a73d4dc0ef476b58eec8dbd3bb12652adfdb9f077be908cb4a",
+  "written_utc": "2026-12-17T09:03:47.796374Z"
+ },
+ "kind": "lab_report",
+ "markdown": "# Lab report 2026-11-30\n\nHealth: **warn** (built later from the logs)\n\n## What moved 8%\n\n| tier | up | down |\n|---|---|---|\n| main | 98 | 20 |\n| penny | 82 | 25 |\n| thin | 278 | 154 |\n\nMain and penny movers by where we lost them:\n\n- observation: no news: 170 (76%)\n- prediction: below bar: 47 (21%)\n- observation: late: 3 (1%)\n- picked: 3 (1%)\n- observation: filtered: 2 (1%)\n\nEntering 5 minutes after the 8% touch and holding to the close: -0.03% a trade after costs over 220 movers, 38% positive.\n\n## NX3 attribution (2026-11-27)\n\n| step | measure | value |\n|---|---|---|\n| prediction | rank correlation of score and outcome, all scored events | -0.148 |\n| prediction | everything fired, per trade after costs | -1.73% |\n| prediction | below the bar, per trade if taken | -1.84% |\n| selection | the 6 picked, per trade | -4.49% |\n| selection | the 6 a score ranking would have picked | -1.88% |\n| selection | picks that were also top-ranked | 2 of 6 |\n| execution | paper entry fill vs ledger price | -1.22% |\n| execution | paper exit fill vs ledger price | -0.77% |\n| execution | orders rejected | 0 |\n\nBiggest drag: selection (first-come picks vs score-ranked picks -2.61%).\n",
+ "movers": {
+  "boom": {
+   "picks_that_moved": 14
+  },
+  "by_label": {
+   "observation: filtered": 2,
+   "observation: late": 3,
+   "observation: no news": 170,
+   "picked": 3,
+   "prediction: below bar": 47
+  },
+  "by_tier": {
+   "main": {
+    "down": 20,
+    "up": 98
+   },
+   "penny": {
+    "down": 25,
+    "up": 82
+   },
+   "thin": {
+    "down": 154,
+    "up": 278
+   }
+  },
+  "movers": 657,
+  "reactive": {
+   "1m": {
+    "mean_net": 0.00100574434691822,
+    "n": 223,
+    "share_positive": 0.3721973094170404
+   },
+   "5m": {
+    "mean_net": -0.0002800052268808316,
+    "n": 220,
+    "share_positive": 0.38181818181818183
+   }
+  }
+ },
+ "news": {
+  "by_reason": {
+   "execution: not borrowable": {
+    "mean_net": -0.03742098887913087,
+    "n": 1,
+    "n_outcome": 1
+   },
+   "observation: not in universe": {
+    "mean_net": null,
+    "n": 943,
+    "n_outcome": 0
+   },
+   "picked": {
+    "mean_net": -0.04488861306179134,
+    "n": 6,
+    "n_outcome": 6
+   },
+   "prediction: below bar": {
+    "mean_net": -0.018406867661082713,
+    "n": 525,
+    "n_outcome": 516
+   },
+   "selection: side full": {
+    "mean_net": -0.012259054283402293,
+    "n": 39,
+    "n_outcome": 37
+   }
+  },
+  "decided": 571,
+  "events": 1514,
+  "fired": 46,
+  "picked": 6,
+  "with_outcome": 560
+ },
+ "prev_sha256": "a177c65fcec3d836079c4e3eb114684edeb57b2d0b143d51e6bc20c5a0d1d34d",
+ "verdict": "Biggest drag: selection (first-come picks vs score-ranked picks -2.61%).",
+ "written_utc": "2026-12-17T18:26:18.156164Z"
+}

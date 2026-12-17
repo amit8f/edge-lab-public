@@ -1,0 +1,41 @@
+{
+ "backfill": true,
+ "day": "2026-12-15",
+ "execution": {
+  "entry_slip": -0.0018631505320871136,
+  "exit_slip": -0.000878354955993035,
+  "n_compared": 4,
+  "orders": 6,
+  "rejected": [
+   {
+    "symbol": "ABSI",
+    "why": "market order rejected due to trading halt on symbol: \"ABSI\", please place a limit order instead"
+   }
+  ]
+ },
+ "kind": "lab_attrib",
+ "n": {
+  "decided": 802,
+  "fired": 148,
+  "picked": 6,
+  "with_outcome": 786
+ },
+ "prediction": {
+  "below_bar_net": -0.003443445956899569,
+  "fired_hit": 0.5972222222222222,
+  "fired_net": -0.007646761856750082,
+  "ic": -0.024879087799854063
+ },
+ "prev_sha256": "9dfcea1011c8b364f67e68033bcdebb0e83bfa718482e7127ca1b2b62f6e7144",
+ "selection": {
+  "all_fired_net": -0.007646761856750082,
+  "cap_effect": -0.0264127434447654,
+  "order_effect": -0.015694057168551,
+  "picked_net": -0.03405950530151548,
+  "picked_were_top_ranked": 1,
+  "ranked_net": -0.018365448132964483,
+  "side_full": 142
+ },
+ "verdict": "Biggest drag: selection (first-come picks vs score-ranked picks -1.57%).",
+ "written_utc": "2026-12-17T18:26:18.642558Z"
+}

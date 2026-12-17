@@ -1,0 +1,88 @@
+{
+ "ai": null,
+ "attrib": null,
+ "backfill": true,
+ "day": "2026-10-26",
+ "health": {
+  "backfill": true,
+  "day": "2026-10-26",
+  "inputs": [
+   {
+    "item": "NX3 day log",
+    "note": "1802 events, 123 decided, 3 fired, 1627 missed, written 2026-10-26T20:20:24.710640Z",
+    "status": "ok"
+   },
+   {
+    "item": "NX3 missed events",
+    "note": "1627 events missed live",
+    "status": "warn"
+   },
+   {
+    "item": "BOOM1 picks",
+    "note": "no boomshort/ledger/days/2026-10-26.json",
+    "status": "missing"
+   },
+   {
+    "item": "Daily bars",
+    "note": "5093 of 5290 symbols have a bar (96%)",
+    "status": "ok"
+   },
+   {
+    "item": "Minute bars for movers",
+    "note": "442 movers, 0 without minute bars",
+    "status": "ok"
+   }
+  ],
+  "jobs": {
+   "failed_24h": [],
+   "last": [],
+   "note": "backfill: job history not checked",
+   "status": "unknown"
+  },
+  "kind": "lab_health",
+  "overall": "fail",
+  "prev_sha256": "f14fb98cd3d362d66b0efa5d029bfe6c818fdde1525ae00bf2b121905d231f34",
+  "written_utc": "2026-12-17T08:47:38.841897Z"
+ },
+ "kind": "lab_report",
+ "markdown": "# Lab report 2026-10-26\n\nHealth: **fail** (built later from the logs)\n- warn: NX3 missed events: 1627 events missed live\n- missing: BOOM1 picks: no boomshort/ledger/days/2026-10-26.json\n\n## What moved 8%\n\n| tier | up | down |\n|---|---|---|\n| main | 47 | 35 |\n| penny | 22 | 35 |\n| thin | 116 | 187 |\n\nMain and penny movers by where we lost them:\n\n- observation: no news: 87 (63%)\n- observation: late: 30 (22%)\n- observation: filtered: 22 (16%)\n\nEntering 5 minutes after the 8% touch and holding to the close: -0.92% a trade after costs over 136 movers, 32% positive.\n",
+ "movers": {
+  "boom": {},
+  "by_label": {
+   "observation: filtered": 22,
+   "observation: late": 30,
+   "observation: no news": 87
+  },
+  "by_tier": {
+   "main": {
+    "down": 35,
+    "up": 47
+   },
+   "penny": {
+    "down": 35,
+    "up": 22
+   },
+   "thin": {
+    "down": 187,
+    "up": 116
+   }
+  },
+  "movers": 442,
+  "reactive": {
+   "1m": {
+    "mean_net": -0.008504037682883684,
+    "n": 139,
+    "share_positive": 0.3237410071942446
+   },
+   "5m": {
+    "mean_net": -0.009201875118138185,
+    "n": 136,
+    "share_positive": 0.3161764705882353
+   }
+  }
+ },
+ "news": null,
+ "prev_sha256": "83c34e8d3b1e856a99977c8bbd9ac89eb1f5402d84df3e8e3b16fdb3e20d1c07",
+ "verdict": null,
+ "written_utc": "2026-12-17T18:26:17.108248Z"
+}

@@ -1,0 +1,155 @@
+{
+ "ai": null,
+ "attrib": {
+  "backfill": true,
+  "day": "2026-10-29",
+  "execution": {
+   "entry_slip": null,
+   "exit_slip": null,
+   "orders": 0,
+   "rejected": []
+  },
+  "kind": "lab_attrib",
+  "n": {
+   "decided": 198,
+   "fired": 3,
+   "picked": 3,
+   "with_outcome": 197
+  },
+  "prediction": {
+   "below_bar_net": 0.00532629975283875,
+   "fired_hit": 0.3333333333333333,
+   "fired_net": -0.014567648077287595,
+   "ic": 0.03848544493939708
+  },
+  "prev_sha256": "7ee2dd27d914b2d70f795974330d38d94e4b5f35ec5b5cc8d3fac345c6eab862",
+  "selection": {
+   "all_fired_net": -0.014567648077287595,
+   "cap_effect": 0.0,
+   "order_effect": 0.0,
+   "picked_net": -0.014567648077287595,
+   "picked_were_top_ranked": 3,
+   "ranked_net": -0.014567648077287595,
+   "side_full": 0
+  },
+  "verdict": "Biggest drag: prediction (everything NX3 fired averaged -1.46% a trade).",
+  "written_utc": "2026-12-17T18:26:17.187665Z"
+ },
+ "backfill": true,
+ "day": "2026-10-30",
+ "health": {
+  "backfill": true,
+  "day": "2026-10-30",
+  "inputs": [
+   {
+    "item": "NX3 day log",
+    "note": "2071 events, 880 decided, 146 fired, 232 missed, written 2026-10-30T20:20:20.873332Z",
+    "status": "ok"
+   },
+   {
+    "item": "NX3 missed events",
+    "note": "232 events missed live",
+    "status": "warn"
+   },
+   {
+    "item": "BOOM1 picks",
+    "note": "no boomshort/ledger/days/2026-10-30.json",
+    "status": "missing"
+   },
+   {
+    "item": "Daily bars",
+    "note": "5111 of 5290 symbols have a bar (97%)",
+    "status": "ok"
+   },
+   {
+    "item": "Minute bars for movers",
+    "note": "926 movers, 0 without minute bars",
+    "status": "ok"
+   }
+  ],
+  "jobs": {
+   "failed_24h": [],
+   "last": [],
+   "note": "backfill: job history not checked",
+   "status": "unknown"
+  },
+  "kind": "lab_health",
+  "overall": "fail",
+  "prev_sha256": "292a44b57769880b8c4236fdc07f0fae6cf8985b567f8617d766021ba5d3fa3e",
+  "written_utc": "2026-12-17T08:49:27.255393Z"
+ },
+ "kind": "lab_report",
+ "markdown": "# Lab report 2026-10-30\n\nHealth: **fail** (built later from the logs)\n- warn: NX3 missed events: 232 events missed live\n- missing: BOOM1 picks: no boomshort/ledger/days/2026-10-30.json\n\n## What moved 8%\n\n| tier | up | down |\n|---|---|---|\n| main | 28 | 346 |\n| penny | 10 | 131 |\n| thin | 112 | 299 |\n\nMain and penny movers by where we lost them:\n\n- observation: no news: 327 (63%)\n- prediction: below bar: 73 (14%)\n- observation: late: 53 (10%)\n- selection: side full: 42 (8%)\n- observation: filtered: 12 (2%)\n- picked: 4 (1%)\n- prediction: wrong side: 3 (1%)\n- execution: not borrowable: 1 (0%)\n\nEntering 5 minutes after the 8% touch and holding to the close: -0.31% a trade after costs over 512 movers, 37% positive.\n\n## NX3 attribution (2026-10-29)\n\n| step | measure | value |\n|---|---|---|\n| prediction | rank correlation of score and outcome, all scored events | +0.038 |\n| prediction | everything fired, per trade after costs | -1.46% |\n| prediction | below the bar, per trade if taken | +0.53% |\n| selection | the 6 picked, per trade | -1.46% |\n| selection | the 6 a score ranking would have picked | -1.46% |\n| selection | picks that were also top-ranked | 3 of 6 |\n| execution | paper entry fill vs ledger price | n/a |\n| execution | paper exit fill vs ledger price | n/a |\n| execution | orders rejected | 0 |\n\nBiggest drag: prediction (everything NX3 fired averaged -1.46% a trade).\n",
+ "movers": {
+  "boom": {},
+  "by_label": {
+   "execution: not borrowable": 1,
+   "observation: filtered": 12,
+   "observation: late": 53,
+   "observation: no news": 327,
+   "picked": 4,
+   "prediction: below bar": 73,
+   "prediction: wrong side": 3,
+   "selection: side full": 42
+  },
+  "by_tier": {
+   "main": {
+    "down": 346,
+    "up": 28
+   },
+   "penny": {
+    "down": 131,
+    "up": 10
+   },
+   "thin": {
+    "down": 299,
+    "up": 112
+   }
+  },
+  "movers": 926,
+  "reactive": {
+   "1m": {
+    "mean_net": -0.003171229631570235,
+    "n": 513,
+    "share_positive": 0.3762183235867446
+   },
+   "5m": {
+    "mean_net": -0.003083359236865348,
+    "n": 512,
+    "share_positive": 0.373046875
+   }
+  }
+ },
+ "news": {
+  "by_reason": {
+   "observation: missed": {
+    "mean_net": null,
+    "n": 1536,
+    "n_outcome": 0
+   },
+   "observation: not in universe": {
+    "mean_net": null,
+    "n": 112,
+    "n_outcome": 0
+   },
+   "picked": {
+    "mean_net": -0.014567648077287595,
+    "n": 3,
+    "n_outcome": 3
+   },
+   "prediction: below bar": {
+    "mean_net": 0.00532629975283875,
+    "n": 195,
+    "n_outcome": 194
+   }
+  },
+  "decided": 198,
+  "events": 1846,
+  "fired": 3,
+  "picked": 3,
+  "with_outcome": 197
+ },
+ "prev_sha256": "e3f40dcb941e5bb1bb2ee698b7586c972e61a3644d82fb2a42163c27ad5904ad",
+ "verdict": "Biggest drag: prediction (everything NX3 fired averaged -1.46% a trade).",
+ "written_utc": "2026-12-17T18:26:17.245929Z"
+}

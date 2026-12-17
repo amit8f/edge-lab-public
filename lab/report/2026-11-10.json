@@ -1,0 +1,149 @@
+{
+ "ai": null,
+ "attrib": {
+  "backfill": true,
+  "day": "2026-11-09",
+  "execution": {
+   "entry_slip": -0.03317912618968951,
+   "exit_slip": -0.00041336968766170386,
+   "n_compared": 6,
+   "orders": 6,
+   "rejected": []
+  },
+  "kind": "lab_attrib",
+  "n": {
+   "decided": 1257,
+   "fired": 91,
+   "picked": 6,
+   "with_outcome": 1241
+  },
+  "prediction": {
+   "below_bar_net": -0.012360716001606757,
+   "fired_hit": 0.47619047619047616,
+   "fired_net": -0.005054209786789543,
+   "ic": -0.03519745796098579
+  },
+  "prev_sha256": "af6266949a35eeba6dbe891e2c96f46be60e67849f309576fd35beee4019b3be",
+  "selection": {
+   "all_fired_net": -0.005054209786789543,
+   "cap_effect": 0.1038921855758907,
+   "order_effect": 0.01509571054242656,
+   "picked_net": 0.09883797578910115,
+   "picked_were_top_ranked": 2,
+   "ranked_net": 0.0837422652466746,
+   "side_full": 85
+  },
+  "verdict": "Biggest drag: execution (paper fills vs ledger prices -3.36%).",
+  "written_utc": "2026-12-17T18:26:17.532981Z"
+ },
+ "backfill": true,
+ "day": "2026-11-10",
+ "health": {
+  "backfill": true,
+  "day": "2026-11-10",
+  "inputs": [
+   {
+    "item": "NX3 day log",
+    "note": "1977 events, 1184 decided, 120 fired, 0 missed, written 2026-11-10T21:20:05.646017Z",
+    "status": "ok"
+   },
+   {
+    "item": "BOOM1 picks",
+    "note": "0 picks, decided None",
+    "status": "ok"
+   },
+   {
+    "item": "Daily bars",
+    "note": "5143 of 5290 symbols have a bar (97%)",
+    "status": "ok"
+   },
+   {
+    "item": "Minute bars for movers",
+    "note": "698 movers, 0 without minute bars",
+    "status": "ok"
+   }
+  ],
+  "jobs": {
+   "failed_24h": [],
+   "last": [],
+   "note": "backfill: job history not checked",
+   "status": "unknown"
+  },
+  "kind": "lab_health",
+  "overall": "warn",
+  "prev_sha256": "2d65196fe066ee547ac779f3fa4313d89f9ed854ae27f09331195178313b11ca",
+  "written_utc": "2026-12-17T08:55:10.917384Z"
+ },
+ "kind": "lab_report",
+ "markdown": "# Lab report 2026-11-10\n\nHealth: **warn** (built later from the logs)\n\n## What moved 8%\n\n| tier | up | down |\n|---|---|---|\n| main | 34 | 115 |\n| penny | 40 | 108 |\n| thin | 153 | 248 |\n\nMain and penny movers by where we lost them:\n\n- observation: no news: 148 (50%)\n- prediction: below bar: 75 (25%)\n- observation: late: 35 (12%)\n- selection: side full: 32 (11%)\n- picked: 4 (1%)\n- prediction: wrong side: 3 (1%)\n\nEntering 5 minutes after the 8% touch and holding to the close: -0.77% a trade after costs over 293 movers, 34% positive.\n\n## NX3 attribution (2026-11-09)\n\n| step | measure | value |\n|---|---|---|\n| prediction | rank correlation of score and outcome, all scored events | -0.035 |\n| prediction | everything fired, per trade after costs | -0.51% |\n| prediction | below the bar, per trade if taken | -1.24% |\n| selection | the 6 picked, per trade | +9.88% |\n| selection | the 6 a score ranking would have picked | +8.37% |\n| selection | picks that were also top-ranked | 2 of 6 |\n| execution | paper entry fill vs ledger price | -3.32% |\n| execution | paper exit fill vs ledger price | -0.04% |\n| execution | orders rejected | 0 |\n\nBiggest drag: execution (paper fills vs ledger prices -3.36%).\n",
+ "movers": {
+  "boom": {},
+  "by_label": {
+   "observation: late": 35,
+   "observation: no news": 148,
+   "picked": 4,
+   "prediction: below bar": 75,
+   "prediction: wrong side": 3,
+   "selection: side full": 32
+  },
+  "by_tier": {
+   "main": {
+    "down": 115,
+    "up": 34
+   },
+   "penny": {
+    "down": 108,
+    "up": 40
+   },
+   "thin": {
+    "down": 248,
+    "up": 153
+   }
+  },
+  "movers": 698,
+  "reactive": {
+   "1m": {
+    "mean_net": -0.008248402544280288,
+    "n": 294,
+    "share_positive": 0.3333333333333333
+   },
+   "5m": {
+    "mean_net": -0.007665482752183549,
+    "n": 293,
+    "share_positive": 0.3412969283276451
+   }
+  }
+ },
+ "news": {
+  "by_reason": {
+   "observation: not in universe": {
+    "mean_net": null,
+    "n": 1091,
+    "n_outcome": 0
+   },
+   "picked": {
+    "mean_net": 0.09883797578910115,
+    "n": 6,
+    "n_outcome": 6
+   },
+   "prediction: below bar": {
+    "mean_net": -0.012360716001606757,
+    "n": 1166,
+    "n_outcome": 1157
+   },
+   "selection: side full": {
+    "mean_net": -0.013045916369550369,
+    "n": 85,
+    "n_outcome": 78
+   }
+  },
+  "decided": 1257,
+  "events": 2348,
+  "fired": 91,
+  "picked": 6,
+  "with_outcome": 1241
+ },
+ "prev_sha256": "9d00e023431e7549e410e96832bd360fd96bb407294b968f1dc6fb16800c3d13",
+ "verdict": "Biggest drag: execution (paper fills vs ledger prices -3.36%).",
+ "written_utc": "2026-12-17T18:26:17.597816Z"
+}
