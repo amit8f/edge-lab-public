@@ -39,8 +39,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          RUN_ID: ${{ github.run_id }}
-        run: |
-          others=$(gh run list -R "$REPO" --workflow kick.yml --limit 20 --json databaseId,status \
-            --jq "[.[] | select(.databaseId != $RUN_ID and (.status == \"queued\" or .status == \"in_progress\" or .status == \"pending\" or .status == \"waiting\"))] | length")
-          if [[ "$others" == "0" ]]; then gh workflow run kick.yml -R "$REPO" --ref main; echo queued; else echo "another run is queued"; fi
+        # Always queue the next link. The concurrency group keeps one run going and at most one waiting, so a
+        # scheduled run that is also waiting merges with this one. (Until 2026-12-17 this step skipped the queue
+        # when it saw "another run", a waiting cron run GitHub then dropped: the chain broke 13:15-17:19 UTC and
+        # nx3-live and boom-short missed the morning.)
+        run: gh api -X POST "repos/$REPO/actions/workflows/kick.yml/dispatches" -f ref=main && echo queued

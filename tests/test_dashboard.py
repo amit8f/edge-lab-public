@@ -300,10 +300,12 @@ def test_boom1_book_counts_finished_days_only(tmp_path, monkeypatch):
     assert abs(b["hit_rate"] - 2 / 3) < 1e-9 and b["note"].startswith("2 of 3 picks")
 
 
-def test_boom_tab_totals(tmp_path):
+def test_boom_tab_totals(tmp_path, monkeypatch):
     import json as _j
 
     from dashboard import build as DB
+    gap = DB._gap_days
+    monkeypatch.setattr(DB, "_gap_days", lambda stems, today=None: gap(stems, "2026-11-13"))
     led = tmp_path / "state-boomshort" / "boomshort" / "ledger"
     (led / "settle").mkdir(parents=True)
     (led / "days").mkdir()
@@ -436,3 +438,19 @@ def test_latest_prices_use_the_sip_close_when_the_iex_print_is_old(monkeypatch):
         return {"bars": {"AIOK": [{"t": "2026-11-26T05:00:00Z", "c": 5.0}, {"t": "2026-11-27T05:00:00Z", "c": 4.52}]}}
     monkeypatch.setattr(B, "alpaca_get", get)
     assert B.latest_prices({"AIOK"}) == {"AIOK": 4.52}
+
+
+def test_boom_tab_lists_days_with_no_log(tmp_path):
+    import json as _j
+
+    from dashboard import build as DB
+    assert DB._gap_days(["2026-12-07", "2026-12-09"], "2026-12-11") == ["2026-12-08", "2026-12-10"]
+    assert "2026-11-26" not in DB._gap_days(["2026-11-25"], "2026-11-28")      # Thanksgiving
+    led = tmp_path / "state-boomshort" / "boomshort" / "ledger"
+    (led / "days").mkdir(parents=True)
+    for d in ("2026-12-09", "2026-12-11"):
+        (led / "days" / f"{d}.json").write_text(_j.dumps({"status": "missed" if d == "2026-12-11" else "decided",
+                                                          "picks": [] if d == "2026-12-11" else [{"symbol": "A"}]}))
+    days = DB.boom1_days(tmp_path, "2026-12-14")
+    missed = {d["day"]: d["missed"] for d in days if d.get("missed")}
+    assert missed["2026-12-10"].startswith("no pick list") and missed["2026-12-11"].endswith("too late")

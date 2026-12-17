@@ -99,9 +99,23 @@ jobs:
     needs: data
     permissions:
       actions: write
+      contents: read
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Backup starter (one kick pass)
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # the kick chain broke on 2026-12-17 and nx3-live and boom-short missed the morning; this chain runs every
+        # ~8 minutes, so one pass here starts anything kick should have started and didn't
+        run: python3 -m core.kick --repo "${{ github.repository }}" --once --skip dashboard.yml
+
       - name: Start the next build
         env:
           GH_TOKEN: ${{ github.token }}

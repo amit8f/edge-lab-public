@@ -55,3 +55,19 @@ def test_nightly_jobs_started_on_trading_nights_only():
     assert kick.due(utc(2026, 12, 1, 3, 40), ran, set()) == ["m4-daily.yml"]
     assert kick.due(utc(2026, 12, 1, 3, 25), {}, set()) == ["nx1-nightly.yml"]     # 10:25pm ET
     assert kick.due(utc(2026, 12, 6, 4, 52), {}, set()) == []                        # Saturday night
+
+
+def test_once_makes_one_pass_and_skips(monkeypatch):
+    calls = []
+
+    def fake_gh(*args):
+        calls.append(args)
+        return "[]"
+
+    monkeypatch.setattr(kick, "gh", fake_gh)
+    monkeypatch.setattr(kick, "due", lambda now, runs, closed: [wf for wf in runs])
+    monkeypatch.setattr(kick.time, "sleep", lambda s: (_ for _ in ()).throw(AssertionError("slept")))
+    kick.main(["--repo", "o/r", "--once", "--skip", "dashboard.yml"])
+    started = [c[2] for c in calls if c[:2] == ("workflow", "run")]
+    assert "dashboard.yml" not in started and "boom-short.yml" in started and "nx3-live.yml" in started
+    assert not any(c[:2] == ("run", "list") and "dashboard.yml" in c for c in calls)

@@ -683,6 +683,10 @@ def boomall_tab(st):
                               "live": True} for s in rec[side]]
             row[f"{side}_usd"] = stl.get(f"{side}_pnl_usd") if stl else None
         days.append(row)
+    for g in _gap_days([d["day"] for d in days]):
+        days.append({"day": g, "status": "missed", "reason": "the morning job did not run", "picks": 0,
+                     "settled": False, "shorts": [], "longs": [], "shorts_usd": None, "longs_usd": None})
+    days.sort(key=lambda d: d["day"])
     summ = {side: {"trades": len(tot[side]), "target": 100, "pnl_usd": cum[side], "pnl_pct": 100 * cum[side] / 5000.0,
                    "wins": sum(x > 0 for x in tot[side]), "mean": sum(tot[side]) / len(tot[side]) if tot[side] else None,
                    "control_mean": sum(ctl[side]) / len(ctl[side]) if ctl[side] else None} for side in tot}
@@ -795,24 +799,57 @@ def cryslow_books(st):
 
 def boom1_days(st, today=None):
     """BOOM1's forward record (research/prereg/BOOM1.md) from the 20 picks BOOM-SHORT logs each morning: per finished
-    session, how many picks moved 8% from the open (high or low). Days without picks (a crash) are left out."""
+    session, how many picks moved 8% from the open (high or low). Trading days with no picks (the morning job did not
+    run, or ran too late) are listed as missed, with picks 0, so a gap shows instead of vanishing."""
     led = st / "state-boomshort" / "boomshort" / "ledger"
     today = today or datetime.now(timezone.utc).astimezone(ZoneInfo("America/New_York")).strftime("%Y-%m-%d")
     out = []
-    for f in sorted((led / "days").glob("*.json")):
-        picks = [p["symbol"] for p in (_json(f) or {}).get("picks", [])]
-        if not picks or f.stem >= today:
+    files = {f.stem: f for f in (led / "days").glob("*.json")}
+    if not files:
+        return out
+    closed = _closed_days()
+    span = pd.bdate_range(min(files), today, inclusive="left")
+    for day in [d.strftime("%Y-%m-%d") for d in span if d.strftime("%Y-%m-%d") not in closed] + \
+            [k for k in files if k < today and pd.Timestamp(k).weekday() >= 5]:
+        f = files.get(day)
+        rec = _json(f) or {} if f else {}
+        picks = [p["symbol"] for p in rec.get("picks", [])]
+        if not picks:
+            why = ("the morning job started too late" if rec.get("status") == "missed"
+                   else f"no pick list ({rec.get('status') or 'the morning job did not run'})")
+            out.append({"day": day, "picks": 0, "hits": 0, "missed": why})
             continue
+        f = files[day]
         rg = _safe(day_ranges, picks, f.stem) or {}
         mv = [m for m in (boom_move(rg.get(s)) for s in picks) if m]
         if mv:
             out.append({"day": f.stem, "picks": len(mv), "hits": sum(m["hit"] for m in mv)})
-    return out
+    return sorted(out, key=lambda d: d["day"])
+
+
+def _gap_days(stems, today=None):
+    """Trading days from the first logged day up to yesterday (ET) that have no log file at all."""
+    if not stems:
+        return []
+    today = today or datetime.now(timezone.utc).astimezone(ZoneInfo("America/New_York")).strftime("%Y-%m-%d")
+    closed, have = _closed_days(), set(stems)
+    return [d.strftime("%Y-%m-%d") for d in pd.bdate_range(min(stems), today, inclusive="left")
+            if d.strftime("%Y-%m-%d") not in have and d.strftime("%Y-%m-%d") not in closed]
+
+
+def _closed_days():
+    """NYSE full-day closures (deploy/nyse_holidays.txt, one date per line)."""
+    try:
+        return {x.strip()[:10] for x in (Path(__file__).resolve().parent.parent / "deploy" / "nyse_holidays.txt")
+                .read_text().splitlines() if x.strip() and not x.startswith("#")}
+    except OSError:
+        return set()
 
 
 def boom1_book(st, today=None, days=None):
     """BOOM1's card for the Books tab. History: 55% of picks moved 8%, random stocks 3%."""
     days = boom1_days(st, today) if days is None else days
+    days = [d for d in days if not d.get("missed")]
     hits, priced = sum(d["hits"] for d in days), sum(d["picks"] for d in days)
     rate = hits / priced if priced else None
     note = (f"{hits} of {priced} picks moved 8%+ from the open ({100 * rate:.0f}%). History 55%, random 3%."
@@ -870,6 +907,11 @@ def boom_tab(st, boom1):
                      "picks": boom_picks(rec),
                      "trades": len(tr), "pnl_usd": pnl if stl else None, "cum_pct": 100 * cum / 5000.0,
                      "mean": sum(tr) / len(tr) if tr else None, "control_mean": sum(cn) / len(cn) if cn else None})
+    for g in _gap_days([d["day"] for d in days]):
+        days.append({"day": g, "status": "missed", "reason": "no log", "text": "No trade: the morning job did not run.",
+                     "shorts": [], "cut": None, "picks": [], "trades": 0, "pnl_usd": None, "cum_pct": None,
+                     "mean": None, "control_mean": None})
+    days.sort(key=lambda d: d["day"])
     for d in days[-5:]:              # the last 5 mornings: how far each pick went from the open
         if d["picks"]:
             rg = _safe(day_ranges, [p["symbol"] for p in d["picks"]], d["day"]) or {}
