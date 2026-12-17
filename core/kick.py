@@ -82,17 +82,24 @@ def created(repo, wf):
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--repo", required=True)
-    ap.add_argument("--minutes", type=float, required=True)
+    ap.add_argument("--minutes", type=float, default=0)
+    ap.add_argument("--once", action="store_true", help="one pass, then exit (the dashboard chain's backup starter)")
+    ap.add_argument("--skip", nargs="*", default=[], help="workflows this pass leaves alone")
     a = ap.parse_args(argv)
     closed = holidays()
     stop = time.monotonic() + a.minutes * 60
-    while time.monotonic() < stop:
+    wfs = [wf for wf in dict.fromkeys((*JOBS, *EVERY)) if wf not in a.skip]
+    while True:
         try:
-            for wf in due(datetime.now(ET), {wf: created(a.repo, wf) for wf in (*JOBS, *EVERY)}, closed):
+            for wf in due(datetime.now(ET), {wf: created(a.repo, wf) for wf in wfs}, closed):
+                if wf in a.skip:
+                    continue
                 gh("workflow", "run", wf, "-R", a.repo, "--ref", "main")
                 print(f"{datetime.now(ET):%Y-%m-%d %H:%M} ET started {wf}")
         except subprocess.CalledProcessError as e:  # a failed call is retried next minute
             print(f"::warning::gh failed ({e.returncode})", file=sys.stderr)
+        if a.once or time.monotonic() >= stop:
+            break
         time.sleep(60)
 
 

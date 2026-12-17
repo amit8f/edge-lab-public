@@ -473,10 +473,13 @@ function renderBoomTab() {
     sub ? el("div", { class: "muted small", text: sub }) : null);
   $("boom1sum").replaceChildren(
     stat("Picks that moved 8%+", pct(b1.hit_rate), b1.hit_rate == null ? "muted" : b1.hit_rate >= 0.4 ? "up" : "down",
-      `${b1.hits} of ${b1.picks} picks over ${b1.days.length} days`),
+      `${b1.hits} of ${b1.picks} picks over ${b1.days.filter(d => !d.missed).length} days`
+        + (b1.days.some(d => d.missed) ? ` · ${b1.days.filter(d => d.missed).length} days missed` : "")),
     stat("History (2020-2025)", pct(b1.history), "", "what BOOM1 scored before going live"),
     stat("Random stocks", pct(b1.random), "muted", "the same test on random picks"));
-  $("boom1days").replaceChildren(...b1.days.slice().reverse().map(d => el("div", { class: "job" },
+  $("boom1days").replaceChildren(...b1.days.slice().reverse().map(d => d.missed
+    ? el("div", { class: "job bad" }, el("span", { text: d.day }), el("span", { class: "down", text: `No picks: ${d.missed}` }))
+    : el("div", { class: "job" },
     el("span", { text: d.day }), el("span", { class: d.hits / d.picks >= 0.4 ? "up" : "muted",
       text: `${d.hits} of ${d.picks} moved 8%+ · ${pct(d.hits / d.picks)}` }))));
   $("boomssum").replaceChildren(
