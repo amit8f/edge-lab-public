@@ -20,4 +20,6 @@ jobs:
       - env:
           TASTYTRADES_CLIENT_SECRET: ${{ secrets.TASTYTRADES_CLIENT_SECRET }}
           TASTYTRADES_REFRESH_TOKEN: ${{ secrets.TASTYTRADES_REFRESH_TOKEN }}
-        run: PYTHONPATH=. python -c "import sys; sys.modules['tracks.news.nx1_study']=type(sys)('x'); sys.modules['tracks.news.nx1_study'].NOTIONAL=500; from tracks.news import tasty_sandbox as T; raise SystemExit(T.check())"
+        run: |
+          python -c "import os,re; v=os.environ['TASTYTRADES_REFRESH_TOKEN'].strip(); print('refresh len', len(v), 'dots', v.count('.'), 'uuid-shaped', bool(re.fullmatch(r'[0-9a-f-]{36}', v))); w=os.environ['TASTYTRADES_CLIENT_SECRET'].strip(); print('secret len', len(w), 'dots', w.count('.'))"
+          PYTHONPATH=. python -c "import sys; sys.modules['tracks.news.nx1_study']=type(sys)('x'); sys.modules['tracks.news.nx1_study'].NOTIONAL=500; from tracks.news import tasty_sandbox as T; raise SystemExit(T.check())"
