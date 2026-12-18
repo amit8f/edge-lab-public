@@ -50,9 +50,21 @@ class Broker:
                         json={"grant_type": "refresh_token", "refresh_token": self.refresh,
                               "client_secret": self.secret})
         if r.status_code >= 300:
-            raise RuntimeError(f"token refresh failed: HTTP {r.status_code}")   # never prints the body (no secrets)
+            raise RuntimeError(f"token refresh failed: HTTP {r.status_code} {self._why(r)}")
         self.tok, self.exp = r.json()["access_token"], time.monotonic() + 13 * 60
         return self.tok
+
+    def _why(self, r):
+        """The error code tastytrade gave, with both secrets blanked out of it."""
+        try:
+            js = r.json()
+        except ValueError:
+            return ""
+        e = js.get("error")
+        msg = str(e.get("code") or e.get("message")) if isinstance(e, dict) else f"{e} {js.get('error_description') or ''}"
+        for x in (self.secret, self.refresh):
+            msg = msg.replace(x, "***")
+        return msg[:160]
 
     def _call(self, method, path, body=None, params=None):
         r = self.s.request(method, f"{self.base}{path}", json=body, params=params, timeout=30,
