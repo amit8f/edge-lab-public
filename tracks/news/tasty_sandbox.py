@@ -108,6 +108,8 @@ class Broker:
 
 def broker():
     sec, ref = os.environ.get("TASTYTRADES_CLIENT_SECRET"), os.environ.get("TASTYTRADES_REFRESH_TOKEN")
+    clean = lambda v: (v or "").strip().strip("`'\"").strip()   # the docs page shows values in backticks
+    sec, ref = clean(sec), clean(ref)
     return Broker(sec, ref) if sec and ref else None
 
 
