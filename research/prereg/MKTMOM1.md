@@ -40,3 +40,12 @@ likely arbitraged away; a 0.20% round trip on a 30-minute hold is a heavy cost. 
 (mean > 0, t >= 2) may go to a forward shadow book only with Amit's OK.
 
 **If it passes.** A forward paper shadow book (no real money), only after Amit's approval, per his 2026-12-17 rule.
+
+## Clarification 2026-12-18 (before any run; how the data is put together)
+
+The stock universe comes from W1's daily cache (tracks/news/w1_data.py): every common stock named in SEC's insider
+data sets, point-in-time ticker map, delisted names kept, raw OHLCV plus all-adjusted close, dv20 and >15-day series
+breaks already applied. Betas use all-adjusted daily closes; the price and dollar-volume screens use the previous
+row's raw close and dv20. SPY's daily closes come from Alpaca (all-adjusted for betas, raw for r1's previous close).
+One-minute bars are raw (same-day prices, no split inside a session). Early-close sessions have no 15:30 bar and drop
+out. Code: tracks/main/mktmom1_study.py, workflow mktmom1.yml (basket, minutes, test).
