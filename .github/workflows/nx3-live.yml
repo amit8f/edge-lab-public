@@ -55,7 +55,11 @@ jobs:
         env:
           ALPACA_API_KEY_ID: ${{ secrets.ALPACA_API_KEY_ID }}
           ALPACA_API_SECRET_KEY: ${{ secrets.ALPACA_API_SECRET_KEY }}
-        run: PYTHONPATH=. .venv/bin/python -m tracks.news.nx3_live --check
+          TASTYTRADES_CLIENT_SECRET: ${{ secrets.TASTYTRADES_CLIENT_SECRET }}   # tastytrade SANDBOX only
+          TASTYTRADES_REFRESH_TOKEN: ${{ secrets.TASTYTRADES_REFRESH_TOKEN }}
+        run: |
+          PYTHONPATH=. .venv/bin/python -m tracks.news.nx3_live --check
+          PYTHONPATH=. .venv/bin/python -m tracks.news.tasty_sandbox || echo "::warning::tastytrade sandbox check failed"
 
       - name: Restore the state branch
         if: inputs.check != 'true'
@@ -77,6 +81,8 @@ jobs:
           ALPACA_NX3_SECRET_KEY: ${{ secrets.ALPACA_NX3_SECRET_KEY }}
           ALPACA_NX3ALL_KEY_ID: ${{ secrets.ALPACA_NX3ALL_KEY_ID }}
           ALPACA_NX3ALL_SECRET_KEY: ${{ secrets.ALPACA_NX3ALL_SECRET_KEY }}
+          TASTYTRADES_CLIENT_SECRET: ${{ secrets.TASTYTRADES_CLIENT_SECRET }}   # tastytrade SANDBOX only (tasty_sandbox.py)
+          TASTYTRADES_REFRESH_TOKEN: ${{ secrets.TASTYTRADES_REFRESH_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}     # NXS-LLM sizes, once a day after the close
         run: |
           stop=$(( $(date +%s) + 330 * 60 ))
