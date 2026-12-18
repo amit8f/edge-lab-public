@@ -78,19 +78,6 @@ jobs:
           path: cache/react1
           key: react1-v1-${{ github.run_id }}
 
-      - name: Queue the next run
-        if: success() && inputs.stage != 'test'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          case "${{ inputs.stage }}" in
-            events) NEXT=minutes ;;
-            minutes) if grep -q "time budget used" stage.log; then NEXT=minutes; else NEXT=fit; fi ;;
-            fit) NEXT=test ;;
-          esac
-          gh workflow run react1.yml --repo "$GITHUB_REPOSITORY" --ref main -f stage="$NEXT"
-          echo "queued stage=$NEXT"
-
       - name: Commit the result to this branch
         if: inputs.stage == 'fit' || inputs.stage == 'test'
         env:
@@ -103,3 +90,16 @@ jobs:
           git commit -q -m "REACT1 ${{ inputs.stage }} (run ${{ github.run_id }})"
           auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
           git -c "http.extraheader=$auth" push -q origin "HEAD:${GITHUB_REF_NAME}"
+
+      - name: Queue the next run (after the commit, so the next stage sees fit's choice)
+        if: success() && inputs.stage != 'test'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          case "${{ inputs.stage }}" in
+            events) NEXT=minutes ;;
+            minutes) if grep -q "time budget used" stage.log; then NEXT=minutes; else NEXT=fit; fi ;;
+            fit) NEXT=test ;;
+          esac
+          gh workflow run react1.yml --repo "$GITHUB_REPOSITORY" --ref main -f stage="$NEXT"
+          echo "queued stage=$NEXT"
