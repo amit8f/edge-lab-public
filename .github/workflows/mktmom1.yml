@@ -1,0 +1,101 @@
+# MKTMOM1 (research/prereg/MKTMOM1.md): market intraday momentum in high-beta stocks, one look on 2019-Sep 2025.
+# Manual start with stage=basket; basket queues minutes, minutes queues itself until done, then test runs once and
+# commits research/results/MKTMOM1/. Reads W1's daily cache (read only); writes only its own cache mktmom1-v1-*.
+name: mktmom1
+
+on:
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: "basket, minutes or test"
+        required: true
+        default: basket
+        type: choice
+        options: [basket, minutes, test]
+
+permissions: {}
+
+concurrency:
+  group: mktmom1
+  cancel-in-progress: false
+
+jobs:
+  run:
+    permissions:
+      contents: write
+      actions: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7  # v10.2.0
+        with:
+          version: "0.13.0"
+          enable-cache: true
+          cache-dependency-glob: requirements.txt
+
+      - name: Python and packages
+        run: |
+          uv python install 3.12.10
+          uv venv --python 3.12.10 .venv
+          uv pip install --python .venv/bin/python -r requirements.txt
+
+      - name: Restore W1's daily cache (read only)
+        if: inputs.stage == 'basket'
+        uses: actions/cache/restore@v4
+        with:
+          path: cache/w1
+          key: w1-v1-none
+          restore-keys: w1-v1-
+
+      - name: Restore MKTMOM1's own cache
+        uses: actions/cache/restore@v4
+        with:
+          path: cache/mktmom1
+          key: mktmom1-v1-${{ github.run_id }}
+          restore-keys: mktmom1-v1-
+
+      - name: Run the stage
+        env:
+          ALPACA_API_KEY_ID: ${{ secrets.ALPACA_API_KEY_ID }}
+          ALPACA_API_SECRET_KEY: ${{ secrets.ALPACA_API_SECRET_KEY }}
+          STAGE: ${{ inputs.stage }}
+        run: |
+          set -o pipefail
+          if [[ "$STAGE" == basket ]]; then [[ -d cache/w1/w1/daily ]] || { echo "::error::W1's daily cache is missing"; exit 1; }; fi
+          PYTHONPATH=. .venv/bin/python -u -m tracks.main.mktmom1_study --stage "$STAGE" --w1 cache/w1 \
+            --state cache/mktmom1 --budget-min 320 | tee stage.log
+
+      - name: Save MKTMOM1's cache (also after a failure, so a rerun resumes)
+        if: always() && inputs.stage != 'test'
+        uses: actions/cache/save@v4
+        with:
+          path: cache/mktmom1
+          key: mktmom1-v1-${{ github.run_id }}
+
+      - name: Queue the next run
+        if: success() && inputs.stage != 'test'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ "${{ inputs.stage }}" == basket ]] || grep -q "time budget used" stage.log; then NEXT=minutes; else NEXT=test; fi
+          gh workflow run mktmom1.yml --repo "$GITHUB_REPOSITORY" --ref main -f stage="$NEXT"
+          echo "queued stage=$NEXT"
+
+      - name: Commit the result to this branch
+        if: inputs.stage == 'test'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research/results/MKTMOM1
+          git diff --cached --quiet && { echo "No result"; exit 1; }
+          git commit -q -m "MKTMOM1 result (run ${{ github.run_id }})"
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          git -c "http.extraheader=$auth" push -q origin "HEAD:${GITHUB_REF_NAME}"
