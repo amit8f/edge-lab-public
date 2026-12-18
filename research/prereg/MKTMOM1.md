@@ -49,3 +49,9 @@ breaks already applied. Betas use all-adjusted daily closes; the price and dolla
 row's raw close and dv20. SPY's daily closes come from Alpaca (all-adjusted for betas, raw for r1's previous close).
 One-minute bars are raw (same-day prices, no split inside a session). Early-close sessions have no 15:30 bar and drop
 out. Code: tracks/main/mktmom1_study.py, workflow mktmom1.yml (basket, minutes, test).
+
+## Clarification 2026-12-18 (before any result; data logistics only)
+
+W1's daily cache had been evicted from GitHub's cache store, so the study rebuilds the same daily bars with W1's own
+builder (`tracks/news/w1_data.stage_bars`, unchanged) into its own cache. Same universe and rules as the first
+clarification; nothing about the test changes.
