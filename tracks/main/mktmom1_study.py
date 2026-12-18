@@ -119,6 +119,11 @@ def stage_basket(w1, state, h):
     if out.exists():
         print("basket: done")
         return
+    done = Path(w1) / "bars_done"
+    if not done.exists():
+        print("basket: building W1's daily bars into the study's own cache (W1's cache was evicted); resumes by batch")
+        W.stage_bars(w1)
+        done.write_text("ok")
     spy = spy_daily(h)
     m = spy.pct_change()
     cands = []

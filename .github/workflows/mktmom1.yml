@@ -1,6 +1,6 @@
 # MKTMOM1 (research/prereg/MKTMOM1.md): market intraday momentum in high-beta stocks, one look on 2019-Sep 2025.
 # Manual start with stage=basket; basket queues minutes, minutes queues itself until done, then test runs once and
-# commits research/results/MKTMOM1/. Reads W1's daily cache (read only); writes only its own cache mktmom1-v1-*.
+# commits research/results/MKTMOM1/. Builds W1's daily bars (tracks/news/w1_data.py) into its own cache mktmom1-v1-* (W1's cache was evicted).
 name: mktmom1
 
 on:
@@ -45,14 +45,6 @@ jobs:
           uv venv --python 3.12.10 .venv
           uv pip install --python .venv/bin/python -r requirements.txt
 
-      - name: Restore W1's daily cache (read only)
-        if: inputs.stage == 'basket'
-        uses: actions/cache/restore@v4
-        with:
-          path: cache/w1
-          key: w1-v1-none
-          restore-keys: w1-v1-
-
       - name: Restore MKTMOM1's own cache
         uses: actions/cache/restore@v4
         with:
@@ -64,11 +56,11 @@ jobs:
         env:
           ALPACA_API_KEY_ID: ${{ secrets.ALPACA_API_KEY_ID }}
           ALPACA_API_SECRET_KEY: ${{ secrets.ALPACA_API_SECRET_KEY }}
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
           STAGE: ${{ inputs.stage }}
         run: |
           set -o pipefail
-          if [[ "$STAGE" == basket ]]; then [[ -d cache/w1/w1/daily ]] || { echo "::error::W1's daily cache is missing"; exit 1; }; fi
-          PYTHONPATH=. .venv/bin/python -u -m tracks.main.mktmom1_study --stage "$STAGE" --w1 cache/w1 \
+          PYTHONPATH=. .venv/bin/python -u -m tracks.main.mktmom1_study --stage "$STAGE" --w1 cache/mktmom1/src \
             --state cache/mktmom1 --budget-min 320 | tee stage.log
 
       - name: Save MKTMOM1's cache (also after a failure, so a rerun resumes)
@@ -83,7 +75,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if [[ "${{ inputs.stage }}" == basket ]] || grep -q "time budget used" stage.log; then NEXT=minutes; else NEXT=test; fi
+          if [[ "${{ inputs.stage }}" == basket ]]; then
+            if grep -q "basket: [0-9]* days" stage.log || grep -q "basket: done" stage.log; then NEXT=minutes; else NEXT=basket; fi
+          elif grep -q "time budget used" stage.log; then NEXT=minutes; else NEXT=test; fi
           gh workflow run mktmom1.yml --repo "$GITHUB_REPOSITORY" --ref main -f stage="$NEXT"
           echo "queued stage=$NEXT"
 
