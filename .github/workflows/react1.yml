@@ -1,0 +1,105 @@
+# REACT1 (research/prereg/REACT1.md): which 8% intraday moves are worth reacting to. Manual start with stage=events;
+# each stage queues the next (minutes repeats until done), fit commits REACT1_choice.json, then test runs once and
+# commits REACT1_result.json. Reads MKTMOM1's rebuilt W1 daily bars (read only); writes only its own cache react1-v1-*.
+name: react1
+
+on:
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: "events, minutes, fit or test"
+        required: true
+        default: events
+        type: choice
+        options: [events, minutes, fit, test]
+
+permissions: {}
+
+concurrency:
+  group: react1
+  cancel-in-progress: false
+
+jobs:
+  run:
+    permissions:
+      contents: write
+      actions: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7  # v10.2.0
+        with:
+          version: "0.13.0"
+          enable-cache: true
+          cache-dependency-glob: requirements.txt
+
+      - name: Python and packages
+        run: |
+          uv python install 3.12.10
+          uv venv --python 3.12.10 .venv
+          uv pip install --python .venv/bin/python -r requirements.txt
+
+      - name: Restore MKTMOM1's daily bars (read only)
+        if: inputs.stage == 'events'
+        uses: actions/cache/restore@v4
+        with:
+          path: cache/mktmom1
+          key: mktmom1-v1-none
+          restore-keys: mktmom1-v1-
+
+      - name: Restore REACT1's own cache
+        uses: actions/cache/restore@v4
+        with:
+          path: cache/react1
+          key: react1-v1-${{ github.run_id }}
+          restore-keys: react1-v1-
+
+      - name: Run the stage
+        env:
+          ALPACA_API_KEY_ID: ${{ secrets.ALPACA_API_KEY_ID }}
+          ALPACA_API_SECRET_KEY: ${{ secrets.ALPACA_API_SECRET_KEY }}
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+          STAGE: ${{ inputs.stage }}
+        run: |
+          set -o pipefail
+          PYTHONPATH=. .venv/bin/python -u -m tracks.main.react1_study --stage "$STAGE" --w1 cache/mktmom1/src \
+            --state cache/react1 --budget-min 320 | tee stage.log
+
+      - name: Save REACT1's cache (also after a failure, so a rerun resumes)
+        if: always() && inputs.stage != 'test'
+        uses: actions/cache/save@v4
+        with:
+          path: cache/react1
+          key: react1-v1-${{ github.run_id }}
+
+      - name: Queue the next run
+        if: success() && inputs.stage != 'test'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          case "${{ inputs.stage }}" in
+            events) NEXT=minutes ;;
+            minutes) if grep -q "time budget used" stage.log; then NEXT=minutes; else NEXT=fit; fi ;;
+            fit) NEXT=test ;;
+          esac
+          gh workflow run react1.yml --repo "$GITHUB_REPOSITORY" --ref main -f stage="$NEXT"
+          echo "queued stage=$NEXT"
+
+      - name: Commit the result to this branch
+        if: inputs.stage == 'fit' || inputs.stage == 'test'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research/results/REACT1
+          git diff --cached --quiet && { echo "No result"; exit 1; }
+          git commit -q -m "REACT1 ${{ inputs.stage }} (run ${{ github.run_id }})"
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          git -c "http.extraheader=$auth" push -q origin "HEAD:${GITHUB_REF_NAME}"
