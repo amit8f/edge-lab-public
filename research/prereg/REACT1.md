@@ -44,3 +44,9 @@ continue-only trades; feature importance.
 **Prediction (written first).** Penny round-trip costs are large and the lab's naive version loses; most published
 intraday continuation edges are small. P(pass) about 0.15. A near miss (mean > 0, t >= 2) can only go to a forward
 paper book with Amit's approval.
+
+## Clarification 2026-12-18 (before any data; how it is built)
+
+Daily bars come from MKTMOM1's rebuilt copy of W1's daily cache (same builder, `tracks/news/w1_data.stage_bars`).
+The previous-day return and 20-day volatility use all-adjusted closes up to the previous session. Code:
+`tracks/main/react1_study.py`, workflow `react1.yml` (events, minutes, fit, test).
