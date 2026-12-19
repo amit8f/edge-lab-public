@@ -454,3 +454,17 @@ def test_boom_tab_lists_days_with_no_log(tmp_path):
     days = DB.boom1_days(tmp_path, "2026-12-14")
     missed = {d["day"]: d["missed"] for d in days if d.get("missed")}
     assert missed["2026-12-10"].startswith("no pick list") and missed["2026-12-11"].endswith("too late")
+
+
+def test_tasty_row(tmp_path):
+    assert B.tasty_row(tmp_path)["status"] == "no orders logged yet"
+    f = tmp_path / "state-nx3" / "nx3" / "nx3" / "tasty"
+    f.mkdir(parents=True)
+    b = {"legs": [{"symbol": "AAA", "quantity": 49}]}
+    (f / "2026-12-18.json").write_text(json.dumps({"orders": [
+        {"kind": "entry", "symbol": "AAA", "body": b, "http": 201, "entry_iex": 10.0,
+         "tasty": {"filled_qty": 49, "fill_price": 10.1}},
+        {"kind": "entry", "symbol": "NOPE", "body": b, "dry": {"http": 422}}]}))
+    r = B.tasty_row(tmp_path)
+    assert r["status"].startswith("1 days, 1 buys sent, 1 filled, 1 refused") and "+1.00%" in r["status"]
+    assert round(r["positions"][0]["pl_pct"], 2) == 1.0

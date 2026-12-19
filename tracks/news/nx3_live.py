@@ -42,6 +42,7 @@ from tracks.news import nx3_orders as O
 from tracks.news import nx3all_orders as OA
 from tracks.news import nx3all_live as A
 from tracks.news import nx3hi_live as HI
+from tracks.news import tasty_sandbox as TS
 from tracks.news import nx3x5_live as X5
 from tracks.news import nx3sds_live as SDS
 from tracks.news import surv1long_live as SL
@@ -613,7 +614,7 @@ def instant_live(root, day, d, ses, api, effect, now):
 EXIT_BEFORE_CLOSE = pd.Timedelta(minutes=5)
 
 
-def run(state, minutes, api=None, clock=None, sleep=time.sleep, broker=O.broker, broker_all=OA.broker):
+def run(state, minutes, api=None, clock=None, sleep=time.sleep, broker=O.broker, broker_all=OA.broker, broker_tasty=TS.broker):
     """Polls until the session's last decision, then closes and settles the day. 3 = nothing more today."""
     root = Path(state) / "nx3"
     root.mkdir(parents=True, exist_ok=True)
@@ -640,6 +641,8 @@ def run(state, minutes, api=None, clock=None, sleep=time.sleep, broker=O.broker,
                 O.guarded(O.log_day, root, day, d, br)
             if bra := broker_all():
                 O.guarded(OA.log_day, root, day, d, bra)
+            if brt := broker_tasty():
+                TS.guarded(TS.log_day, root, day, d, brt)
         settle(root, api, cal, d)
         return 3
     if now < ses["open_t"] - PREP:
@@ -661,6 +664,7 @@ def run(state, minutes, api=None, clock=None, sleep=time.sleep, broker=O.broker,
     finbert, effect, last = api.finbert(fb), api.effect(), recent_heads(root)
     br = broker()           # EL-NX3 paper orders (nx3_orders); None without its secrets
     bra = broker_all()      # EL-NX3ALL paper orders (nx3all_orders), same
+    brt = broker_tasty()    # tastytrade SANDBOX, NX3-HI's longs (tasty_sandbox); None without its secrets
     ctx, market = {}, None
     while time.monotonic() < stop:
         now = clock()
@@ -694,6 +698,10 @@ def run(state, minutes, api=None, clock=None, sleep=time.sleep, broker=O.broker,
             O.guarded(OA.send_entries, day, d, bra)
             if late:
                 O.guarded(OA.send_exits, day, d, bra)
+        if brt and now >= ses["open_t"]:
+            TS.guarded(TS.send_entries, day, d, brt)
+            if late:
+                TS.guarded(TS.send_exits, day, d, brt)
         day.save()
         sleep(max(0.0, POLL_S - (time.monotonic() - start)))
     day.save()
@@ -706,6 +714,8 @@ def run(state, minutes, api=None, clock=None, sleep=time.sleep, broker=O.broker,
             O.guarded(O.log_day, root, day, d, br)
         if bra:
             O.guarded(OA.log_day, root, day, d, bra)
+        if brt:
+            TS.guarded(TS.log_day, root, day, d, brt)
         settle(root, api, cal, d)
         return 3
     return 0

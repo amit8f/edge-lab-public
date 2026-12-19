@@ -50,3 +50,11 @@ decided events after the close and picks NX3's 3 long + 3 short slots in time or
 (seed offset 200). Ledger kinds nx3hi_day and nx3hi_settle on state-nx3, no orders. First day 2026-11-04.
 Forward rule: book minus control, NW t >= 1.5 at 100 trades (near-miss bar); an Alpaca account only per rule 20.
 Written before any NX3-HI number exists.
+
+## Clarification 2026-12-18: tastytrade sandbox orders (plumbing only)
+
+Amit asked to connect the tastytrade sandbox (his real tastytrade account is "Limited": buys only). From the merge,
+NX3-HI's longs (first 3 a day, same bar, decided by NX3's live scorer) are also sent to the tastytrade SANDBOX
+(fake money, tracks/news/tasty_sandbox.py), $500 each, market day orders, dry run first. This changes nothing in
+the NX3-HI book, its control or its test. It only records whether orders, fees and fills work on tastytrade
+before any real money, which still needs Amit's written sign-off in research/PROTOCOL.md.

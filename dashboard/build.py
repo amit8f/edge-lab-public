@@ -1137,6 +1137,28 @@ def log_books(st):
     return out
 
 
+def tasty_row(st):
+    """The tastytrade SANDBOX account (tracks/news/tasty_sandbox.py): NX3-HI's buys, fake money. Read from the
+    logged orders, since the dashboard job has no tastytrade secrets."""
+    days = [_json(f) or {} for f in sorted((st / "state-nx3" / "nx3" / "nx3" / "tasty").glob("*.json"))]
+    ent = [r for d in days for r in d.get("orders", []) if r.get("kind") == "entry" and "body" in r]
+    if not days:
+        return {"name": "tastytrade sandbox (NX3-HI buys)", "status": "no orders logged yet"}
+    sent = [r for r in ent if r.get("http", 999) < 300]
+    filled = [r for r in sent if (r.get("tasty") or {}).get("filled_qty")]
+    refused = [r for r in ent if r.get("http", 0) >= 300 or (r.get("dry") or {}).get("http", 0) >= 300]
+    gap = [100 * (r["tasty"]["fill_price"] / float(r["entry_iex"]) - 1) for r in filled
+           if r["tasty"].get("fill_price") and r.get("entry_iex")]
+    last = days[-1]
+    note = (f"{len(days)} days, {len(sent)} buys sent, {len(filled)} filled, {len(refused)} refused"
+            + (f", fill vs scorer price {sum(gap) / len(gap):+.2f}% on average" if gap else ""))
+    return {"name": "tastytrade sandbox (NX3-HI buys)", "status": note,
+            "positions": [{"symbol": r["symbol"], "qty": r["body"]["legs"][0]["quantity"], "side": "buy, fill vs scorer price",
+                           "pl_pct": 0.0 if not (r.get("tasty") or {}).get("fill_price") else
+                           100 * (r["tasty"]["fill_price"] / float(r["entry_iex"]) - 1)}
+                          for r in last.get("orders", []) if r.get("kind") == "entry" and "body" in r]}
+
+
 def adaptive_status(st):
     led = _jsonl(st / "state" / "adaptive" / "ledger.jsonl")
     if not led:
@@ -1763,7 +1785,7 @@ def build(states, out, repo_root=".", repo=None, token=None):
     nx3 = nx3_days(st, Path(out) / "cache")
     mark_open_nx3(books, nx3)
     res = {"generated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "books": books,
-           "adaptive": adaptive_status(st), "accounts": account_rows(), "jobs": job_rows(repo, token),
+           "adaptive": adaptive_status(st), "accounts": account_rows() + [r for r in [_safe(tasty_row, st)] if r], "jobs": job_rows(repo, token),
            "timeouts": workflow_timeouts(repo_root),
            "nx3": nx3, "boomshort": _safe(boomshort_days, st) or [],
            "boom": _safe(boom_tab, st, b1days) or None, "boomall": _safe(boomall_tab, st) or None, "instant": _safe(instant_feed, st) or [], "boomi": _safe(boomi_feed, st) or [], "ideas": ideas(repo_root, books),
