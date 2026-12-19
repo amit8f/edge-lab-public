@@ -241,6 +241,10 @@ def check(br=None):
     print(f"[tasty] positions: {len(br.positions())}")
     code, js = br.dry_run(body(pd.Timestamp.now(), "SPY", 1, "Buy to Open", "check"))
     data = js.get("data") or {}
+    print("[tasty] error detail", json.dumps(js.get("error"))[:1500])
+    b2 = body(pd.Timestamp.now(), "SPY", 1, "Buy to Open", "check2") | {"order-type": "Limit", "price": "500.00", "price-effect": "Debit"}
+    c2, j2 = br.dry_run(b2)
+    print("[tasty] limit dry run", c2, json.dumps(j2.get("error"))[:1500], (j2.get("data") or {}).get("fee-calculation"))
     print(f"[tasty] dry run 1 SPY: HTTP {code} {_msg(js) or ''} fees {(data.get('fee-calculation') or {}).get('total-fees')} "
           f"warnings {[w.get('message') for w in data.get('warnings') or []]}")
     return 0 if code < 300 else 2
