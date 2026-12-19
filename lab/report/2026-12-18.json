@@ -1,0 +1,147 @@
+{
+ "ai": {
+  "model": "gemini-3.5-flash-lite",
+  "text": "A trading research report from 2026-12-18 shows health status as warn. Across different tiers, 84 main, 69 penny, and 262 thin assets moved up by 8%. Entering trades 5 minutes after an 8% touch yielded +0.38% over 207 movers with 49% positive results. Without news, 152 assets moved, accounting for 70% of the total. Finally, the prediction rank correlation of score and outcome was -0.120."
+ },
+ "attrib": {
+  "backfill": true,
+  "day": "2026-12-17",
+  "execution": {
+   "entry_slip": null,
+   "exit_slip": null,
+   "orders": 0,
+   "rejected": []
+  },
+  "kind": "lab_attrib",
+  "n": {
+   "decided": 92,
+   "fired": 0,
+   "picked": 0,
+   "with_outcome": 91
+  },
+  "prediction": {
+   "below_bar_net": -0.02434170349039935,
+   "fired_hit": null,
+   "fired_net": null,
+   "ic": -0.12021022455805065
+  },
+  "prev_sha256": "d47fc396d4e86596ae0baaa726f430ac283f888813426cbaef4b37ef7d118dfc",
+  "selection": {
+   "all_fired_net": null,
+   "cap_effect": null,
+   "order_effect": null,
+   "picked_net": null,
+   "picked_were_top_ranked": 0,
+   "ranked_net": null,
+   "side_full": 0
+  },
+  "verdict": "Not enough data for an attribution today.",
+  "written_utc": "2026-12-19T09:21:05.672022Z"
+ },
+ "backfill": false,
+ "day": "2026-12-18",
+ "health": {
+  "backfill": true,
+  "day": "2026-12-18",
+  "inputs": [
+   {
+    "item": "NX3 day log",
+    "note": "1270 events, 732 decided, 29 fired, 0 missed, written 2026-12-18T21:20:25.917811Z",
+    "status": "ok"
+   },
+   {
+    "item": "BOOM1 picks",
+    "note": "20 picks, decided 2026-12-18T09:28:00.000426",
+    "status": "ok"
+   },
+   {
+    "item": "Daily bars",
+    "note": "5154 of 5291 symbols have a bar (97%)",
+    "status": "ok"
+   },
+   {
+    "item": "Minute bars for movers",
+    "note": "644 movers, 0 without minute bars",
+    "status": "ok"
+   }
+  ],
+  "jobs": {
+   "failed_24h": [],
+   "last": [],
+   "note": "backfill: job history not checked",
+   "status": "unknown"
+  },
+  "kind": "lab_health",
+  "overall": "warn",
+  "prev_sha256": "cbe7532b2d6e6ca8bf0dbb33e67ae89d0f6be5114b483cb87a24519f919317e7",
+  "written_utc": "2026-12-19T09:21:13.589573Z"
+ },
+ "kind": "lab_report",
+ "markdown": "# Lab report 2026-12-18\n\nHealth: **warn** (built later from the logs)\n\n## What moved 8%\n\n| tier | up | down |\n|---|---|---|\n| main | 84 | 33 |\n| penny | 69 | 32 |\n| thin | 262 | 164 |\n\nMain and penny movers by where we lost them:\n\n- observation: no news: 152 (70%)\n- prediction: below bar: 60 (28%)\n- observation: late: 3 (1%)\n- picked: 2 (1%)\n- observation: filtered: 1 (0%)\n\nEntering 5 minutes after the 8% touch and holding to the close: +0.38% a trade after costs over 207 movers, 49% positive.\n\n## NX3 attribution (2026-12-17)\n\n| step | measure | value |\n|---|---|---|\n| prediction | rank correlation of score and outcome, all scored events | -0.120 |\n| prediction | everything fired, per trade after costs | n/a |\n| prediction | below the bar, per trade if taken | -2.43% |\n| selection | the 6 picked, per trade | n/a |\n| selection | the 6 a score ranking would have picked | n/a |\n| selection | picks that were also top-ranked | 0 of 6 |\n| execution | paper entry fill vs ledger price | n/a |\n| execution | paper exit fill vs ledger price | n/a |\n| execution | orders rejected | 0 |\n\nNot enough data for an attribution today.\n",
+ "movers": {
+  "boom": {
+   "picks_that_moved": 14
+  },
+  "by_label": {
+   "observation: filtered": 1,
+   "observation: late": 3,
+   "observation: no news": 152,
+   "picked": 2,
+   "prediction: below bar": 60
+  },
+  "by_tier": {
+   "main": {
+    "down": 33,
+    "up": 84
+   },
+   "penny": {
+    "down": 32,
+    "up": 69
+   },
+   "thin": {
+    "down": 164,
+    "up": 262
+   }
+  },
+  "movers": 644,
+  "reactive": {
+   "1m": {
+    "mean_net": 0.004305679706233361,
+    "n": 216,
+    "share_positive": 0.4675925925925926
+   },
+   "5m": {
+    "mean_net": 0.0038461581061224326,
+    "n": 207,
+    "share_positive": 0.48792270531400966
+   }
+  }
+ },
+ "news": {
+  "by_reason": {
+   "observation: missed": {
+    "mean_net": null,
+    "n": 1416,
+    "n_outcome": 0
+   },
+   "observation: not in universe": {
+    "mean_net": null,
+    "n": 23,
+    "n_outcome": 0
+   },
+   "prediction: below bar": {
+    "mean_net": -0.02434170349039935,
+    "n": 92,
+    "n_outcome": 91
+   }
+  },
+  "decided": 92,
+  "events": 1531,
+  "fired": 0,
+  "picked": 0,
+  "with_outcome": 91
+ },
+ "prev_sha256": "19baa9e2eb076de765603646f0d48ae87a6df9369a5dad933e9a745cb7213d35",
+ "verdict": "Not enough data for an attribution today.",
+ "written_utc": "2026-12-19T09:21:14.356960Z"
+}
