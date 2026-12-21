@@ -1,0 +1,109 @@
+{
+ "account": "tasty-sandbox",
+ "base": "https://api.cert.tastyworks.com",
+ "day": "2026-12-21",
+ "kind": "tasty_sandbox_orders",
+ "orders": [
+  {
+   "body": {
+    "external-identifier": "nx3hi-20261221-LFMD-in",
+    "legs": [
+     {
+      "action": "Buy to Open",
+      "instrument-type": "Equity",
+      "quantity": 268,
+      "symbol": "LFMD"
+     }
+    ],
+    "order-type": "Market",
+    "source": "edge-lab-sandbox/1.0",
+    "time-in-force": "Day"
+   },
+   "dry": {
+    "bp_effect": "1.215",
+    "fees": "0.215",
+    "http": 201,
+    "message": null,
+    "warnings": []
+   },
+   "e": 0.40282881259918213,
+   "entry_iex": 1.86,
+   "http": 500,
+   "id": null,
+   "kind": "entry",
+   "message": "Internal server error. Unique customer support identifier: 39f874ca-abb6-494f-8cb7-d687c5ef0486=order-api=",
+   "sending": true,
+   "status": null,
+   "symbol": "LFMD",
+   "tasty": null
+  },
+  {
+   "body": {
+    "external-identifier": "nx3hi-20261221-ABI-in",
+    "legs": [
+     {
+      "action": "Buy to Open",
+      "instrument-type": "Equity",
+      "quantity": 20,
+      "symbol": "ABI"
+     }
+    ],
+    "order-type": "Market",
+    "source": "edge-lab-sandbox/1.0",
+    "time-in-force": "Day"
+   },
+   "dry": {
+    "bp_effect": "1.016",
+    "fees": "0.016",
+    "http": 201,
+    "message": null,
+    "warnings": []
+   },
+   "e": 0.3787137567996979,
+   "entry_iex": 24.385,
+   "http": 201,
+   "id": 2518191,
+   "kind": "entry",
+   "message": null,
+   "sending": true,
+   "status": "Routed",
+   "symbol": "ABI",
+   "tasty": {
+    "fill_price": 24.38,
+    "filled_qty": 20.0,
+    "received_at": "2026-12-21T14:40:18.593+00:00",
+    "status": "Live"
+   }
+  },
+  {
+   "body": {
+    "external-identifier": "nx3hi-20261221-BXDC-in",
+    "legs": [
+     {
+      "action": "Buy to Open",
+      "instrument-type": "Equity",
+      "quantity": 32,
+      "symbol": "BXDC"
+     }
+    ],
+    "order-type": "Market",
+    "source": "edge-lab-sandbox/1.0",
+    "time-in-force": "Day"
+   },
+   "dry": {
+    "bp_effect": null,
+    "fees": null,
+    "http": 500,
+    "message": "Internal server error. Unique customer support identifier: 553586e1-6b32-4b0a-b435-313a6adc88bc=order-api=",
+    "warnings": []
+   },
+   "e": 0.29085299372673035,
+   "entry_iex": 15.26,
+   "kind": "entry",
+   "symbol": "BXDC",
+   "tasty": null
+  }
+ ],
+ "prev_sha256": "597aa0601c7e2d65a28916f163a5b33f5069885c775ef777152ef2047fcfc007",
+ "written_utc": "2026-12-21T21:20:46.984303Z"
+}
