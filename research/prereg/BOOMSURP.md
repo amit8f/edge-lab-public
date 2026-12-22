@@ -44,3 +44,33 @@ It makes no trades and claims no profit. A pass leads to step 2, direction and c
 
 Base rate near 1%. The model's picks about 8 to 12%, mostly on pre-open news, well above 5 times base and above every
 baseline, but short of 15%. Probability it passes: about 0.25.
+
+## Result (2026-12-22, run 51194497700): PASSED
+
+1,695 test days from 2019 to September 2025, out of 5.39 million stock-days.
+
+| List of 20 a day | Surprises | Any 8% move | Repeats from the day before | Different stocks per 20 days |
+|---|---|---|---|---|
+| Surprise model | 19.2% | 32.9% | 13% | 310 |
+| BOOM1 | 12.3% | 54.9% | 44% | 168 |
+| Most news | 10.6% | 20.7% | 12% | 307 |
+| Most volatile | 2.8% | 36.4% | 89% | 51 |
+| Random | 0.9% | 3.9% | 1% | 369 |
+
+1. Lift over the day's base rate (0.95%): 20x (5x needed). Passed.
+2. Model minus the best baseline (BOOM1): +6.9 points, NW t 18.1 (3 needed). Passed.
+3. Share of picks that are surprises: 19.2% (15% needed). Passed. By year: 18.7, 16.1, 16.5, 15.8, 19.4, 24.6, 24.5%.
+
+The prediction written first (8 to 12%, about a 25% chance of passing) was too low.
+
+**Limits.**
+- About four picks in five are not surprises.
+- 51% of the surprises were up moves, so the list does not say which way. Exploratory: taking the news tone's side on
+  picks with pre-open news made +0.13% a pick before costs (12,428 picks; daily mean +0.21%, NW t 2.8). That is before
+  spreads, which are wide on these stocks, and it is no evidence of a profit.
+- The in-sample rate is 28 to 37%, so the model overfits somewhat; the figures above are all out of sample.
+- As with BOOM1, the stocks are those that had a news event at some point up to 2025, so the pool is not fully point in
+  time. The model and every baseline share it.
+- These years were already used many times. Only a forward log can confirm it.
+
+Next: a forward list needs Amit's yes. Direction after costs is a separate counted idea.
