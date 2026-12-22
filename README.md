@@ -4,9 +4,10 @@ An automated research system that looks for a tradable edge in US stocks, using 
 It collects market data and news, trains models, trades them on paper every day, and records every result in
 a way that can't be quietly changed afterwards.
 
-**The honest result so far (December 2026):** no strategy has passed its full forward test, so no real money
-is traded. More than 200 ideas have been registered, and most of those tested have failed. The working part is
-the machinery that tells a real edge from a lucky one.
+**The honest result so far (December 2026):** nothing here is ready for real money. More than 200 ideas have been
+registered and most of those tested have failed. Six news models did pass their registered live test of 100 paper
+trades at the end of November. By December 22, three of the five that were also profitable had given nearly all of it
+back. The working part is the machinery that tells a real edge from a lucky month.
 
 Live results: [edge-lab-2ps.pages.dev](https://edge-lab-2ps.pages.dev)
 
@@ -39,9 +40,9 @@ flowchart LR
 - **Which stocks will move is predictable; which way mostly isn't.** The BOOM1 model picks 20 stocks a night,
   and 55% of them moved 8% or more the next day in the history test, against 3% of all stocks. Direction
   models on the same stocks score 48-52%, a coin flip.
-- **News helps, charts haven't.** The news model NX3 beat random picks in its history test. Live, its original
-  version is losing money while a stricter one is ahead, mostly from short selling, on too few trades to
-  call.
+- **News helps, charts haven't.** The news models beat random picks in their history tests, and six passed
+  their live test. Beating random isn't the same as making money, though: the first of them, NX3, passed while
+  its own trades lost.
 - **Costs decide.** Many ideas beat random picks and still lose after spreads and fees.
 - **Automated tuning overfits.** AI agents spent about 200 trials improving each of three models. All three
   then did worse than the originals on a year they hadn't seen.
