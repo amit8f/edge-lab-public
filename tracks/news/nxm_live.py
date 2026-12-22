@@ -28,9 +28,11 @@ RES_K = Path("research/results/NX3")     # NXK-KRR and NXK2-CAT version 1 (resea
 NXM_ARMS, NXR_ARMS, NXK_ARMS = ("LGBM", "LIN", "MLP", "ENS"), ("XGBR", "RFR"), ("KRR", "CAT")
 ARMS = NXM_ARMS + NXR_ARMS + NXK_ARMS   # an arm's control seed adds its number here (1-8)
 FIRST = {a: "2026-10-29" for a in NXM_ARMS} | {a: "2026-10-30" for a in NXR_ARMS} | {a: "2026-11-09" for a in NXK_ARMS}
+LAST = {a: "2026-12-23" for a in NXK_ARMS}      # stopped by Amit 2026-12-22 (research/prereg/MERGE1.md)
 FIRST_DAY = min(FIRST.values())         # 2026-10-29: the first session whose decisions log easy-to-borrow
 SLIM = ["symbol", "t", "side", "e", "prev_c", "dv20"]
 ALL_FIRST = "2026-11-16"                # the -ALL books (research/prereg/NXMALL.md) count from this session
+ALL_LAST = "2026-12-23"                 # and were stopped by Amit after this one (research/prereg/MERGE1.md)
 BOOK_ALL = 5000.0
 ALL_SEED = 200                          # an -ALL book's control seed: SEED + yyyymmdd + 200 + arm number
 
@@ -123,7 +125,7 @@ def close_day(root, decisions, d, seed, models=None):
     dec = [x for x in decisions if x["status"] == "decided"]
     arms = {}
     for a, m in models.items():
-        if day_s < FIRST.get(a, FIRST_DAY):
+        if day_s < FIRST.get(a, FIRST_DAY) or day_s > LAST.get(a, day_s):
             continue
         p, c = book(dec, m, seed + ARMS.index(a) + 1)
         arms[a] = {"fire_cut": m.cut, "picks": [{k: x.get(k) for k in SLIM} for x in p],
@@ -200,10 +202,10 @@ def book_all(decided, model, seed):
 
 
 def close_day_all(root, decisions, d, seed, models=None):
-    """After the close: every arm's -ALL book for day d (kind nxmall_day). None before ALL_FIRST or if done."""
+    """After the close: every arm's -ALL book for day d (kind nxmall_day). None before ALL_FIRST, after ALL_LAST or if done."""
     day_s = f"{pd.Timestamp(d):%Y-%m-%d}"
     led = Ledger(root)
-    if day_s < ALL_FIRST or led.has("nxmall_day", day_s):
+    if not ALL_FIRST <= day_s <= ALL_LAST or led.has("nxmall_day", day_s):
         return None
     models = models or load()
     dec = [x for x in decisions if x["status"] == "decided"]

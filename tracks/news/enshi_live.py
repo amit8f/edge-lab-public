@@ -47,13 +47,14 @@ def close_day(root, decisions, d, seed, models=None):
     return led.write_json("enshi_day", day_s, f"enshi/days/{day_s}.json", json.loads(json.dumps(rec, default=str)))
 
 
-def settle(root, api, cal, today):
-    """Settles every enshi_day whose exit session has closed (kind enshi_settle), with NX3's settlement code."""
+def settle(root, api, cal, today, name="enshi"):
+    """Settles every <name>_day whose exit session has closed (kind <name>_settle), with NX3's settlement code.
+    MERGE1 (merge1_live) settles through this too."""
     led = Ledger(root)
     caldates = pd.DatetimeIndex(cal["date"])
     out = []
-    for e in [x for x in led.entries() if x["kind"] == "enshi_day"]:
-        if led.has("enshi_settle", e["date"]):
+    for e in [x for x in led.entries() if x["kind"] == f"{name}_day"]:
+        if led.has(f"{name}_settle", e["date"]):
             continue
         d = pd.Timestamp(e["date"])
         k = caldates.searchsorted(d)
@@ -73,6 +74,6 @@ def settle(root, api, cal, today):
                 res["book_pnl"] = float((p["net"] * N.NOTIONAL).sum())
                 cols = ["symbol", "role", "side", "t", "entry", "exit_ac", "ret", "spy_ret", "net"]
                 res["trades"] = t[[x for x in cols if x in t]].to_dict("records")
-        out.append(led.write_json("enshi_settle", e["date"], f"enshi/settled/{e['date']}.json",
+        out.append(led.write_json(f"{name}_settle", e["date"], f"{name}/settled/{e['date']}.json",
                                   json.loads(json.dumps(res, default=str))))
     return out

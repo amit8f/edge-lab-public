@@ -617,12 +617,12 @@ function renderDays() {
 let feedFilter = "all";   // all, buy, short or skip
 let selModel = "NX3";     // whose decisions the day list shows: NX3 or one of the NXM / NXR books
 const MODELS = [["NX3", "NX3"], ["LGBM", "NXM LightGBM"], ["LIN", "NXM linear"], ["MLP", "NXM neural net"],
-  ["ENS", "NXM-ENS (blend of 5 models)"], ["XGBR", "NXR XGBoost"], ["RFR", "NXR forest"], ["KRR", "NXK kernel model"], ["CAT", "NXK2 CatBoost"], ["ALL", "NX3-ALL (no cap)"],
-  ["HI", "NX3-HI"], ["ALLHI", "NX3-ALL-HI (no cap)"], ["AGENT", "NX3-AGENT (Gemini)"],
-  ["ENSHI", "ENS-HI (blend, high bar)"], ["VOTE", "NXM-VOTE (all four agree)"], ["COST1", "COST1 (wide spreads skipped)"], ["SURV1", "SURV1-LONG (longs held)"]];
+  ["ENS", "NXM-ENS (blend of 5 models)"], ["XGBR", "NXR XGBoost"], ["RFR", "NXR forest"], ["KRR", "NXK kernel model (stopped)"], ["CAT", "NXK2 CatBoost (stopped)"], ["ALL", "NX3-ALL (no cap, stopped)"],
+  ["HI", "NX3-HI"], ["ALLHI", "NX3-ALL-HI (no cap, stopped)"], ["AGENT", "NX3-AGENT (Gemini)"],
+  ["MERGE1", "MERGE1 (8 models vote)"], ["ENSHI", "ENS-HI (blend, high bar)"], ["VOTE", "NXM-VOTE (all four agree)"], ["COST1", "COST1 (wide spreads skipped)"], ["SURV1", "SURV1-LONG (longs held)"]];
 // tabs over the day list's books, the same groups as the Books tab
 const DAY_GROUPS = [["regular", "Regular"], ["hi", "HI"], ["instant", "INSTANT"], ["boom", "BOOM"], ["news", "Other news tests"]];
-const DAY_GROUP = { NX3: "regular", LGBM: "regular", LIN: "regular", MLP: "regular", ENS: "regular", XGBR: "regular", RFR: "regular",
+const DAY_GROUP = { NX3: "regular", MERGE1: "regular", LGBM: "regular", LIN: "regular", MLP: "regular", ENS: "regular", XGBR: "regular", RFR: "regular",
   KRR: "regular", CAT: "regular", ALL: "regular", HI: "hi", ALLHI: "hi", ENSHI: "hi" };
 let dayTab = "regular";
 try { dayTab = localStorage.getItem("dayTab") || "regular"; } catch { /* no storage */ }
@@ -711,7 +711,7 @@ function renderFeed(day) {
     return b;
   }), ...(HAS_ALL.has(selModel) ? [(() => {
     const b = el("button", { "aria-pressed": String(noCap), text: "no cap (-ALL)",
-      title: "this model's uncapped -ALL book: every event it fires, sized 5-10% by confidence (counts from 2026-11-16)" });
+      title: "this model's uncapped -ALL book: every event it fires, sized 5-10% by confidence (2026-11-16 to 2026-12-23, stopped)" });
     b.addEventListener("click", () => { noCap = !noCap; feedFilter = "all"; renderFeed(day); });
     return b;
   })()] : []), ...extraChips);
@@ -808,7 +808,7 @@ function allPanel(a) {
     el("div", { class: "kv small" }, el("span", { text: `${a.closed} of ${a.target} trades` }),
       el("span", { class: a.pnl_pct == null ? "muted" : a.pnl_pct >= 0 ? "up" : "down", text: pnl })),
     a.open ? el("div", { class: "muted small", text: `${a.open} open${a.unrealized != null ? ", counted in the %" : ""}` }) : null,
-    el("div", { class: "muted small", text: `No 3+3 cap: every event it fires, 5-10% of $5,000 by confidence. ${a.closed ? "" : `Counts from ${a.first_day}.`}` }));
+    el("div", { class: "muted small", text: `No 3+3 cap: every event it fires, 5-10% of $5,000 by confidence. ${a.closed ? "" : `Counts from ${a.first_day}. `}${a.note || ""}` }));
   body.hidden = true;
   cb.addEventListener("change", () => { body.hidden = !cb.checked; });
   box.append(el("label", { class: "small" }, cb, ` show ${a.name}`), body);
@@ -824,7 +824,7 @@ function bookGroup(b) {
   if (/^BOOM/.test(n) || /^BOOM/.test(i)) return "boom";
   if (/^CRY-/.test(n)) return "crypto";
   if (/HI\b|-HI|JUMP1/.test(n)) return "hi";
-  if (n === "NX3" || n === "NX3-ALL" || (/^NX(M|R|K|K2)-/.test(n) && n !== "NXM-VOTE")) return "regular";
+  if (n === "NX3" || n === "MERGE1" || n === "NX3-ALL" || (/^NX(M|R|K|K2)-/.test(n) && n !== "NXM-VOTE")) return "regular";
   if (/^(NX|NXE|NXM-VOTE|ENS|LONG-ENS|SURV1|COST1|WIRE1)/.test(n)) return "news";
   return "other";
 }

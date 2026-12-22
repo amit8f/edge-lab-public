@@ -50,6 +50,7 @@ from tracks.news import cost1_live as CL
 from tracks.news import enshi_live as EH
 from tracks.news import instant_live as IL
 from tracks.news import longens5_live as LE
+from tracks.news import merge1_live as MG
 from tracks.news import nxvote_live as VL
 from tracks.news import nx3agent_live as AG
 from tracks.news import nxe_live as XL
@@ -473,6 +474,10 @@ def close_day(root, day, d, api=None):
         EH.close_day(root, day.decisions, d, day_seed(d))
     except Exception as ex:
         print(f"[enshi] day not logged: {type(ex).__name__}: {ex}")
+    try:    # MERGE1 (research/prereg/MERGE1.md): one book from eight models' votes; it never stops NX3
+        MG.close_day(root, day.decisions, d, day_seed(d), day.ctx["cut"])
+    except Exception as ex:
+        print(f"[merge1] day not logged: {type(ex).__name__}: {ex}")
     try:    # LONG-ENS5 (research/prereg/LONGENS5.md): NXM-ENS longs only, 3 vs 5 names; it never stops NX3
         LE.close_day(root, day.decisions, d, day_seed(d))
     except Exception as ex:
@@ -570,6 +575,10 @@ def settle(root, api, cal, today):
         EH.settle(root, api, cal, today)
     except Exception as ex:
         print(f"[enshi] settle failed: {type(ex).__name__}: {ex}")
+    try:
+        MG.settle(root, api, cal, today)
+    except Exception as ex:
+        print(f"[merge1] settle failed: {type(ex).__name__}: {ex}")
     try:
         LE.settle(root, api, cal, today)
     except Exception as ex:

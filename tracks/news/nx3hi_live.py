@@ -90,6 +90,7 @@ def settle(root, api, cal, today):
 
 
 # ---------- NX3-ALL-HI (research/prereg/NX3ALLHI.md): no 3+3 cap, confidence >= HI, sized like NX3-ALL ----------
+# Stopped as a book by Amit after 2026-12-23 (research/prereg/MERGE1.md); still logged as the input of COST1 and SURV1-LONG.
 
 ALLHI_BOOK = 5000.0
 ALLHI_SLIM = SLIM + ["i", "w"]
