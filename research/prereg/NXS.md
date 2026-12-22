@@ -43,3 +43,7 @@ same picks: paired daily difference, NW t >= 2 after 60 trading days and 30 clos
 NXS-ML will not beat the formula: per-trade returns are mostly noise, and confidence already carries most of
 what is predictable. Out-of-sample Spearman about 0.02. Probability (a)-(c) all pass: about 0.2. NXS-LLM: no
 better than the formula.
+
+## Stopped 2026-12-22 (Amit's decision)
+
+Last session 2026-12-23; open trades settle normally and the log stays. Reasons in `MERGE1.md`. (NXS-LLM, which sized NX3-ALL's trades.)

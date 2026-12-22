@@ -33,3 +33,7 @@ PROTOCOL rule 20.
 
 Picks per day fall by about half; the sized mean per day moves little, and the t may drop because there are fewer
 days. Probability the primary test passes: about 0.5; probability it clearly beats NX3-ALL: about 0.15.
+
+## Stopped 2026-12-22 (Amit's decision)
+
+Last session 2026-12-23; open trades settle normally and the log stays. Reasons in `MERGE1.md`. Its picks are still logged after that as the input of COST1 and SURV1-LONG; those days don't count for this idea.

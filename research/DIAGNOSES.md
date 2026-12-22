@@ -199,3 +199,13 @@ notes, not tests:
 - **Costs are about 0.65% a trade live**, over half of NX3-HI's gross (+1.24%).
 
 No fix is proposed here: any change picked from these numbers is a new counted idea (rule 23).
+
+## NX3-ALL, NX3-ALL-HI and the eight NXM-ALL books, stopped (2026-12-22)
+
+Stopped by Amit before their 60-day tests; numbers are settled trades through 2026-12-18. Post-hoc notes, not tests:
+
+- **Most beat random but none made money.** NX3-ALL was +0.31% a day ahead of its control (t 1.54) while its average
+  trade lost 0.83%. Seven of the eight model copies sat level with or ahead of random; all lost, -0.09% to -1.08% a trade.
+- **Taking everything means paying costs on weak signals.** NX3-ALL took about 90 trades a day. The high-bar copy
+  took about 25 and lost less per trade (-0.57%).
+- MERGE1 trades at most six a day, which limits this. The cost limit on NX3-HI is a separate idea, not registered yet.
