@@ -23,6 +23,7 @@ JOBS = {"listen.yml": (dtime(3, 55), dtime(19, 30)),
         "day1-live.yml": (dtime(9, 15), dtime(15, 30)),
         "watch.yml": (dtime(9, 20), dtime(15, 30)),
         "scouts.yml": (dtime(9, 20), dtime(15, 30)),
+        "borrow-log.yml": (dtime(8, 15), dtime(9, 25)),      # borrow fees before the open; its cron ran 5-9 hours late in December
         "boom-short.yml": (dtime(8, 40), dtime(9, 25))}     # decides by 9:28 ET; none of its crons fired on 2026-11-09
 # workflow -> [(first ET time, last ET time, minutes between starts)]: short jobs started again and again.
 # The dashboard's own */10 cron never fired on its first day (2026-10-29), so the kick starts it instead: in
@@ -35,6 +36,7 @@ EVERY = {"dashboard.yml": [(dtime(9, 25), dtime(16, 45), 10), (dtime(5, 0), dtim
          "nx1-nightly.yml": [(dtime(22, 20), dtime(23, 50), 300)],
          "m4-daily.yml": [(dtime(22, 35), dtime(23, 50), 300)],     # adaptive-nightly follows it (workflow_run)
          "leads.yml": [(dtime(23, 45), dtime(23, 59, 59), 300)],    # P1/P2 need the night's articles to 23:30 ET
+         "lab.yml": [(dtime(23, 0), dtime(23, 45), 300)],           # the Opportunities and Report tabs
          "registers.yml": [(dtime(23, 50), dtime(23, 59, 59), 300)]}
 
 
