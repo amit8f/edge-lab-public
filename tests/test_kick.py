@@ -71,3 +71,14 @@ def test_once_makes_one_pass_and_skips(monkeypatch):
     started = [c[2] for c in calls if c[:2] == ("workflow", "run")]
     assert "dashboard.yml" not in started and "boom-short.yml" in started and "nx3-live.yml" in started
     assert not any(c[:2] == ("run", "list") and "dashboard.yml" in c for c in calls)
+
+
+def test_borrow_log_before_the_open_and_lab_at_night():
+    pre = utc(2026, 12, 23, 13, 20)                      # Wed 8:20am ET
+    assert "borrow-log.yml" in kick.due(pre, {}, set())
+    assert "borrow-log.yml" not in kick.due(pre, {"borrow-log.yml": [utc(2026, 12, 23, 13, 16)]}, set())
+    late = {"borrow-log.yml": [utc(2026, 12, 22, 21, 40)]}   # yesterday's late cron run doesn't count
+    assert "borrow-log.yml" in kick.due(pre, late, set())
+    assert "borrow-log.yml" not in kick.due(utc(2026, 12, 23, 14, 30), {}, set())     # the market is open
+    assert "lab.yml" in kick.due(utc(2026, 12, 24, 4, 5), {}, set())                  # Wed 11:05pm ET
+    assert "lab.yml" not in kick.due(utc(2026, 12, 27, 4, 5), {}, set())              # Saturday night

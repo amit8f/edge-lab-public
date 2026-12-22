@@ -64,6 +64,12 @@ jobs:
           key: nx3-v1-${{ github.run_id }}
           restore-keys: nx3-v1-
 
+      - name: Bring back NX3's cache from its encrypted backup if GitHub deleted it
+        env:
+          EVIDENCE_TOKEN: ${{ secrets.EVIDENCE_TOKEN }}
+          ALPACA_API_SECRET_KEY: ${{ secrets.ALPACA_API_SECRET_KEY }}
+        run: bash deploy/cache_backup.sh restore nx3-v1 cache/nx1/nx3
+
       - name: Add swap (a memory spike slows the job instead of killing the runner)
         run: |
           sudo fallocate -l 16G /mnt/nx3.swap && sudo chmod 600 /mnt/nx3.swap

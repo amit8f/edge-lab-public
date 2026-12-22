@@ -1,0 +1,42 @@
+# A second, encrypted copy of NX3's study cache in the private edge-lab repo's releases (deploy/cache_backup.sh), so
+# a cache GitHub deletes comes back in minutes. nx3-study restores it when its cache is missing. Runs on Sundays and
+# by hand after a rebuild. With no cache left it stops red and leaves the older copies alone. No data is published.
+name: cache-backup
+
+on:
+  schedule:
+    - cron: "10 6 * * 0"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: cache-backup
+  cancel-in-progress: false
+
+jobs:
+  nx3:
+    if: github.repository == 'amit8f/edge-lab-public'
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Restore NX3's cache
+        uses: actions/cache/restore@v4
+        with:
+          path: cache/nx1/nx3
+          key: nx3-v1-none
+          restore-keys: nx3-v1-
+          fail-on-cache-miss: true
+
+      - name: Save the encrypted copy
+        env:
+          EVIDENCE_TOKEN: ${{ secrets.EVIDENCE_TOKEN }}
+          ALPACA_API_SECRET_KEY: ${{ secrets.ALPACA_API_SECRET_KEY }}
+        run: bash deploy/cache_backup.sh save nx3-v1 cache/nx1/nx3
