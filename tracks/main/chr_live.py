@@ -150,6 +150,9 @@ class Api:
         return sorted(set(a["base_symbol"])), set(a.loc[ok, "base_symbol"])
 
     def daily(self, syms, start, end, adjustment):
+        limit = pd.Timestamp.now(tz="UTC") - pd.Timedelta(minutes=16)      # Alpaca refuses newer SIP data (403)
+        if pd.Timestamp(end, tz="UTC") > limit:
+            end = limit.strftime("%Y-%m-%dT%H:%M:%SZ")
         return to_frames(fetch_daily_bars(syms, start, end, adjustment=adjustment, headers=self.h))
 
     def bars5(self, syms, day, end_utc=None):

@@ -100,3 +100,24 @@ def test_exits_sell_only_what_was_held_before_today():
     out = [c[2] for c in s.calls if c[0] == "POST" and c[1].endswith("/orders") and c[2]["external-identifier"].endswith("-out")]
     assert [(o["legs"][0]["symbol"], o["legs"][0]["quantity"], o["legs"][0]["action"]) for o in out] == [
         ("AAA", 31, "Sell to Close"), ("OLD", 12, "Sell to Close")]
+
+
+def test_dry_run_server_error_is_retried_but_an_order_never_is():
+    class Flaky(Session):
+        dry = orders = 0
+
+        def request(self, method, url, **k):
+            if url.endswith("/orders/dry-run"):
+                self.dry += 1
+                if self.dry == 1:
+                    return Resp(500, {"error": {"message": "Internal server error"}})
+            elif url.endswith("/orders") and method == "POST":
+                self.orders += 1
+                return Resp(500, {"error": {"message": "Internal server error"}})
+            return super().request(method, url, **k)
+
+    s = Flaky()
+    br, day = T.Broker("s", "r", session=s), Day([dec("a", "AAA", 0.02)])
+    for _ in range(4):
+        T.send_entries(day, D, br)
+    assert (s.dry, s.orders) == (2, 1) and day.ctx["tasty"]["a"]["http"] == 500

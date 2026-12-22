@@ -29,6 +29,7 @@ from tracks.news import nx1_study as N
 BASE = "https://api.cert.tastyworks.com"         # sandbox only; production is api.tastyworks.com
 UA = "edge-lab-sandbox/1.0"
 HI = 1.5                                          # NX3-HI's bar (research/prereg/NX3HI.md)
+DRY_TRIES = 3                                     # dry runs per pick when tastytrade answers 5xx
 LONGS = 3                                         # NX3-HI's long slots
 ACCOUNT = "tasty-sandbox"
 
@@ -153,6 +154,12 @@ def send_entries(day, d, br):
         b = body(d, x["symbol"], qty, "Buy to Open", "in")
         rec = sent[x["key"]] = {"symbol": x["symbol"], "body": b, "entry_iex": x["entry_iex"], "e": x["e"]}
         code, js = br.dry_run(b)
+        tries = day.ctx.setdefault("tasty_dry_tries", {})
+        tries[x["key"]] = tries.get(x["key"], 0) + 1
+        if code >= 500 and tries[x["key"]] < DRY_TRIES:
+            del sent[x["key"]]            # a dry run places nothing, so tastytrade's own errors are safe to retry
+            print(f"[tasty] dry run error {x['symbol']}: {code}, trying again at the next poll")
+            continue
         data = js.get("data") or {}
         rec["dry"] = {"http": code, "message": _msg(js), "warnings": [w.get("message") for w in data.get("warnings") or []],
                       "fees": (data.get("fee-calculation") or {}).get("total-fees"),

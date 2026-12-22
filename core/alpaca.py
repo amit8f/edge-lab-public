@@ -56,7 +56,8 @@ def traded_today(t, now=None):
 
 
 def trading_calendar(start, end):
-    d = pd.DataFrame(get(f"{TRADE}/calendar", {"start": str(start), "end": str(end)}))
+    d = pd.DataFrame(get(f"{TRADE}/calendar", {"start": str(start), "end": str(end)}),
+                     columns=["date", "open", "close"])     # a weekend or holiday range is empty, not an error
     d["date"] = pd.to_datetime(d["date"])
     d["early_close"] = d["close"] != "16:00"
     return d[["date", "open", "close", "early_close"]]
