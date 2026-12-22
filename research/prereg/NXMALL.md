@@ -42,3 +42,7 @@ against the random control, so an arm can pass it while losing in absolute terms
 
 Like NX3-ALL, the uncapped books will earn less per trade than the capped ones (later events get worse entries).
 Probability any one arm passes: about 0.25; that NXK-KRR-ALL or NXK2-CAT-ALL ends positive in absolute terms: about 0.3.
+
+## Stopped 2026-12-22 (Amit's decision)
+
+Last session 2026-12-23; open trades settle normally and the log stays. Reasons in `MERGE1.md`.

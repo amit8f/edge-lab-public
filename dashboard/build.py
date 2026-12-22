@@ -34,7 +34,10 @@ DATA = "https://data.alpaca.markets/v2"
 ET = ZoneInfo("America/New_York")
 NX3_DAYS, STALE_DAYS = 7, 7
 NX3HI_FIRST_DAY = "2026-11-04"          # NX3-HI and NX3-ALL-HI have no picks before this day
+STOP_NOTE = "Stopped after 23 Dec 2026 (your decision); the record stays"      # research/prereg/MERGE1.md
 NX3ALL_FIRST_DAY = "2026-11-02"      # the NX3-ALL book has no picks before this day
+NX3ALL_LAST_DAY = "2026-12-23"       # or after this one
+MERGE1_FIRST_DAY = "2026-12-24"
 NX3_COST = 0.002          # NX3's round trip (config/risk.yaml news track), for the skipped stocks' moves
 SLIM = ["symbol", "t", "decided_at", "e", "fired", "side", "skip", "entry_iex", "prev_c", "dv20", "etb", "inputs", "vote_e", "ens_e"]
 
@@ -50,7 +53,7 @@ AI = [("AI-B", "K2", "state-ai", "ai/books.json", "B"), ("COMBO-B", "K6", "state
       ("WIDE-C", "K4", "state-wide", "wide/books.json", "C"),
       ("WIDE-C-groq", "K7", "state-wide", "wide/books.json", "C-groq")]
 LIVE_IDEAS = {"P2-OWN", "NXE-EXL", "JUMP1", "NX3", "NX1", "P1", "P2", "P4", "M3", "M4", "M6", "M8", "M10", "P3", "R1", "I1F", "A1F", "META3",
-              "SYS1", "SYS2", "SYS2B", "K3", "L1", "NXM", "NXR", "NXK", "NXK2", "NX3-ALL", "NX3-HI", "NX3-ALL-HI", "NX3-AGENT", "NX2", "SP1", "CHR-P", "DAY1", "BOOM-SHORT", "BOOM-ALL", "BOOM1", "CRY-TREND", "CRY-TREND-VT", "CRY-BIG", "CRY-MEME", "CRY-NEWMEME", "CRY-DAY-FWD", "CRY-WIDE", "CRY-MOM", "PICK2-BAD",
+              "SYS1", "SYS2", "SYS2B", "K3", "L1", "NXM", "NXR", "NX3-HI", "NX3-AGENT", "MERGE1", "NX2", "SP1", "CHR-P", "DAY1", "BOOM-SHORT", "BOOM-ALL", "BOOM1", "CRY-TREND", "CRY-TREND-VT", "CRY-BIG", "CRY-MEME", "CRY-NEWMEME", "CRY-DAY-FWD", "CRY-WIDE", "CRY-MOM", "PICK2-BAD",
               "K4", "K5", "K6", "K7", "K8", "CR1", "SM1", "FLIP1", "SURV1-LONG", "COST1", "NXM-VOTE", "ENS-HI", "LONG-ENS5", "NUM1",
               "AUTO1", "AUTO2", "AUTO3", "AUTO4", "AUTO5", "NX3-FRESH", "CAP1", "WIRE1", "INSTANT", "BOOM-ALL-I"}
 
@@ -156,7 +159,7 @@ def nx3_books(st):
         idea = ARM_IDEA.get(a, "NXM")
         open_a = len((last or {}).get("arms", {}).get(a, {}).get("picks", [])) if last else 0
         out.append(_book(f"{idea}-{a}", idea, 100, len(tr), open_a, realized=sum(500 * (t["net"] or 0) for t in tr),
-                         size=5000.0, first_day=ARM_FIRST[idea],
+                         size=5000.0, first_day=ARM_FIRST[idea], note=STOP_NOTE if a in ("KRR", "CAT") else None,
                          sides=_sides([(s["day"], [t for t in s.get("arms", {}).get(a, {}).get("trades", [])
                                                    if t.get("role") == "picks"]) for s in msettled if s])))
     xsettled = [_json(f) for f in sorted((root / "nxmall" / "settled").glob("*.json"))]
@@ -168,14 +171,14 @@ def nx3_books(st):
         out.append(_book(f"{idea}-{a}-ALL", "NXM-ALL", 30, len(tr),
                          len((xlast or {}).get("arms", {}).get(a, {}).get("picks", [])),
                          realized=sum(5000 * (t.get("w") or 0) * (t.get("net") or 0) for t in tr), size=5000.0,
-                         first_day=NXMALL_FIRST_DAY, base=f"{idea}-{a}"))
+                         first_day=NXMALL_FIRST_DAY, note=STOP_NOTE, base=f"{idea}-{a}"))
     asettled = [_json(f) for f in sorted((root / "nx3all" / "settled").glob("*.json"))]
     adays = sorted((root / "nx3all" / "days").glob("*.json"))
     tr = [t for x in asettled if x for t in x.get("trades", []) if t.get("role") == "picks"]
     alast = _json(adays[-1]) if adays and adays[-1].stem > max((x["day"] for x in asettled if x), default="") else None
     out.append(_book("NX3-ALL", "NX3-ALL", 30, len(tr), len((alast or {}).get("picks", [])),
                      realized=sum(5000 * (t.get("w") or 0) * (t.get("net") or 0) for t in tr), size=5000.0,
-                     first_day="2026-11-02", drift=_safe(drift_check, [t.get("net") for t in tr], 1.0)))
+                     first_day="2026-11-02", note=STOP_NOTE, drift=_safe(drift_check, [t.get("net") for t in tr], 1.0)))
     hsettled = [_json(f) for f in sorted((root / "nx3hi" / "settled").glob("*.json"))]
     hdays = sorted((root / "nx3hi" / "days").glob("*.json"))
     htr = [t for x in hsettled if x for t in x.get("trades", []) if t.get("role") == "picks"]
@@ -190,7 +193,8 @@ def nx3_books(st):
     glast = _json(gdays[-1]) if gdays and gdays[-1].stem > max((x["day"] for x in gsettled if x), default="") else None
     out.append(_book("NX3-ALL-HI", "NX3-ALL-HI", 30, len(gtr), len((glast or {}).get("picks", [])),
                      realized=sum(5000 * (t.get("w") or 0) * (t.get("net") or 0) for t in gtr), size=5000.0,
-                     first_day="2026-11-04", drift=_safe(drift_check, [t.get("net") for t in gtr], 1.5)))
+                     first_day="2026-11-04", note=STOP_NOTE + "; still logged for COST1 and SURV1-LONG",
+                     drift=_safe(drift_check, [t.get("net") for t in gtr], 1.5)))
     lsettled = [_json(f) for f in sorted((root / "surv1long" / "settled").glob("*.json"))]
     ltr = [t for x in lsettled if x for t in x.get("trades", [])]
     out.append(_book("SURV1-LONG", "SURV1-LONG", 100, sum(t.get("side", 0) > 0 for t in ltr), 0,   # target: 100 longs
@@ -219,6 +223,15 @@ def nx3_books(st):
                      realized=sum(x.get("book_pnl") or 0 for x in esettled), size=5000.0, first_day="2026-12-02",
                      note="NXM-ENS (5-model blend) with NX3-HI's high bar: 3 longs + 3 shorts a day, $500 each",
                      sides=_sides([(x["day"], [t for t in x.get("trades", []) if t.get("role") == "picks"]) for x in esettled])))
+    msettled1 = [x for x in (_json(f) for f in sorted((root / "merge1" / "settled").glob("*.json"))) if x]
+    mdays1 = sorted((root / "merge1" / "days").glob("*.json"))
+    mtr1 = [t for x in msettled1 for t in x.get("trades", []) if t.get("role") == "picks"]
+    mlast1 = _json(mdays1[-1]) if mdays1 and mdays1[-1].stem > max((x["day"] for x in msettled1), default="") else None
+    out.append(_book("MERGE1", "MERGE1", 100, len(mtr1), len((mlast1 or {}).get("picks", [])),
+                     realized=sum(x.get("book_pnl") or 0 for x in msettled1), size=5000.0, first_day=MERGE1_FIRST_DAY,
+                     note="One book from eight news models' votes: the strongest 3 longs + 3 shorts a day, $500 each; "
+                          "verdict at 100 trades and 60 days",
+                     sides=_sides([(x["day"], [t for t in x.get("trades", []) if t.get("role") == "picks"]) for x in msettled1])))
     lsettled5 = [x for x in (_json(f) for f in sorted((root / "longens5" / "settled").glob("*.json"))) if x]
     ldays5 = sorted((root / "longens5" / "days").glob("*.json"))
     llast5 = _json(ldays5[-1]) if ldays5 and ldays5[-1].stem > max((x["day"] for x in lsettled5), default="") else None
@@ -522,8 +535,8 @@ def wire1_books(st):
 def mark_open_nx3(books, days):
     """NX3 and NX3-ALL ledger books show settled results only; add the trades still open (days not settled yet) marked
     at the latest price against the IEX price at decision, before costs, so the card is the overall P&L."""
-    un = {"NX3": 0.0, "NX3-ALL": 0.0, "NX3-HI": 0.0, "NX3-ALL-HI": 0.0, "NXM-VOTE": 0.0, "COST1": 0.0, "ENS-HI": 0.0}
-    n = {"NX3": 0, "NX3-ALL": 0, "NX3-HI": 0, "NX3-ALL-HI": 0, "NXM-VOTE": 0, "COST1": 0, "ENS-HI": 0}
+    un = {"NX3": 0.0, "NX3-ALL": 0.0, "NX3-HI": 0.0, "NX3-ALL-HI": 0.0, "NXM-VOTE": 0.0, "COST1": 0.0, "ENS-HI": 0.0, "MERGE1": 0.0}
+    n = {"NX3": 0, "NX3-ALL": 0, "NX3-HI": 0, "NX3-ALL-HI": 0, "NXM-VOTE": 0, "COST1": 0, "ENS-HI": 0, "MERGE1": 0}
     for d in days:
         if d.get("settled") or d.get("excluded"):
             continue
@@ -543,10 +556,11 @@ def mark_open_nx3(books, days):
             if h and h.get("side"):
                 un["NX3-HI"] += 500 * h["side"] * mv
                 n["NX3-HI"] += 1
-            h = (e.get("arms") or {}).get("ENSHI")
-            if h and h.get("side"):
-                un["ENS-HI"] += 500 * h["side"] * mv
-                n["ENS-HI"] += 1
+            for arm, name in (("ENSHI", "ENS-HI"), ("MERGE1", "MERGE1")):
+                h = (e.get("arms") or {}).get(arm)
+                if h and h.get("side"):
+                    un[name] += 500 * h["side"] * mv
+                    n[name] += 1
             g = (e.get("arms") or {}).get("ALLHI")
             if g and g.get("side") and g.get("w"):
                 un["NX3-ALL-HI"] += 5000 * g["w"] * g["side"] * mv
@@ -1502,7 +1516,7 @@ def arm_picks(root, day, rows=()):
         out[a] = {p["symbol"]: {"side": p.get("side"), "net": net.get(p["symbol"])}
                   for p in rec.get("arms", {}).get(a, {}).get("picks", [])}
     if not rec and rows:              # today, before the close writes the books: each arm's picks so far
-        out |= _arms_so_far(rows)
+        out |= _arms_so_far(rows, day)
     xrec = _json(root / "nxmall" / "days" / f"{day}.json") or {}     # each arm's -ALL book (research/prereg/NXMALL.md)
     xst = _json(root / "nxmall" / "settled" / f"{day}.json") or {}
     for a in NX3_ARMS:
@@ -1518,7 +1532,7 @@ def arm_picks(root, day, rows=()):
     if al.get("picks"):
         out["ALL"] = {p["symbol"]: {"side": p.get("side"), "net": net.get(p["symbol"]), "w": p.get("w"),
                                     "w_llm": p.get("w_llm")} for p in al["picks"]}
-    elif rows and day >= NX3ALL_FIRST_DAY:      # today, before the close writes the book: the picks so far from the day's decided events
+    elif rows and NX3ALL_FIRST_DAY <= day <= NX3ALL_LAST_DAY:      # today, before the close writes the book: the picks so far from the day's decided events
         live = _nx3all_so_far(rows)
         if live:
             out["ALL"] = live
@@ -1550,6 +1564,15 @@ def arm_picks(root, day, rows=()):
         live = _enshi_so_far(rows)
         if live:
             out["ENSHI"] = live
+    gr = _json(root / "merge1" / "days" / f"{day}.json") or {}       # MERGE1 (research/prereg/MERGE1.md)
+    if gr.get("picks"):
+        gst = _json(root / "merge1" / "settled" / f"{day}.json") or {}
+        net = {t["symbol"]: t.get("net") for t in gst.get("trades", []) if t.get("role") == "picks"}
+        out["MERGE1"] = {p["symbol"]: {"side": p.get("side"), "net": net.get(p["symbol"])} for p in gr["picks"]}
+    elif rows and day >= MERGE1_FIRST_DAY:    # today, before the close writes the book: from the logged votes
+        live = _merge1_so_far(rows)
+        if live:
+            out["MERGE1"] = live
     allhi = out.get("ALLHI") or {}
     cst = _json(root / "cost1" / "settled" / f"{day}.json") or {}      # COST1: NX3-ALL-HI's kept trades, real spreads
     if cst.get("trades"):
@@ -1611,6 +1634,24 @@ def _enshi_so_far(rows):
     return out
 
 
+def _merge1_so_far(rows):
+    """MERGE1's picks from the votes logged so far (e / NX3's cut and arm_e), by tracks/news/merge1_live's own rule."""
+    from tracks.news import merge1_live as G
+    try:
+        cut = float(json.loads(Path("research/results/NX3/nx3_v1_meta.json").read_text())["fire_cut"])
+    except (OSError, KeyError, ValueError):
+        return {}
+    dec, confs = [], []
+    for r in rows:
+        v = r.get("arm_e") or {}
+        if r.get("t") and r.get("e") is not None and all(a in v and v[a][0] is not None for a in G.VOTERS):
+            dec.append(r)
+            confs.append([r["e"] / cut] + [v[a][0] / v[a][1] for a in G.VOTERS])
+    if not dec:
+        return {}
+    return {p["symbol"]: {"side": p["side"], "net": None, "live": True} for p in G.picks_of(dec, G.merged(confs))}
+
+
 def _vote_so_far(rows):
     """NXM-VOTE's picks from the vote scores logged so far (same rule as tracks/news/nxvote_live: |vote| >= 1, a short
     only if easy to borrow, sized by the voters' mean confidence). Sizes are provisional."""
@@ -1630,11 +1671,12 @@ def _vote_so_far(rows):
     return {sym: {"side": side, "net": None, "w": float(wi), "live": True} for (sym, side, _), wi in zip(picks, w)}
 
 
-def _arms_so_far(rows):
+def _arms_so_far(rows, day=""):
     """Each NXM/NXR/NXK arm's capped (3 longs + 3 shorts) and uncapped -ALL picks from the decisions logged so far,
     from the per-arm effects the live job logs (arm_e; same rules as tracks/news/nxm_live.book and book_all: time
     order, a short only if easy to borrow). Provisional until the close writes the books."""
     from tracks.news import nx3_study as S
+    from tracks.news import nxm_live as M
     capped, fired = {}, {}
     for r in sorted(rows, key=lambda x: (x.get("t") or "", x["symbol"])):
         for a, (e, cut) in (r.get("arm_e") or {}).items():
@@ -1643,7 +1685,10 @@ def _arms_so_far(rows):
             side = 1 if e > 0 else -1
             if side < 0 and not r.get("etb"):
                 continue
-            fired.setdefault(a, []).append((r["symbol"], side, abs(e) / cut))
+            if day <= M.ALL_LAST:
+                fired.setdefault(a, []).append((r["symbol"], side, abs(e) / cut))
+            if day > M.LAST.get(a, day):
+                continue
             c = capped.setdefault(a, {})
             if sum(1 for v in c.values() if v["side"] == side) < S.PICKS and r["symbol"] not in c:
                 c[r["symbol"]] = {"side": side, "net": None, "live": True}

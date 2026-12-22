@@ -28,6 +28,7 @@ from tracks.news import nx1_study as N
 from tracks.news import nx3_study as S
 
 FIRST_DAY = "2026-11-02"
+LAST_DAY = "2026-12-23"         # stopped by Amit 2026-12-22 (research/prereg/MERGE1.md)
 BOOK = 5000.0
 SEED_ADD = 100
 SLIM = ["symbol", "t", "side", "e", "prev_c", "dv20"]
@@ -125,11 +126,11 @@ def ask_llm(picks, call=gemini):
 
 
 def close_day(root, decisions, d, seed, cut, call=gemini):
-    """After the close: the day's NX3-ALL book and NXS-LLM sizes (kind nx3all_day). None before FIRST_DAY or
-    if already logged."""
+    """After the close: the day's NX3-ALL book and NXS-LLM sizes (kind nx3all_day). None outside
+    FIRST_DAY to LAST_DAY or if already logged."""
     day_s = f"{pd.Timestamp(d):%Y-%m-%d}"
     led = Ledger(root)
-    if day_s < FIRST_DAY or led.has("nx3all_day", day_s):
+    if not FIRST_DAY <= day_s <= LAST_DAY or led.has("nx3all_day", day_s):
         return None
     dec = [x for x in decisions if x["status"] == "decided"]
     picks, ctrl = book(dec, cut, seed + SEED_ADD)

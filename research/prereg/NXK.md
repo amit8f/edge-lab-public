@@ -34,3 +34,7 @@ An arm that passes gets a $5,000 ledger shadow book beside NX3 (no orders) judge
 
 Probability each arm passes the gate: about 0.4 (the news inputs carry the signal, so most learners find it);
 probability either beats XGBoost with paired t >= 1.5: about 0.1.
+
+## Stopped 2026-12-22 (Amit's decision)
+
+Last session 2026-12-23; open trades settle normally and the log stays. Reasons in `MERGE1.md`. (KRR; KRR still votes in MERGE1.)

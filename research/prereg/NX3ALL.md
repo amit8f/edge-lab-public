@@ -51,3 +51,7 @@ The ledger book scales a day's sizes down together after the close, which an ord
 once the day's sent sizes would pass 100% of the book (an order and ledger size can therefore differ on busy days).
 Shorts only where the stock was easy to borrow. Exit: a market-on-close order on the next session for every
 position held before that session's own entries. Nothing is sent without the secrets.
+
+## Stopped 2026-12-22 (Amit's decision)
+
+Last session 2026-12-23; open trades settle normally and the log stays. Reasons in `MERGE1.md`. The EL-NX3ALL account gets no new entries; what it holds is still closed.

@@ -18,6 +18,7 @@ from adaptive import accounts
 from core.ledger import Ledger
 from tracks.news import nx3_orders as O
 from tracks.news import nx3_study as S
+from tracks.news.nx3all_live import LAST_DAY
 
 ACCOUNT = "EL-NX3ALL"
 BOOK = 5000.0
@@ -49,7 +50,10 @@ def entry_body(d, x, cut):
 
 
 def send_entries(day, d, br):
-    """Sends every pick of the day not sent yet; each attempt is kept in day.ctx['all_sent'] (by event key)."""
+    """Sends every pick of the day not sent yet; each attempt is kept in day.ctx['all_sent'] (by event key).
+    None after LAST_DAY: the book is stopped, and send_exits closes what the account still holds."""
+    if f"{pd.Timestamp(d):%Y-%m-%d}" > LAST_DAY:
+        return
     sent = day.ctx.setdefault("all_sent", {})
     cut = day.ctx["cut"]
     used = sum(s.get("w", 0.0) for s in sent.values() if s.get("http", 999) < 300)
