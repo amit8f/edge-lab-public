@@ -140,3 +140,20 @@ def test_after_close_logs_the_day_once_and_adds_the_controls(monkeypatch, tmp_pa
     assert st.ledger.has("chrp_day", "2026-03-03") and st.ledger.verify() == []
     L.after_close(st, _Api(_bars_for_trigger()), now)                # a second call neither logs nor adds again
     assert len(st.load("open.json", [])) == 2
+
+
+def test_empty_calendar_and_recent_daily_end(monkeypatch):
+    """A weekend's calendar is empty, not a KeyError; a daily request never asks for the last 16 minutes."""
+    import pandas as pd
+    from core import alpaca
+    from tracks.main import chr_live as C
+    monkeypatch.setattr(alpaca, "get", lambda *a, **k: [])
+    assert alpaca.trading_calendar("2026-12-19", "2026-12-19").empty
+    seen = []
+    monkeypatch.setattr(C, "fetch_daily_bars", lambda syms, start, end, **k: seen.append(end) or {})
+    api = C.Api.__new__(C.Api)
+    api.h = {}
+    now = pd.Timestamp.now(tz="UTC")
+    api.daily(["A"], "2026-12-01", str((now + pd.Timedelta(days=1)).date()), "raw")
+    api.daily(["A"], "2026-12-01", "2026-12-05", "raw")
+    assert pd.Timestamp(seen[0]) <= now - pd.Timedelta(minutes=15) and seen[1] == "2026-12-05"
