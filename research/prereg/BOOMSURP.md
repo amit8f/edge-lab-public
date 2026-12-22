@@ -68,8 +68,8 @@ The prediction written first (8 to 12%, about a 25% chance of passing) was too l
 - 51% of the surprises were up moves, so the list does not say which way. Exploratory: taking the news tone's side on
   picks with pre-open news made +0.13% a pick before costs (12,428 picks; daily mean +0.21%, NW t 2.8). That is before
   spreads, which are wide on these stocks, and it is no evidence of a profit.
-- The in-sample rate is 28 to 37%, under twice the test rate (rule 21's limit), so the
-  model overfits somewhat; the figures above are all out of sample.
+- The in-sample rate is 28 to 37%, 1.7 times the test rate on average and above rule 21's limit of 2 in 2021 and 2022, so the
+  model overfits; the figures above are all out of sample.
 - As with BOOM1, the stocks are those that had a news event at some point up to 2025, so the pool is not fully point in
   time. The model and every baseline share it.
 - These years were already used many times. Only a forward log can confirm it.
