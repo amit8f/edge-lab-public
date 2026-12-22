@@ -273,7 +273,7 @@ def run(state, nx3_root, boom_root, start=None, day=None, budget_min=50, now=Non
             m, n_u, n_b, miss = build_movers(led, d, ses.loc[d], nx3, boom, universe, headers, now)
             print(f"{ds}: {len(m)} movers, {n_b}/{n_u} with a bar")
             if not led.has("lab_health", ds):
-                backfill = bool(today > d)
+                backfill = bool(today > d + pd.Timedelta(days=1))    # the timer often fires after midnight ET
                 jobs = H.job_failures(repo, token, now) if not backfill else \
                     {"status": "unknown", "note": "backfill: job history not checked", "last": [], "failed_24h": []}
                 inputs = H.check_inputs(d, nx3, boom, n_u, n_b, len(m), miss)
