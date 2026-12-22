@@ -250,12 +250,20 @@ def test_sells_never_ask_for_more_than_held_and_orphans_are_sold(tmp_path):
         {"role": "bot", "symbol": "ABTC", "qty": 34.0426, "end": "2026-11-30", "date": "2026-11-27"},
         {"role": "bot", "symbol": "KEEP", "qty": 5.0, "end": "2026-12-03", "date": "2026-11-27"},
         {"role": "bot", "symbol": "GONE", "qty": 3.0, "end": "2026-11-30", "date": "2026-11-27"}])
-    br = HeldBroker({"ABTC": 33.15851602, "KEEP": 5.0, "ARRY": 36.45})
+    br = HeldBroker({"ABTC": 33.15851602, "KEEP": 5.0, "ARRY": 36.453551912})
     D.send_moc(st, br, day)
     sells = {b["symbol"]: b["qty"] for b in br.sent if b["side"] == "sell"}
-    assert sells == {"ABTC": "33.1585", "ARRY": "36.45"}
+    assert sells == {"ABTC": "33.15851602", "ARRY": "36.453551912"}
+    assert all(float(q) <= br.h[s] for s, q in sells.items())          # ":g" once rounded up to 36.4536: refused
     log = st.load("2026-11-30/moc.json", [])
     assert any(r.get("message") == "account holds none" and r["body"]["symbol"] == "GONE" for r in log)
+
+
+def test_sell_qty_never_rounds_up():
+    assert D.sell_qty(4.120669745) == "4.120669745"
+    assert D.sell_qty(0.1234567899) == "0.123456789"
+    assert D.sell_qty(100.0) == "100"
+    assert D.sell_qty(3e-7) == "0.0000003"
 
 
 def test_stale_iex_print_is_not_a_price_and_stale_entries_are_excluded(tmp_path):
