@@ -2,7 +2,8 @@
 # than appending) or an IDEAS.md row changes, unless the owner added the "scoring-change" label.
 # On a PR it runs the BASE branch's core/lock.py; the PR's own code is only read as files, never run. The event is
 # pull_request because GitHub blocks pull_request_target in public repos since 2026-12-02, so a PR that edits this
-# file changes its own pre-merge check; after the merge the push check compares against the commit before it. On a push to main (study jobs commit results there, so main
+# file changes its own pre-merge check; after the merge the push check compares against the commit before it.
+# On a push to main (study jobs commit results there, so main
 # can't require PRs) it runs the previous commit's core/lock.py and opens a lab-alert issue on a locked change.
 name: lock-check
 
