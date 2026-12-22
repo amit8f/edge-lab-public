@@ -53,7 +53,7 @@ AI = [("AI-B", "K2", "state-ai", "ai/books.json", "B"), ("COMBO-B", "K6", "state
       ("WIDE-C", "K4", "state-wide", "wide/books.json", "C"),
       ("WIDE-C-groq", "K7", "state-wide", "wide/books.json", "C-groq")]
 LIVE_IDEAS = {"P2-OWN", "NXE-EXL", "JUMP1", "NX3", "NX1", "P1", "P2", "P4", "M3", "M4", "M6", "M8", "M10", "P3", "R1", "I1F", "A1F", "META3",
-              "SYS1", "SYS2", "SYS2B", "K3", "L1", "NXM", "NXR", "NX3-HI", "NX3-AGENT", "MERGE1", "NX2", "SP1", "CHR-P", "DAY1", "BOOM-SHORT", "BOOM-ALL", "BOOM1", "CRY-TREND", "CRY-TREND-VT", "CRY-BIG", "CRY-MEME", "CRY-NEWMEME", "CRY-DAY-FWD", "CRY-WIDE", "CRY-MOM", "PICK2-BAD",
+              "SYS1", "SYS2", "SYS2B", "K3", "L1", "NXM", "NXR", "NX3-HI", "NX3-AGENT", "MERGE1", "NX2", "SP1", "CHR-P", "DAY1", "BOOM-SHORT", "BOOM-ALL", "BOOM1", "CRY-TREND", "CRY-TREND-VT", "REBAL1", "CRY-BIG", "CRY-MEME", "CRY-NEWMEME", "CRY-DAY-FWD", "CRY-WIDE", "CRY-MOM", "PICK2-BAD",
               "K4", "K5", "K6", "K7", "K8", "CR1", "SM1", "FLIP1", "SURV1-LONG", "COST1", "NXM-VOTE", "ENS-HI", "LONG-ENS5", "NUM1",
               "AUTO1", "AUTO2", "AUTO3", "AUTO4", "AUTO5", "NX3-FRESH", "CAP1", "WIRE1", "INSTANT", "BOOM-ALL-I"}
 
@@ -733,6 +733,28 @@ def crytrendvt_book(st):
     return [_book("CRY-TREND-VT", "CRY-TREND-VT", s["min_round_trips"], s["round_trips"], len(s["held"]), unreal=s["rule_usd"] - 1000,
                   size=1000.0, unit="round trips", first_day=s["first_day"],
                   note=f"Holding {held}, sized by volatility. Just holding both coins: {twin:+.2f}%. Judged on {s['judged']}.")]
+
+
+def rebal1_book(st):
+    """REBAL1 $5,000 ledger book (research/prereg/REBAL1.md, Amendment 1): the month's stock/bond laggard over its last
+    five sessions; one trade a month, judged once at 48."""
+    s = _json(st / "state-rebal1" / "rebal1" / "summary.json")
+    if not s:
+        return []
+    names = {"SPY": "SPY (US stocks)", "TLT": "TLT (long US government bonds)"}
+    p = s.get("next")
+    if s["stopped"]:
+        note = "Stopped: more than $1,000 below its peak."
+    elif p and p["status"] == "picked":
+        note = f"{p['month']}: {'holding' if s['open'] else 'buys'} {names[p['asset']]}, close of {p['buy']} to close of {p['sell']}."
+    elif p:
+        note = f"{p['month']}: missed, the pick wasn't logged in time."
+    else:
+        note = "Waiting for this month's signal day."
+    if s["closed"]:
+        note += f" Average trade {100 * s['mean_net']:+.2f}% vs {100 * s['mean_control']:+.2f}% for any five days of the same fund."
+    return [_book("REBAL1", "REBAL1", s["verdict_at"], s["closed"], s["open"], realized=s["realized"], unreal=s["unrealized"],
+                  size=5000.0, first_day=f"{s['first_month']}-23", note=note)]
 
 
 def crybasket_books(st):
@@ -1822,7 +1844,7 @@ def lab_tab(st):
 def build(states, out, repo_root=".", repo=None, token=None):
     st = Path(states)
     b1days = _safe(boom1_days, st)
-    books = (nx3_books(st) + _safe(fresh_books, st) + _safe(jump_books, st) + _safe(x5_books, st) + _safe(nxe_exl_book, st) + _safe(wire1_books, st) + paper_books(st) + nx1_book(st) + _safe(chrp_book, st) + _safe(day1_book, st) + _safe(boomshort_book, st) + _safe(boomall_books, st) + _safe(crytrend_book, st) + _safe(crytrendvt_book, st) + _safe(crybasket_books, st) + _safe(newmeme_book, st) + _safe(pick2bad_book, st) + _safe(crydayfwd_book, st) + _safe(cryslow_books, st) + _safe(boom1_book, st, None, b1days) + watch_books(st) + log_books(st) + _safe(fwd_books, st)
+    books = (nx3_books(st) + _safe(fresh_books, st) + _safe(jump_books, st) + _safe(x5_books, st) + _safe(nxe_exl_book, st) + _safe(wire1_books, st) + paper_books(st) + nx1_book(st) + _safe(chrp_book, st) + _safe(day1_book, st) + _safe(boomshort_book, st) + _safe(boomall_books, st) + _safe(crytrend_book, st) + _safe(crytrendvt_book, st) + _safe(rebal1_book, st) + _safe(crybasket_books, st) + _safe(newmeme_book, st) + _safe(pick2bad_book, st) + _safe(crydayfwd_book, st) + _safe(cryslow_books, st) + _safe(boom1_book, st, None, b1days) + watch_books(st) + log_books(st) + _safe(fwd_books, st)
              + ai_books(st))
     for b in books:
         if b["name"] in SIM_FILES:
