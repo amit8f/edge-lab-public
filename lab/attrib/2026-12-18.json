@@ -1,0 +1,41 @@
+{
+ "backfill": true,
+ "day": "2026-12-18",
+ "execution": {
+  "entry_slip": -0.011445493450464368,
+  "exit_slip": -4.885538862721162e-05,
+  "n_compared": 4,
+  "orders": 6,
+  "rejected": [
+   {
+    "symbol": "PRLD",
+    "why": "market order rejected due to trading halt on symbol: \"PRLD\", please place a limit order instead"
+   }
+  ]
+ },
+ "kind": "lab_attrib",
+ "n": {
+  "decided": 732,
+  "fired": 29,
+  "picked": 6,
+  "with_outcome": 714
+ },
+ "prediction": {
+  "below_bar_net": -0.0148443412440752,
+  "fired_hit": 0.34782608695652173,
+  "fired_net": -0.0110905668934062,
+  "ic": 0.04938381517322554
+ },
+ "prev_sha256": "f42480b9f53b1a2a5b47eb00f513269c97f44d79c398cb3f27db35f1087d1eeb",
+ "selection": {
+  "all_fired_net": -0.0110905668934062,
+  "cap_effect": 0.02084222643381658,
+  "order_effect": 0.012952661072323636,
+  "picked_net": 0.00975165954041038,
+  "picked_were_top_ranked": 3,
+  "ranked_net": -0.0032010015319132545,
+  "side_full": 23
+ },
+ "verdict": "Biggest drag: execution (paper fills vs ledger prices -1.15%).",
+ "written_utc": "2026-12-22T10:23:51.995224Z"
+}
