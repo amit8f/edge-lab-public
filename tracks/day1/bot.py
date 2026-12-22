@@ -15,6 +15,7 @@ import json
 import math
 import sys
 import time
+from decimal import ROUND_DOWN, Decimal
 from pathlib import Path
 
 import numpy as np
@@ -211,6 +212,13 @@ def broker():
     return Broker(h) if h else None
 
 
+def sell_qty(q):
+    """Shares as text, cut (never rounded up) to Alpaca's 9 decimals. ":g" keeps 6 digits and can round up:
+    36.453551912 became "36.4536", more than the account held, so the sell was refused every day (2026-12-22 fix)."""
+    s = f"{Decimal(str(q)).quantize(Decimal('1e-9'), rounding=ROUND_DOWN):f}"
+    return s.rstrip("0").rstrip(".")
+
+
 def entry_order(pos):
     sym, px = pos["symbol"], pos["entry"]
     body = {"symbol": sym, "side": "buy", "time_in_force": "day",
@@ -221,7 +229,7 @@ def entry_order(pos):
 
 
 def exit_order(pos, moc, tag):
-    body = {"symbol": pos["symbol"], "side": "sell", "qty": f"{pos['qty']:g}",
+    body = {"symbol": pos["symbol"], "side": "sell", "qty": sell_qty(pos["qty"]),
             "client_order_id": f"day1-{pos['date'].replace('-', '')}-{pos['symbol']}-{tag}"}
     # market-on-close orders expired unfilled in Alpaca paper (NX3's exits, 2026-11-02): the close-exit is a market
     # day order sent 15 minutes before the close instead
@@ -241,7 +249,7 @@ def send(br, body, sink):
             if have <= 0:
                 sink.append({"body": body, "sent": False, "message": "account holds none"})
                 return None
-            body = body | {"qty": f"{min(float(body['qty']), have):g}"}
+            body = body | {"qty": sell_qty(min(float(body["qty"]), have))}
         code, js = br.order(body)
         sink.append({"body": body, "http": code, "status": js.get("status"),
                      "message": None if code < 300 else js.get("message")})
@@ -452,7 +460,7 @@ def sell_orphans(br, pos, d, orders):
     keep = {p["symbol"] for p in pos if p["role"] == "bot" and p["end"] > f"{d:%Y-%m-%d}"}
     for sym, q in sorted(held.items()):
         if sym not in keep:
-            send(br, {"symbol": sym, "side": "sell", "qty": f"{q:g}", "type": "market", "time_in_force": "day",
+            send(br, {"symbol": sym, "side": "sell", "qty": sell_qty(q), "type": "market", "time_in_force": "day",
                       "client_order_id": f"day1-{d:%Y%m%d}-{sym}-orphan"}, orders)
 
 
