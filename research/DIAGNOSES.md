@@ -185,3 +185,17 @@ rule on this data low odds and suggests none now.
    Odds: CHR-P about 0.3, CHR-M about 0.1. Shorts in penny stocks only where Alpaca allows borrowing.
 
 Everything else above is closed with a reason.
+
+## NXM-LIN, NXK-KRR, NXK2-CAT forward (2026-12-22)
+
+All three failed at 100 trades (LIN t 1.08, KRR t -1.03, CAT t -0.15), and all lost money themselves. Post-hoc
+notes, not tests:
+
+- **History's ranking didn't carry forward.** CatBoost was first in history (t 5.30) and is among the worst live.
+- **Buys did the damage:** LIN -2.03% a trade on 16 buys, KRR -2.91% on 57, CAT -1.71% on 73. Shorts were near zero
+  (+0.07%, -0.23%, -0.44%).
+- **After Nov 24 every capped news book lost**, the earlier passes included (NX3-HI -0.55% a trade, ENS -1.30%, LGBM
+  -1.98%, XGBR -0.15%, RFR -0.48%). A pass at 100 trades covered 17 to 29 trading days, one kind of market.
+- **Costs are about 0.65% a trade live**, over half of NX3-HI's gross (+1.24%).
+
+No fix is proposed here: any change picked from these numbers is a new counted idea (rule 23).
