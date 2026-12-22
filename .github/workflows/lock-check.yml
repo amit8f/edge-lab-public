@@ -1,12 +1,13 @@
 # Scoring lock check (LOCK1, research/prereg/LOCK1.md). Fails when a locked scoring file, a registered plan (other
 # than appending) or an IDEAS.md row changes, unless the owner added the "scoring-change" label.
-# On a PR it runs the BASE branch's core/lock.py (pull_request_target; the PR's own code is only read as files, never
-# run), so a PR can't weaken the check that judges it. On a push to main (study jobs commit results there, so main
+# On a PR it runs the BASE branch's core/lock.py; the PR's own code is only read as files, never run. The event is
+# pull_request because GitHub blocks pull_request_target in public repos since 2026-12-02, so a PR that edits this
+# file changes its own pre-merge check; after the merge the push check compares against the commit before it. On a push to main (study jobs commit results there, so main
 # can't require PRs) it runs the previous commit's core/lock.py and opens a lab-alert issue on a locked change.
 name: lock-check
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened, labeled, unlabeled]
   push:
     branches: [main]

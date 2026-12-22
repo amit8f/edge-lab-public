@@ -32,3 +32,10 @@ appended to (amendments). Rows in `research/IDEAS.md` may be updated with result
 A deliberate change (new cost model, new gate) is a PR with the `scoring-change` label that also rewrites
 `eval/LOCK.json` (`python -m core.lock --write`). Results before and after carry different versions and are never
 pooled.
+
+## Clarification 2026-12-22: the pre-merge check never ran
+
+GitHub blocks `pull_request_target` in public repositories by default since 2026-12-02, so every pre-merge run since
+LOCK1 failed at startup; only the check after a merge worked. The pre-merge check now uses `pull_request`. It still runs
+the base branch's core/lock.py. What is lost: a PR that edits lock-check.yml also edits its own pre-merge check, so any
+PR touching that file needs the owner to read its diff.
