@@ -48,3 +48,47 @@ One run. A pass or near-miss goes to Amit as a proposal for a forward paper book
 
 Bond trades and stock trades separately; by year; 1993-2009 against 2010-2025; 2015 on; the bond bought every month;
 the leader instead of the laggard; SPY/TLT with the same statistics.
+
+## Result (2026-12-22, run 51143212430, registered in commit before the run): PASS
+
+Data check passed: stocks against SPY 0.992 daily; the made-up bond against TLT 0.946 daily, 0.977 over 5 days.
+
+| | n | own net per trade | excess over same-year windows | NW t | wins |
+|---|---|---|---|---|---|
+| Primary, 1993-11 to 2025-09 | 383 | +0.63% | +0.57% | 4.67 | 63% |
+| SPY / TLT, 2016-02 to 2025-09 | 116 | +0.67% | +0.61% | 3.87 | 62% |
+
+Placebo p < 0.0001; 95% CI of the excess +0.34% to +0.80%; every pass condition holds. Deflated Sharpe with 241
+trials: 0.99 on the primary, 0.79 on the shorter ETF sample.
+
+Reported alongside: bond trades +0.45% net (236, t 4.63), stock trades +0.93% net (147, t 2.95); 1993-2009 t 2.58,
+2010-2025 t 5.05, 2015 on t 3.52. The bond bought every month: +0.35% net, t 4.16. The leader instead of the laggard:
++0.03% net, excess t -2.01, the direction the mechanism predicts.
+
+Checks after the result (POST-HOC): without 2008 the plain t is 5.2; dropping the best and worst 5% leaves +0.50%
+excess. 29 of 33 calendar years made money. Holding only these trades, the worst fall from a peak was 14.4% (5.9% on
+SPY/TLT since 2016) and the worst single trade -12.6%. One SPY trade (April 2025) was recomputed by hand from another
+price source and matched; TLT trades were not, because no second source was available.
+
+**What it means.** One position of the whole account for about a quarter of the trading days, about 0.6% a month on
+average with a 2.1% spread per trade: near $32 a month on $5,000. The rule was published before this test and the test
+covers mostly the same years, so the forward record matters. At one trade a month a forward t of 2 needs about four
+years, and rule 9's 100 trades about eight. No fills were tested: closing-auction prices are assumed.
+
+## Amendment 1 (2026-12-22, before any forward trade): the paper book
+
+Amit approved a paper book on 2026-12-22 (card "Start a paper book for the month-end rule tomorrow?", "Start
+tomorrow"). Ledger only: no orders are sent. `tracks/main/rebal1_live.py`, state on `state-rebal1`.
+
+- The rule above, unchanged, on SPY and TLT (Alpaca SIP, adjustment=all): $5,000 a trade, not compounded, 0.04% round
+  trip, entry and exit at the official daily closes. First trade: December 2026 (buy at the close of December 23).
+- The month's sessions come from `deploy/nyse_holidays.txt`. The choice (`rebal1_pick`) is logged after the signal
+  day's close. If it's logged after 4pm ET on the buy day, that month is logged as missed and never traded.
+  An unscheduled closure between the signal and the sale moves nothing: a missing close logs the month as missed.
+- Control, logged with each result (`rebal1_settle`): the mean net of all 5-session windows of the same asset over the
+  252 sessions up to the buy close. (The history test's same-year mean needs the year's future.)
+- **Verdict, read once at 48 trades (about the end of 2030):** passes if the mean of net minus control has a
+  Newey-West t >= 2.0 (3 lags) and own mean net > 0. With the history's average and spread, the expected t is about 2,
+  so a real effect fails about half the time. Each December the running numbers are reported and decide nothing.
+- Stops early only if the book is more than $1,000 (20%) below its peak; the history's worst fall was 14.4%.
+- Rule 9 is unchanged: no real money before 100 closed paper trades unless Amit amends PROTOCOL.md.
