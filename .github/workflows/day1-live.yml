@@ -95,7 +95,8 @@ jobs:
             if (( rc == 3 )) && [[ "$(cat /tmp/rc_nx3)" == 3 && "$(cat /tmp/rc_chr)" == 3 ]]; then
               echo "done for today"; touch /tmp/session_over; break
             fi
-            (( rc != 0 && rc != 3 )) && { echo "::warning::day1 bot exited $rc; restarting"; sleep 10; }
+            # an `if`, not `&&`: as the loop's last command, a false `&&` ended a healthy run at its time limit with exit 1
+            if (( rc != 0 && rc != 3 )); then echo "::warning::day1 bot exited $rc; restarting"; sleep 10; fi
           done
 
       - name: Save the state
