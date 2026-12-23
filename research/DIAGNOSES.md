@@ -209,3 +209,35 @@ Stopped by Amit before their 60-day tests; numbers are settled trades through 20
 - **Taking everything means paying costs on weak signals.** NX3-ALL took about 90 trades a day. The high-bar copy
   took about 25 and lost less per trade (-0.57%).
 - MERGE1 trades at most six a day, which limits this. The cost limit on NX3-HI is a separate idea, not registered yet.
+
+## COST-HI, cost limit on NX3-HI (2026-12-23)
+
+Taking only trades whose expected move was at least 3 times the real cost made the losses go away but left nothing: from
+-0.20% a trade to +0.10%, daily t 0.30. Post-hoc notes, not tests:
+
+- **The size of the forecast doesn't say how big the return will be** (shown by the data). Mean gross return by fifth of
+  expected move: +0.34%, +0.52%, +0.53%, +0.91%, +0.27%. The top fifth, forecast at about 3.3%, earned the least. The
+  expected move is the forecast times the stock's volatility, so the top is mostly the wildest stocks.
+- **So all the gain came from avoiding wide spreads.** Skipped trades earned as much before costs as kept ones (+0.52%
+  against +0.49%), but cost a median 1.45% against 0.45%.
+- **The simple rule does the same job**: a half-spread limit of 0.5% kept 4,113 trades at +0.19% each (own t 1.13).
+- **2020 and 2022 lost with every version**; COST-HI made money in 2019 and 2023 to 2025.
+- **With real spreads, plain NX3-HI loses in history** (-0.20% a trade), where the flat cost showed a profit.
+
+Closed. A rule based on the forecast's size has no support. COST1's forward copy already tests the spread limit, so no new
+fix is proposed.
+
+## DIL1, skip buys from companies that keep selling shares (2026-12-23)
+
+The veto finds the right companies but doesn't make the buys profitable. Post-hoc notes, not tests:
+
+- **The filings work as a warning of a sale** (shown by the data): 13.3% of vetoed companies filed a new sale within 14 days,
+  against 3.3% of the others.
+- **Most sales come too late to matter.** The trade is out at the next close, and about 87% of vetoed companies file nothing
+  within two weeks. That a later sale costs the longer holder is a guess; it wasn't measured.
+- **These stocks also hold the biggest winners**: the best 5% of vetoed buys made +35% against +20%, so skipping them drops the
+  jackpots with the losers. In 2023 the vetoed buys were the good ones.
+- **The kept buys lose too** (-0.36% a trade with real spreads). NX3's buys are weak across the board, not because of one bad
+  group. VETO1, LONG1-5, LONG-ENS5 and COST-HI point the same way.
+
+Closed. Under $5 the gap was -2.2 points (t -1.6), which is a hint seen after the fact and not a finding. No fix is proposed.
