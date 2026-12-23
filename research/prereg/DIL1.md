@@ -57,3 +57,20 @@ A pass is proposed to Amit as a log-only veto beside NX3-HI's and MERGE1's buys.
 
 About 10 to 15% of the buys are vetoed and they file more prospectuses soon after. Their net is worse, but these returns are
 wild (single days of +50% exist), so t stays near -1. P(pass) about 0.1.
+
+## Result (2026-12-23, run 51221393249): FAILED
+
+Funnel: 6,889 buys, 6,774 mapped to a company, 1,032 vetoed (15%).
+
+1. Vetoed buys: -0.87% a trade. Passed (below 0).
+2. Vetoed minus kept (-0.36%): -0.51 points, day-clustered t -1.12 (-3 needed). Failed.
+3. NX3-HI's long slots with the veto minus without: +0.0006% a day, NW t 0.02 (2 needed). Failed. The slots lose either way:
+   -0.21% a trade with the veto, -0.19% without.
+
+Reported: 13.3% of vetoed companies file another sale prospectus within 14 days, against 3.3% of the kept ones. Median net
+-0.83% against -0.32%. Best 5% +35.4% against +20.1%, worst 5% -25.6% against -17.9%. The gap is -0.30 points at $5+ (t -0.69)
+and -2.16 points under $5 (t -1.62). By year it runs from -2.0 points (2021) to +2.7 (2023, t 2.37). 115 buys had no company
+match and were kept.
+
+The trade data is the 2026-12-22 rebuild described in COSTHI.md's result. The prediction held: 15% vetoed, more sales after,
+t near -1.
