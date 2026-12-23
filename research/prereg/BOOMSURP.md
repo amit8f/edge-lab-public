@@ -75,3 +75,22 @@ The prediction written first (8 to 12%, about a 25% chance of passing) was too l
 - These years were already used many times. Only a forward log can confirm it.
 
 Next: a forward list needs Amit's yes. Direction after costs is a separate counted idea.
+
+## Amendment 1 (2026-12-23): forward list, log only
+
+Amit chose "Log it, no trades" on 2026-12-23. Written before any forward list exists. This confirms idea 225 on new days,
+so the idea count does not change.
+
+- **Model.** The study's 2025 fold (trained on stock-days before 2025, same rows, seed and settings), saved once in
+  `models/boom_surp` and never retrained. It is saved only if its 2025 rate is within 2 points of the study's 24.5%.
+- **Each morning**, inside BOOM-SHORT's job after BOOM-SHORT and BOOM-ALL have logged, on the same stocks and inputs:
+  log the 20 highest scores, BOOM1's 20 and 20 random stocks (seeded by date). A list finished after 9:35 ET is missed.
+- **After the close**, each stock's high and low against its open, from the raw daily SIP bar. Surprise is unchanged: 8%
+  or more, and at least 2 times the atr14 logged that morning.
+- **Verdict, once, at 60 settled days.** Confirmed if at least 15% of picks are surprises and the daily rate minus
+  BOOM1's has mean > 0 with NW (5 lags) t >= 2. Otherwise it failed.
+- **Also shown, no rule:** the random rate, plain 8% moves, and each pick's news tone and open-to-close move, kept for a
+  separate direction idea.
+- No trades, no orders, no change to any book. No profit is claimed.
+
+Prediction: confirmed with probability 0.7. BOOM1's live rate matched its history (54% against 55%), but 60 days is short.
