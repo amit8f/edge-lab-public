@@ -645,6 +645,10 @@ def check():
         u = with_news(u, news_inputs(None))
         u["score"] = m1.predict_proba(u[B.INPUTS].to_numpy(np.float32))[:, 1]
         print(u.nlargest(5, "score")[["symbol", "c", "score"]].to_string(index=False))
+        from tracks.main import boom_surp as SU
+        _, ms = SU.load_frozen()
+        u["surprise"] = ms.predict_proba(u[B.INPUTS].to_numpy(np.float32))[:, 1]
+        print(u.nlargest(5, "surprise")[["symbol", "c", "atr14", "surprise"]].to_string(index=False))
     return 0
 
 

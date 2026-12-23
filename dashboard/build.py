@@ -674,6 +674,26 @@ def boomall_open_marks(led, side, sign, opens=None, prices=None):
     return un, n
 
 
+def boomsurp_tab(st, n=10):
+    """BOOM-SURPRISE's forward list (research/prereg/BOOMSURP.md, Amendment 1; log only): how often each list's stocks
+    made a move that is big for them, and the last n mornings with each pick's move once the day is settled."""
+    led = st / "state-boomshort" / "boomsurp" / "ledger"
+    days, rates = [], []
+    for f in sorted((led / "days").glob("*.json")):
+        rec, stl = _json(f) or {}, _json(led / "settle" / f.name) or {}
+        r = stl.get("rate")
+        if r and all(r.get(k) is not None for k in ("surprise", "boom1", "random")):
+            rates.append(r)
+        stocks, mv = rec.get("stocks") or {}, stl.get("moves") or {}
+        days.append({"day": f.stem, "status": rec.get("status") or "error", "reason": rec.get("reason"), "rate": r,
+                     "picks": [{"symbol": s, "chance": (stocks.get(s) or {}).get("chance"),
+                                "pre_news": (stocks.get(s) or {}).get("pre_news"), "why": (stocks.get(s) or {}).get("why"),
+                                "move": mv.get(s)} for s in (rec.get("lists") or {}).get("surprise", [])]})
+    return {"days": days[-n:][::-1], "settled": len(rates), "need": 60,
+            "rate": {k: sum(r[k] for r in rates) / len(rates) if rates else None for k in ("surprise", "boom1", "random")},
+            "history": {"surprise": 0.192, "boom1": 0.123, "random": 0.009}}
+
+
 def boomall_tab(st):
     """BOOM-ALL on the Boom tab: day by day, what it shorted and bought, and each side's running result."""
     led = st / "state-boomshort" / "boomall" / "ledger"
@@ -1855,7 +1875,7 @@ def build(states, out, repo_root=".", repo=None, token=None):
            "adaptive": adaptive_status(st), "accounts": account_rows() + [r for r in [_safe(tasty_row, st)] if r], "jobs": job_rows(repo, token),
            "timeouts": workflow_timeouts(repo_root),
            "nx3": nx3, "boomshort": _safe(boomshort_days, st) or [],
-           "boom": _safe(boom_tab, st, b1days) or None, "boomall": _safe(boomall_tab, st) or None, "instant": _safe(instant_feed, st) or [], "boomi": _safe(boomi_feed, st) or [], "ideas": ideas(repo_root, books),
+           "boom": _safe(boom_tab, st, b1days) or None, "boomall": _safe(boomall_tab, st) or None, "boomsurp": _safe(boomsurp_tab, st) or None, "instant": _safe(instant_feed, st) or [], "boomi": _safe(boomi_feed, st) or [], "ideas": ideas(repo_root, books),
            "loops": _safe(loops, st) or [], "lab": _safe(lab_tab, st), "lock": _safe(lock_tab, repo_root)}
     Path(out).mkdir(parents=True, exist_ok=True)
     tmp = Path(out) / "summary.json.tmp"
