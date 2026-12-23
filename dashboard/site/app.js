@@ -516,6 +516,36 @@ function renderBoomTab() {
     el("div", { text: last.text })) : el("div", { class: "muted small", text: "No mornings logged yet." }));
 }
 
+function renderSurp() {
+  const D = SUMMARY && SUMMARY.boomsurp;
+  if (!D || !D.days.length) {
+    $("surpsum").replaceChildren(el("div", { class: "muted small", text: "The first list comes on the next trading morning." }));
+    $("surpdays").replaceChildren();
+    return;
+  }
+  const pct = x => x == null ? "–" : `${(100 * x).toFixed(0)}%`;
+  const sgn = x => `${x >= 0 ? "+" : ""}${(100 * x).toFixed(1)}%`;
+  const stat = (label, k, sub) => el("div", { class: "card book" }, el("div", { class: "muted small", text: label }),
+    el("div", { class: `name ${D.rate[k] == null ? "muted" : ""}`, text: pct(D.rate[k]) }),
+    el("div", { class: "muted small", text: `history ${(100 * D.history[k]).toFixed(0)}%${sub}` }));
+  $("surpsum").replaceChildren(stat("Picks that made a surprise move", "surprise", ` · ${D.settled} of ${D.need} days`),
+    stat("BOOM1's picks, same days", "boom1", ""), stat("Random stocks, same days", "random", ""));
+  const why = w => w && w.length ? `why: ${w.map(([k, v]) => `${k} ${v >= 0 ? "▲" : "▼"}`).join(", ")}` : null;
+  $("surpdays").replaceChildren(...D.days.map(d => {
+    const n = d.picks.filter(p => p.move && p.move.surprise).length;
+    const head = d.status !== "decided" ? `No list: ${d.reason || d.status}`
+      : d.rate ? `${n} of ${d.picks.length} made a surprise move` : `${d.picks.length} stocks listed. Checked after the close.`;
+    return el("div", { class: `job ${d.status !== "decided" ? "bad" : ""}`, style: "flex-wrap:wrap" },
+      el("div", {}, el("span", { text: d.day }), " ", el("span", { class: n ? "up" : "muted", text: head })),
+      d.status === "decided" && d.picks.length ? el("details", { style: "flex-basis:100%" }, el("summary", { text: `The ${d.picks.length} stocks` }),
+        el("div", { class: "jobs" }, ...d.picks.map(p => el("div", { class: "job" },
+          el("span", { class: p.move && p.move.surprise ? "up" : "",
+            text: `${p.symbol} · chance ${pct(p.chance)}${p.move && p.move.surprise ? " · surprise" : ""}` }),
+          el("span", { class: "muted small", text: [p.pre_news ? "news" : "no news",
+            p.move ? `high ${sgn(p.move.up)} / low ${sgn(-p.move.down)}` : null, why(p.why)].filter(Boolean).join(" · ") }))))) : null);
+  }));
+}
+
 function renderBoomAll() {
   const A = SUMMARY && SUMMARY.boomall;
   if (!A) { $("boomasum").replaceChildren(el("div", { class: "muted small", text: "No BOOM-ALL data yet." })); return; }
@@ -570,7 +600,7 @@ async function loadSummary() {
     replayDay = withEvents.day;
     replayList = traded(withEvents).sort((a, b) => (a.t < b.t ? -1 : 1)); replayIx = 0;
   }
-  renderDays(); renderBooks(); renderIdeas(); renderProgress(); renderBoom(); renderBoomTab(); renderBoomAll(); renderOpps(); renderReport();
+  renderDays(); renderBooks(); renderIdeas(); renderProgress(); renderBoom(); renderBoomTab(); renderSurp(); renderBoomAll(); renderOpps(); renderReport();
 }
 async function pollLive() {
   const day = etDate();
