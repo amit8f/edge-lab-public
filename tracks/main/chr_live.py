@@ -150,9 +150,8 @@ class Api:
         return sorted(set(a["base_symbol"])), set(a.loc[ok, "base_symbol"])
 
     def daily(self, syms, start, end, adjustment):
-        limit = pd.Timestamp.now(tz="UTC") - pd.Timedelta(minutes=16)      # Alpaca refuses newer SIP data (403)
-        if pd.Timestamp(end, tz="UTC") > limit:
-            end = limit.strftime("%Y-%m-%dT%H:%M:%SZ")
+        if len(end) == 10:      # a bare date means that whole day to Alpaca, which refuses today's (403)
+            end = alpaca.sip_end(end)
         return to_frames(fetch_daily_bars(syms, start, end, adjustment=adjustment, headers=self.h))
 
     def bars5(self, syms, day, end_utc=None):
@@ -363,8 +362,8 @@ def settle_one(api, p, d0, later_days):
     b = b[b["t"] >= t_dec.ceil("5min")]
     if b.empty:
         return None
-    raw = api.daily([p["symbol"]], str(d0.date()), str((later_days[-1] + pd.Timedelta(days=1)).date()), "raw")
-    adj = api.daily([p["symbol"]], str(d0.date()), str((later_days[-1] + pd.Timedelta(days=1)).date()), "all")
+    raw = api.daily([p["symbol"]], str(d0.date()), str(later_days[-1].date()), "raw")
+    adj = api.daily([p["symbol"]], str(d0.date()), str(later_days[-1].date()), "all")
     if p["symbol"] not in raw or p["symbol"] not in adj:
         return None
     g = D.daily_rows(p["symbol"], raw[p["symbol"]], adj[p["symbol"]])
@@ -392,6 +391,9 @@ def main(argv=None):
     if a.check:
         syms, short_ok = api.assets()
         ctx, prior = build_universe(api, now().normalize())
+        today = now().normalize()
+        spy = api.daily(["SPY"], str((today - pd.Timedelta(days=7)).date()), str(today.date()), "raw")["SPY"]
+        print(f"[chr check] daily bars through today are allowed: SPY's last is {spy.index[-1]:%Y-%m-%d}")
         print(f"[chr check] {len(syms)} assets, {len(short_ok)} easy to borrow, {len(ctx)} penny stocks today, "
               f"{len(fz['features'])} inputs, cut {fz['cut']:.4%}")
         return 0

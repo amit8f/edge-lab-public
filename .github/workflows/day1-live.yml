@@ -87,8 +87,9 @@ jobs:
         run: |
           stop=$(( $(date +%s) + 330 * 60 ))
           while (( $(date +%s) + 20 * 60 < stop )); do
-            ( PYTHONPATH=. .venv/bin/python -m tracks.news.nx3_live --state state/sleeves --minutes 20; echo $? > /tmp/rc_nx3 ) &
-            ( PYTHONPATH=. .venv/bin/python -u -m tracks.main.chr_live --state state/sleeves --minutes 20; echo $? > /tmp/rc_chr ) &
+            # `|| r=$?`: GitHub's `bash -e` ends a subshell at a non-zero exit, so "3, done for today" was never written
+            ( r=0; PYTHONPATH=. .venv/bin/python -m tracks.news.nx3_live --state state/sleeves --minutes 20 || r=$?; echo $r > /tmp/rc_nx3 ) &
+            ( r=0; PYTHONPATH=. .venv/bin/python -u -m tracks.main.chr_live --state state/sleeves --minutes 20 || r=$?; echo $r > /tmp/rc_chr ) &
             rc=0; PYTHONPATH=. .venv/bin/python -m tracks.day1.bot --state state --sleeves state/sleeves --minutes 20 || rc=$?
             wait
             bash deploy/state.sh save || echo "::warning::state save failed"
