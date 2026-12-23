@@ -221,7 +221,7 @@ Taking only trades whose expected move was at least 3 times the real cost made t
 - **So all the gain came from avoiding wide spreads.** Skipped trades earned as much before costs as kept ones (+0.52%
   against +0.49%), but cost a median 1.45% against 0.45%.
 - **The simple rule does the same job**: a half-spread limit of 0.5% kept 4,113 trades at +0.19% each (own t 1.13).
-- **The good years are 2023 to 2025.** 2020 to 2022 lost with every version.
+- **2020 and 2022 lost with every version**; COST-HI made money in 2019 and 2023 to 2025.
 - **With real spreads, plain NX3-HI loses in history** (-0.20% a trade), where the flat cost showed a profit.
 
 Closed. A rule based on the forecast's size has no support. COST1's forward copy already tests the spread limit, so no new
