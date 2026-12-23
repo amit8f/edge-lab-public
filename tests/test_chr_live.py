@@ -154,6 +154,25 @@ def test_empty_calendar_and_recent_daily_end(monkeypatch):
     api = C.Api.__new__(C.Api)
     api.h = {}
     now = pd.Timestamp.now(tz="UTC")
-    api.daily(["A"], "2026-12-01", str((now + pd.Timedelta(days=1)).date()), "raw")
+    api.daily(["A"], "2026-12-01", str(now.tz_convert("America/New_York").date()), "raw")
     api.daily(["A"], "2026-12-01", "2026-12-05", "raw")
-    assert pd.Timestamp(seen[0]) <= now - pd.Timedelta(minutes=15) and seen[1] == "2026-12-05"
+    assert pd.Timestamp(seen[0]) <= now - pd.Timedelta(minutes=15) and seen[1] == "2026-12-06T04:59:59Z"
+
+
+def test_settling_a_trade_never_asks_past_its_last_session():
+    """2026-12-22: trades due the day before asked for bars through "2026-12-22", which Alpaca reads as all of that
+    day and refuses, so the job crashed for hours."""
+    from tracks.main import chr_live as C
+    seen = []
+
+    class A:
+        def bars5(self, syms, day, end_utc=None):
+            return pd.DataFrame({"symbol": "A", "t": [pd.Timestamp("2026-12-15 11:00")], "o": 1.0, "h": 1.0, "l": 1.0, "c": 1.0})
+
+        def daily(self, syms, start, end, adjustment):
+            seen.append(end)
+            return {}
+
+    p = {"symbol": "A", "decided": "2026-12-15 10:55"}
+    later = list(pd.to_datetime(["2026-12-16", "2026-12-17", "2026-12-18", "2026-12-21"]))
+    assert C.settle_one(A(), p, pd.Timestamp("2026-12-15"), later) is None and seen == ["2026-12-21", "2026-12-21"]
