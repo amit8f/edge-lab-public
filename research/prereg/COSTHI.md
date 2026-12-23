@@ -60,3 +60,29 @@ change. A failure gets a diagnosis.
 Measured costs make plain NX3-HI lose in history. The filter removes about half the trades and improves the daily result
 clearly (test 1 likely passes), but the kept trades' own net is close to zero, so the bootstrap or alpha test fails.
 P(pass) about 0.2.
+
+## Result (2026-12-23, run 51196864970): FAILED
+
+1,513 days with a candidate, 11,382 candidates, entry quote found for 95%. Both books pay measured spreads.
+
+| Book | Trades | Net a trade | Daily mean | NW t |
+|---|---|---|---|---|
+| NX3-HI as it is | 5,356 | -0.20% | -0.070% | -1.34 |
+| COST-HI (move >= 3 x cost) | 1,761 | +0.10% | +0.012% | 0.30 |
+| Simple rival (half-spread <= 0.5%) | 4,113 | +0.19% | +0.051% | 1.13 |
+
+1. COST-HI minus NX3-HI: +0.081% a day, t 2.12 (3 needed). Failed.
+2. Own net +0.10% a trade, but the daily mean's 95% interval is -0.051% to +0.074%. Failed.
+3. Minus random same-day candidates: +0.048% a day, t 2.01 (2 needed). Passed, just.
+4. Factor alpha +0.03% a month, t 0.04 (2 needed). Failed.
+
+Reported: 82% of candidates skipped; COST-HI minus the simple rival -0.039% a day (t -1.23); 2019-2023 -0.21% a trade,
+2024-2025 +1.20%; longs -0.06%, shorts +0.26%; deflated Sharpe 0.005. Exploratory: k = 2 +0.39% a trade (own t 1.41),
+k = 5 -0.36%.
+
+**Limits.** The NX3 data was rebuilt on 2026-12-22 after GitHub deleted it. The rebuild gives 11,382 candidates where
+COST1 had 12,673 in November (1,513 pick days against 1,533). The cause was not pinned down; models refitted on slightly
+different events shift the firing cut. Both arms use the same rebuilt data, so the comparison is fair, but the figures
+are not exactly comparable with November's.
+
+The prediction (fails on the bootstrap or alpha test) was right, except that test 1 also failed.
