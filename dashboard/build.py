@@ -801,10 +801,9 @@ def newmeme_book(st):
         return []
     f, c = s["arms"]["fresh"], s["arms"]["control"]
     pct = lambda a: "n/a" if a["mean_net"] is None else f"{100 * a['mean_net']:+.1f}%"
-    hot = ", ".join(s.get("hot", [])[:5]) or "none"
     return [_book("CRY-NEWMEME", "CRY-NEWMEME", 100, f["closed"], s["open"], realized=f["pnl_usd"], size=1000.0,
-                  note=f"Watching {s['tracked']} new tokens. Average trade {pct(f)} vs random tokens {pct(c)}. "
-                       f"Hot themes now: {hot}.")]
+                  note=f"Stopped 24 Dec 2026 (your decision); the record stays. Average trade {pct(f)} vs random "
+                       f"tokens {pct(c)}.")]
 
 
 def pick2bad_book(st):

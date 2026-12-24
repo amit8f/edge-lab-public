@@ -66,7 +66,7 @@ def test_pure_rules():
 
 def test_watcher_enters_with_a_control_and_takes_profit_across_runs(tmp_path):
     w = World()
-    s = N.run(tmp_path, minutes=3, get=w.get, clock=w.clock, sleep=w.sleep, rng=N.random.Random(0))
+    s = N.run(tmp_path, minutes=3, get=w.get, clock=w.clock, sleep=w.sleep, rng=N.random.Random(0), stopped=False)
     assert s["open"] == 1 and s["tracked"] == 2                 # aaa entered, bbb is the control, tiny not tracked
     work = json.loads((tmp_path / "newmeme" / "work.json").read_text())
     arms = sorted((t["arm"], t["token"]) for t in work["open"])
@@ -74,12 +74,29 @@ def test_watcher_enters_with_a_control_and_takes_profit_across_runs(tmp_path):
     assert any("rugcheck" in u and "aaa" in u for u in w.calls)
     w.px["aaa"], w.px["bbb"] = 2.5, 0.3
     w.t += 600
-    s = N.run(tmp_path, minutes=3, get=w.get, clock=w.clock, sleep=w.sleep, rng=N.random.Random(0))
+    s = N.run(tmp_path, minutes=3, get=w.get, clock=w.clock, sleep=w.sleep, rng=N.random.Random(0), stopped=False)
     f, c = s["arms"]["fresh"], s["arms"]["control"]
     assert f["closed"] == 1 and f["reasons"] == {"take_profit": 1} and np.isclose(f["mean_net"], N.net_return(1, 2.0))
     assert c["closed"] == 1 and c["reasons"] == {"stop": 1}
     led = Ledger(tmp_path / "newmeme" / "ledger")
     assert led.verify() == [] and {e["kind"] for e in led.entries()} == {"snaps", "events"}
+
+
+def test_stopped_book_only_closes_what_is_open(tmp_path):
+    w = World()
+    go = lambda **k: N.run(tmp_path, minutes=3, get=w.get, clock=w.clock, sleep=w.sleep, rng=N.random.Random(0), **k)
+    go(stopped=False)
+    n = len(w.calls)
+    w.t += 600
+    s = go()                                                    # the default since 2026-12-24
+    assert s["stopped"] and s["open"] == 1 and s["tracked"] == 2 and s["arms"]["fresh"]["closed"] == 0
+    assert not any("geckoterminal" in u or "token-profiles" in u or "rugcheck" in u for u in w.calls[n:])
+    w.px["aaa"], w.px["bbb"] = 2.5, 0.3
+    w.t += 600
+    s = go()
+    assert s["open"] == 0 and s["arms"]["fresh"]["closed"] == s["arms"]["control"]["closed"] == 1
+    assert json.loads((tmp_path / "newmeme" / "work.json").read_text())["open"] == []
+    assert Ledger(tmp_path / "newmeme" / "ledger").verify() == []
 
 
 def test_take_profit_fills_at_its_limit():

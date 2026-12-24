@@ -1,11 +1,13 @@
 # CRY-NEWMEME watcher and paper book (tracks/crypto/newmeme_live.py, research/prereg/CRYNEWMEME.md). Paper only: no
 # wallet. Each run watches for about 5.5 hours, saving the state every 25 minutes; runs queue one at a time, so the next
-# one starts when this one ends. State lives on the orphan branch `state-newmeme`.
+# one starts when this one ends. Stopped by Amit on 2026-12-24: runs only close the trades still open (24 hours at most),
+# then end at once; the timer covers the last days of December only and this file can be deleted after that. State lives
+# on the orphan branch `state-newmeme`.
 name: newmeme
 
 on:
   schedule:
-    - cron: "7 * * * *"
+    - cron: "7 * 24-31 12 *"
   workflow_dispatch:
 
 permissions: {}
@@ -56,6 +58,7 @@ jobs:
           end=$((SECONDS + 19800))
           fails=0
           while (( SECONDS < end - 1560 )); do
+            jq -e '.open | length > 0' state/newmeme/work.json > /dev/null || { echo "No open trades left: the book is closed"; break; }
             if PYTHONPATH=. .venv/bin/python -m tracks.crypto.newmeme_live --state state --minutes 25; then
               fails=0
             else

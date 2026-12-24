@@ -64,3 +64,14 @@ five minutes) and take-profits were paid at whatever price the next read showed.
 its limit (entry x 2) and a read more than 20 times the last price counts as a missed read. Summaries apply the
 same take-profit rule to trades already logged; the ledger itself is unchanged. Rules, sizes and judging dates stay
 as registered.
+
+## Amendment 1 (2026-12-24): stopped
+
+Amit chose "Do both" on a card that day: stop this book, and pause new headline models. The book had failed its 100- and
+300-trade checks on 2026-12-01 and kept trading only because this plan said it would. When he chose, it had closed 843
+trades at -38.4% a trade (-$8,092; day-clustered t -15.3) against -3.9% for the random tokens.
+
+- From the first run on the merged code: no new tokens are looked up and nothing is bought, by the book or its control.
+- Trades still open keep their registered exits, so the last one closes within 24 hours.
+- The token records stop too. What was logged since 2026-11-19 stays on `state-newmeme`.
+- The verdict stays FAILED. Trades that close after it don't change it.
