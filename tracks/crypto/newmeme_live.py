@@ -1,6 +1,7 @@
 """CRY-NEWMEME (research/prereg/CRYNEWMEME.md): watch brand-new Solana and Base meme tokens, log a snapshot of every
 tracked token (the dead ones too), and run the fresh-rule $1,000 paper book with a random-token control.
 Paper only: no wallet, nothing is ever sent on chain.
+Stopped by Amit on 2026-12-24 (STOPPED below): no new tokens, no entries; open trades still exit by the same rules.
 
 One call runs for --minutes (the workflow loops it for about 5.5 hours and saves the state between calls).
 
@@ -21,6 +22,7 @@ import requests
 
 from core.ledger import Ledger
 
+STOPPED = True          # Amit, 2026-12-24, after the book failed its checks
 CHAINS = {"solana": "solana", "base": "base"}           # GeckoTerminal network id -> DexScreener chain id
 GT = "https://api.geckoterminal.com/api/v2/networks"
 DS = "https://api.dexscreener.com"
@@ -234,7 +236,7 @@ def save_work(root, w):
     tmp.replace(root / "work.json")
 
 
-def run(state, minutes=25, get=None, clock=time.time, sleep=time.sleep, rng=None):
+def run(state, minutes=25, get=None, clock=time.time, sleep=time.sleep, rng=None, stopped=STOPPED):
     root = Path(state) / "newmeme"
     root.mkdir(parents=True, exist_ok=True)
     led = Ledger(root / "ledger")
@@ -247,9 +249,13 @@ def run(state, minutes=25, get=None, clock=time.time, sleep=time.sleep, rng=None
     snaps, events = [], {"chunk": chunk, "entries": [], "exits": [], "rug_checks": [], "dropped": 0, "gaps": []}
     if last.get("refresh") and t0 - last["refresh"] > 2 * FAST_S:
         events["gaps"].append([last["refresh"], t0])
-    while clock() - t0 < minutes * 60:
+    if stopped:                          # only the open trades are still followed
+        held = {t["chain"] + ":" + t["token"] for t in w["open"]}
+        for k in set(tracked) - held:
+            del tracked[k]
+    while clock() - t0 < minutes * 60 and (w["open"] or not stopped):
         now = clock()
-        if now - last.get("discover", 0) >= DISCOVER_S:
+        if not stopped and now - last.get("discover", 0) >= DISCOVER_S:
             last["discover"] = now
             found = []
             for net in CHAINS:
@@ -344,7 +350,7 @@ def run(state, minutes=25, get=None, clock=time.time, sleep=time.sleep, rng=None
         held = {t["chain"] + ":" + t["token"] for t in w["open"]}
         traded = set(w.setdefault("traded", []))
         for key, r in sorted(rows.items(), key=lambda kv: -kv[1]["vol1h"] if np.isfinite(kv[1]["vol1h"]) else 0):
-            if sum(1 for t in w["open"] if t["arm"] == "fresh") >= MAX_OPEN:
+            if stopped or sum(1 for t in w["open"] if t["arm"] == "fresh") >= MAX_OPEN:
                 break
             if key in held or key in traded or not fresh_ok(r):
                 continue
@@ -389,7 +395,7 @@ def run(state, minutes=25, get=None, clock=time.time, sleep=time.sleep, rng=None
         if e["kind"] == "events":
             closed += json.loads((led.root / e["file"]).read_text())["exits"]
     s = summarize(closed, w["open"], clock())
-    s.update(tracked=len(tracked), seen=len(seen), start_usd=START_USD, size_usd=SIZE,
+    s.update(stopped=stopped, tracked=len(tracked), seen=len(seen), start_usd=START_USD, size_usd=SIZE,
              hot=sorted(hot_words(seen, clock()))[:20])
     (root / "summary.tmp").write_text(json.dumps(s, indent=1))
     (root / "summary.tmp").replace(root / "summary.json")
