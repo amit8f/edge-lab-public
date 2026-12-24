@@ -59,3 +59,16 @@ behind holding SPY after tax.
 
 **If it passes.** A decision card for Amit on a paper book, with the copy's 2025-2026 losses stated beside it.
 **If it fails.** Closed: no search over lookbacks, check times or stops on the same data (rule 23).
+
+## Amendment 1 (2026-12-24, after the pipeline check ran and before any other number exists)
+
+Run 51541724663 stopped at the pipeline check: Sharpe 1.90 (1.0 needed), but 0.88 trades a day against the 1.3 to 2.3 set above. Nothing
+else was computed. The range was my mistake, not the pipeline's: I took it from the paper's "1.8 trades a day" (7,668 trades). The
+independent copy, which counts a buy and its sale as one trade as we do, reports 477 trades for the same rule on S&P 500 futures from
+2024-05-30 to 2026-07-10, about 530 sessions, so 0.9 a day. That page was read before this plan was written and should have set the range;
+the paper most likely counts the two sides separately.
+
+The check now needs 0.7 to 1.2 round trips a day, and Sharpe >= 1.0 as before. No other rule changes. Disclosed: this is a tolerance changed
+after a check failed, and the check's Sharpe (the leveraged, no-delay, near-free version for 2020-2024) has now been seen. It matches what
+the copy had already published (1.4 to 2.0 a year), so it adds little about the primary test, which is unchanged.
+The first run's file is kept as `results/SPYDAY1/SPYDAY1_check_run1.json`.

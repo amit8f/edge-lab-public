@@ -144,7 +144,7 @@ def replication(days):
     r = r[(r.index >= "2020-07-01") & (r.index <= "2024-12-31")]
     n = tr["date"].between("2020-07-01", "2024-12-31").sum()
     out = {"sharpe": describe(r)["sharpe"], "trades_a_day": float(n / len(r)), "days": len(r)}
-    return {**out, "ok": bool(out["sharpe"] >= 1.0 and 1.3 <= out["trades_a_day"] <= 2.3)}
+    return {**out, "ok": bool(out["sharpe"] >= 1.0 and 0.7 <= out["trades_a_day"] <= 1.2)}
 
 
 def primary(tr, sc, ff5, umd):
