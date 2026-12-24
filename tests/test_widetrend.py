@@ -24,6 +24,13 @@ def test_bond_at_a_steady_yield_earns_its_yield():
     assert W.par_bond(y, DAYS, 20).iloc[49] < W.par_bond(y, DAYS, 5).iloc[49] < 0
 
 
+def test_a_gap_is_never_filled():
+    y = pd.Series(5.0, index=DAYS)
+    y["2001-01-01":"2002-06-30"] = np.nan                  # FRED has no 20-year yield from 1987 to 1993
+    assert W.after_holes(y).index[0] == pd.Timestamp("2002-07-01")
+    assert W.after_holes(pd.Series(5.0, index=DAYS)).index[0] == DAYS[0]
+
+
 def test_currency_direction_and_carry():
     rate = pd.Series(2.52, index=pd.date_range("1999-12-01", "2004-12-01", freq="MS"))
     rf = pd.Series(0.0, index=DAYS)

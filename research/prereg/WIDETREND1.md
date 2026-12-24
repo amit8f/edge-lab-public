@@ -44,3 +44,10 @@ so they look better than the group did.
 **Prediction (written first).** t between 1.5 and 3 over all years, most of it before 2010. P(pass) 0.10, P(near miss) 0.45. After tax the mix grows more slowly than stocks alone, with a smaller fall.
 
 **If it passes or nearly passes:** a card for Amit on adding a trend fund to the slow portfolio, on paper. **If it fails:** closed, with a diagnosis.
+
+## Bug fix after the first run (2026-12-24, run 51592298166)
+
+The first run's 20-year bond was wrong before October 1993. FRED has no 20-year yield from 1987 to September 1993, and the code filled the gap with the last one. A yield that
+never moves looks almost riskless, so the book bet on it with a huge size: +217% in 1993. The check for holes came after the filling, so it saw none.
+Fixed: a series starts after its last gap of more than 15 days, so the 20-year bond joins in late 1994. The rule, the costs and the pass conditions don't change.
+The first run said FAILED: t 2.47 over all years (inflated by the bug), t 0.18 since 2010 (not touched by it), and conditions 1, 3 and 5 missed.

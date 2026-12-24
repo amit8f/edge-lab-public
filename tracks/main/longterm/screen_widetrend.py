@@ -42,6 +42,13 @@ def par_bond(y, days, years):
     return pd.Series(y0 / y1 * (1 - disc) + disc - 1 + y0 * gap / 365, index=days[1:])
 
 
+def after_holes(s, days=15):
+    """A series from its last gap of more than this many calendar days on, so no gap is ever filled with a stale value."""
+    s = s.dropna()
+    gaps = np.flatnonzero(s.index.to_series().diff().dt.days.to_numpy() > days)
+    return s.iloc[gaps[-1]:] if len(gaps) else s
+
+
 def currency(spot, per_dollar, rate, rf, days):
     """Daily return over T-bills of holding a currency at its own short rate. rate: percent a year by month, used from the month after."""
     s = (1 / spot if per_dollar else spot).dropna()
@@ -167,13 +174,13 @@ def load():
             f.index = pd.DatetimeIndex(f.index)
             x[k] = on_days((f["Mkt-RF"] + f["RF"])[lambda s: s.index < HOLDOUT], days) - rf
     for k, (name, years) in BONDS.items():
-        y = fred(name)
+        y = after_holes(fred(name))
         x[k] = par_bond(y, days[days >= y.index[0]], years) - rf
     rates = {}
     for k, (name, per_dollar, cc) in FX.items():
         rate = short_rate(cc)
         rates[k] = [str(rate.index[0].date()), str(rate.index[-1].date())]
-        x[k] = currency(fred(name), per_dollar, rate, rf, days)
+        x[k] = currency(after_holes(fred(name)), per_dollar, rate, rf, days)
     return pd.DataFrame(x).reindex(days)[[c for v in CLASSES.values() for c in v]], rf, shas, rates
 
 
