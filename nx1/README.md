@@ -1,8 +1,8 @@
-# NX1 shadow books, night 2026-12-22
+# NX1 shadow books, night 2026-12-23
 
-Headlines in the batch: 1207. Events: 493 real, 493 placebo.
+Headlines in the batch: 1224. Events: 386 real, 386 placebo.
 
 - picks: equity $4,945.05, 1 open, 14 to enter, 135 closed
-- control: equity $4,508.28, 3 open, 16 to enter, 130 closed
+- control: equity $4,507.20, 1 open, 16 to enter, 133 closed
 
-Picks: long LSPD, long PRAX, long FIVE, short MEI, short ASST, short SIF
+Picks: long TER, long MU, long PVLA, short ANNX, short YSS, short BRUN
