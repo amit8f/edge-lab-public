@@ -68,3 +68,26 @@ ordinary merger agreements. The flag sets the assumed time to payout, so it deci
 - Correction: the old flag marked 32 of the first 40, not 35 (20 of 40 flags right). The corrected one is right on all 40.
 - **Second check, 2026-12-24: 38 of 40 right on all four, 36 needed: passed.** Wrong: ADT in 2022 (the company's offer for part of its own shares) and Desktop Metal in 2024
   (a price that can be adjusted). Both stay, since the list may only be fixed once. 80 of the 315 deals are tender offers. The return test runs next.
+
+## Result (2026-12-24, run 51554749008; count 233, 248 with phase 1): FAILED
+
+315 deals listed, 314 with prices after the filing, 145 inside the spread band, 142 bought. 116 months to 2025-09.
+
+| | book | holding SPY |
+|---|---|---|
+| growth a year after costs | 2.7% | 14.9% |
+| after 25% tax | 2.0% | 12.5% |
+| largest fall | 12.1% | 33.8% |
+
+1. +0.05% a month over T-bills, NW t **0.54** (3 needed), 95% interval -0.15% to +0.25%: fails. 2. +0.5 points a year over T-bills (3 needed): fails.
+3. Factor alpha t 0.23 (2 needed): fails. 4. Worst year -2.4% (2024): passes. Not a near miss either (t 1.5 needed).
+
+- Of 145 deals, 127 paid out: +2.1% on average in 107 days. The other 18 averaged about -5.6%; four of them (CPRI -43%, IRBT -34%, SPA -27%, and CCRN -22%, still open
+  at the last date) cost the account about 12.5% over the test.
+- About half the slots were in use on an average day; the rest sat in T-bills.
+- No version helps: 5 slots t 0.33, 20 slots t 0.55, every deal t 0.03, ordinary mergers t 0.28, costs doubled t 0.38. Tender offers only: 2.4% a year, t 1.45,
+  almost no swing, which is a T-bill with extra work.
+- Two reused tickers, found by looking at the trades: Tenneco's (+16% after its deal had already closed, in the book) and Vonage's (outside the band, not in the book).
+  Dropping Tenneco would take about 0.2 points a year off the book, so the verdict stands and the test isn't rerun.
+
+The prediction (excess about 2 points, P(near miss) 0.35) was too hopeful.
