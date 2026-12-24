@@ -33,6 +33,8 @@ These wait for his yes, because they change what the forward record means or can
 
 - starting a paper book, or changing a live strategy, threshold, size or the six-slot cap
 - a new data provider or account, anything paid, anything with real money
+- until 2027-03-24, any new model, exit or filter built on the 2015-2025 headlines (he paused them on 2026-12-24;
+  `docs/PLAN_V3_DECISIONS.md`, last entry)
 - merging a PR (he merges) and the `scoring-change` label (only he adds it)
 
 If he asks for something that breaks a rule here, name the rule and what it protects, then let him decide.
