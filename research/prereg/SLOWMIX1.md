@@ -1,0 +1,69 @@
+# SLOWMIX1: one slow book that follows trends and trades the month end (main track)
+
+Registered 2026-12-24, before any SLOWMIX1 number was computed. Source: Amit, 2026-12-24 ("it dosent have to revolve
+around news I want to have the best chances to succeedd and make money"), and Claude's answer that day, which promised this
+test and said the book "has to beat simply holding the S&P 500". Count 229 -> 230 (245 with phase 1).
+
+**Seen before.** REBAL1's result on these same months (+0.63% a trade, 1993-2025); the published
+trend studies below; how markets broadly went. Nobody here has computed a trend rule on these funds or this combination. So the
+month-end half is a repeat look, and the new claims are the trend half and that the whole beats holding stocks.
+
+## Mechanism (PROTOCOL rule 10)
+
+1. **Trend.** Investors react slowly and institutions change weights slowly, so a market that rose over the past year tends to keep
+   its direction for some months. Counterparty: people who sell winners early and hold losers. Moskowitz, Ooi and Pedersen
+   (2012); Faber (2007). Its main known benefit is smaller crashes. Results after about 2010 are weaker.
+2. **Month end.** REBAL1's mechanism, unchanged.
+3. Why it suits $5,000: a few orders a month in the most liquid funds there are. Large funds can trade it too, so there is no
+   hidden edge to expect, only a cheap one.
+
+## Data
+
+- US stocks: Ken French daily market return. Other developed markets: his daily "Developed ex US" market return, in dollars.
+  T-bills: his daily risk-free rate. Long Treasuries: REBAL1's 20-year bond from FRED's DGS20.
+- Test months: November 1994 (12 months after the bond series starts) to September 2025, 371 months.
+- Real funds: SPY, EFA, TLT and GLD from Alpaca (SIP, adjustment=all), 2016 on, so months from February 2017. Gold is only in
+  this version, because the project has no long gold series. Gold's rise since 2024 is known, so this version can only support.
+- Check before any strategy return is printed, on daily returns against the funds; the run stops if it fails: US >= 0.98, bond >= 0.90,
+  Developed ex US against EFA >= 0.60 on daily and >= 0.90 on 5-day returns (the two close at different hours).
+- Nothing dated 2025-10-01 or later is used.
+
+## The rule (fixed now, nothing tuned)
+
+- **Trend part.** At each month's last close, an asset is "on" if its total return over the last 12 calendar months is above
+  T-bills' over the same months. Each asset has an equal share (a third; a quarter with gold). Off assets' shares sit in T-bills.
+- **Month-end part.** From the close of day N - 5 to the close of day N, the whole book holds REBAL1's pick (US stocks or the
+  long bond, whichever lagged).
+- The trend position is bought at the first close after the signal, so the first session of each month earns T-bills. No
+  borrowing, no shorts, whole book always in the above or T-bills.
+- **Costs:** 0.02% of every dollar bought or sold, REBAL1's rate, charged on the change in weights. Also reported at 0.05% and
+  0.10%.
+
+## Compared with
+
+- **HOLD:** US stocks, always.
+- **BASKET:** the three assets in equal parts, rebalanced monthly, same costs.
+- **NOTREND:** the same book with every asset always on, plus the month-end part. It shows what trend adds.
+
+## Primary test (all must hold; one run)
+
+1. Yearly growth after costs above HOLD's, and largest fall (daily) smaller than HOLD's.
+2. Monthly return over T-bills, regressed on the three assets' returns over T-bills: alpha > 0 with Newey-West t >= 3 (6 lags).
+   This asks whether holding fixed amounts of the same assets would have done as well.
+3. Trend earns its place: Sharpe above NOTREND's.
+4. Real funds, 2017-02 to 2025-09: yearly growth above T-bills' and alpha > 0 on its four funds.
+
+Alpha t between 1.5 and 3 with 1, 3 and 4 holding is a rule 19 near-miss. A pass or near-miss goes to Amit as a proposal for a $5,000
+paper book. Nothing trades without his yes.
+
+## Reported alongside (exploratory, decides nothing)
+
+Growth, swing, Sharpe and largest fall for the book, each part alone, HOLD, BASKET and NOTREND; 1994-2009, 2010-2025 and 2017 on;
+by year; orders a year; dollars a year on $5,000. **After Israeli tax:** 25% of each year's net gain with losses carried forward,
+against HOLD taxed once at the end (T-bill interest taxed the same way, a simplification). From 2018: the fund version
+with 10% moved to CRY-TREND's book (its stored history result, not recomputed) is left for the paper book's registration.
+
+## Prediction (written first)
+
+Passes all four: 0.25. Alpha t between 2 and 4, nearly all of it from the month-end part. Growth near HOLD's with about half the
+largest fall. Trend's share is most likely to fail condition 3 after 2010.
