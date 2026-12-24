@@ -159,7 +159,11 @@ def search(q, a, b):
 
 
 def document(row):
-    f = sec.get(f"https://www.sec.gov/Archives/edgar/data/{row.cik}/{row.adsh.replace('-', '')}/{row.file}")
+    try:
+        f = sec.get(f"https://www.sec.gov/Archives/edgar/data/{row.cik}/{row.adsh.replace('-', '')}/{row.file}", tries=5)
+    except RuntimeError as e:                       # one file EDGAR can't serve doesn't stop the list; the month says so
+        print(f"[merger] unreadable: {e}")
+        return ""
     return " ".join(text_lines(f.content.decode("utf-8", "replace"))) if f is not None else ""
 
 
@@ -175,6 +179,9 @@ def stage_filings(d):
         docs = hits.drop_duplicates(["adsh", "file"])
         with ThreadPoolExecutor(6) as ex:
             text = dict(zip(zip(docs["adsh"], docs["file"]), ex.map(document, docs.itertuples())))
+        lost = sum(not v for v in text.values())
+        if lost > max(2, 0.05 * len(text)):
+            raise RuntimeError(f"{m}: {lost} of {len(text)} documents unreadable")
         rows = []
         for (acc, cik), g in hits.groupby(["adsh", "cik"]):
             t = " ".join(text[(acc, x)] for x in g["file"])
@@ -184,7 +191,7 @@ def stage_filings(d):
         out = pd.DataFrame(rows, columns=["adsh", "cik", "filed", "name", "price", "all_cash", "tender", "files"])
         out.to_parquet(f.with_suffix(".tmp"))
         f.with_suffix(".tmp").replace(f)
-        print(f"[merger] {m}: {len(hits)} documents, {len(out)} filings, {out['price'].notna().sum()} with a price")
+        print(f"[merger] {m}: {len(hits)} documents, {len(out)} filings, {out['price'].notna().sum()} with a price, {lost} unreadable")
     return pd.concat([pd.read_parquet(x) for x in sorted(d.glob("f_*.parquet"))], ignore_index=True)
 
 
