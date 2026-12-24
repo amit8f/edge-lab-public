@@ -67,3 +67,33 @@ with 10% moved to CRY-TREND's book (its stored history result, not recomputed) i
 
 Passes all four: 0.25. Alpha t between 2 and 4, nearly all of it from the month-end part. Growth near HOLD's with about half the
 largest fall. Trend's share is most likely to fail condition 3 after 2010.
+
+## Result (2026-12-24, run 51540747730, registered in the commit before the run): NEAR-MISS (rule 19)
+
+Data check passed: US 0.992, bond 0.946, other developed markets 0.802 daily and 0.963 over 5 days. After 0.02% a side:
+
+| 1994-11 to 2025-09, 371 months | growth a year | swing a year | Sharpe | largest fall |
+|---|---|---|---|---|
+| **Book** | 11.3% | 9.8% | 0.90 | 20.8% |
+| US stocks, held | 11.1% | 19.0% | 0.52 | 54.6% |
+| Basket, held | 8.1% | 9.8% | 0.61 | 38.2% |
+| Same book without the trend rule | 10.1% | 11.5% | 0.69 | 40.9% |
+| Trend part alone | 7.1% | 6.9% | 0.69 | 12.3% |
+| Month-end part alone (REBAL1) | 9.8% | 7.9% | 0.92 | 15.0% |
+
+1. Beats holding stocks with a smaller fall: yes, by 0.2 points a year. 2. Alpha +0.45% a month, NW t **2.90**: missed the 3
+needed. 3. Sharpe above the no-trend book: yes. 4. Real funds, 2017-02 on: 13.4% a year against 2.4% for T-bills, alpha
++0.70%, t 3.58: yes. Three of four with t >= 1.5 is a near-miss.
+
+What counts against it:
+
+- **After Israeli tax, holding stocks earned more:** 10.1% a year against the book's 8.5%, because the book pays 25% every year and
+  a holder pays once at the end. On the real funds, 12.5% against 10.1%.
+- **Since 2010 holding stocks also won before tax,** 14.2% against 11.4%. The book's lead comes from 2000-02 and 2008.
+- Almost all of the alpha is REBAL1's (alone t 4.18). The trend part alone has t 1.66, and on the real funds about zero (t -0.16).
+  It mainly cut the largest fall, by half against the no-trend book.
+- About 64 orders a year. At 0.05% a side growth drops to 10.2%, at 0.10% to 8.3%. A $0.35 minimum per order would cost about
+  $22 a year, 0.45% of $5,000.
+
+**What it means.** Much less risk than holding stocks, for about the same money before tax and less after it. Proposed to Amit as a
+paper book under rule 19. The prediction was right about the shape, and right that alpha would land between 2 and 4.
