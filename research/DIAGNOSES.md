@@ -295,3 +295,20 @@ Closed, no fix proposed. Judging which deals will break is an antitrust lawyer's
 - What's left is crash insurance: +25% in 2008 and +19% in 2022. Holding 30% of it cost about 3.6 points a year since 2010.
 
 Closed, no fix proposed. SLOWMIX1's paper book keeps its own small trend part unchanged; this result is a warning that the part adds safety, not profit.
+
+## REBAL2, the month-end rule on foreign stocks (2026-12-24, near miss) - cause: 6 since 2015, shown; and not a new bet
+
+- t 2.89 over 32 years, but it pays only in months when REBAL1 was already in US stocks (+1.02%, t 5.13, 139 months). In the other 93 months it lost 0.29%.
+- Since 2015 nothing is left (t -0.04), and the real funds since 2016 give +0.09% over their average window (t 0.28). REBAL1's own US version still had t 3.52 over 2015-2025.
+- Why the US part lasted and this one didn't is a guess: more money follows fixed US stock and bond weights.
+- What it says about REBAL1: some support before 2015, none after. Its paper record still decides.
+
+No fix proposed. "Foreign stocks only when US stocks lag too" is chosen from this result, and it would be REBAL1 with a different fund.
+
+## AUCTION1, long Treasuries after an auction (2026-12-24, near miss) - cause: 6, shown
+
+- 1993-2009 +0.50% a trade over the usual window (t 2.29), 2010-2025 exactly nothing (t 0.00), and TLT lost 0.23% a trade since 2016.
+- The dip before the auction is still in the 32-year average; it wasn't split by period. A sale before auctions would need shorting and is a different idea.
+- Cost isn't the reason: 0.04% a trade.
+
+No fix proposed.

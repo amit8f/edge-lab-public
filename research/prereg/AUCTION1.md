@@ -41,3 +41,19 @@ One run. A pass or near miss goes to Amit as a proposal; nothing trades without 
 
 1993-2009, 2010-2025, 2015 on; by year; events by which auctions they hold; the bond's average move in the five sessions before the auction's close, where the
 mechanism predicts a loss; the deflated Sharpe with 251 trials.
+
+## Result (2026-12-24, run 51615170911; count 236, 251 with phase 1): NEAR-MISS by the letter of rule 19, dead since 2010
+
+Data check passed (five-day correlation with TLT 0.977; 288 events, at least 4 in every year from 1994).
+
+| | n | own net per trade | excess | NW t | wins |
+|---|---|---|---|---|---|
+| Primary, 1993-11 to 2025-09 | 288 | +0.21% | +0.17% | **1.51** (3 needed) | 53% |
+| 1993-2009 | 98 | +0.57% | +0.50% | 2.29 | 63% |
+| 2010-2025 | 190 | +0.03% | +0.00% | 0.00 | 48% |
+| TLT, 2016 on | 118 | **-0.23%** | -0.20% | -1.26 | 43% |
+
+Placebo p 0.033; CI -0.02% to +0.38%; deflated Sharpe 0.11. Four of the conditions fail: t, placebo, CI and the real fund since 2016. In the five sessions up to the
+auction the bond did fall (-0.20% against a usual +0.09%), as the mechanism says; the recovery after it is what stopped.
+
+**What it means.** The published effect shows up in the years it was published on and not after 2009. Recommendation to Amit: no paper book.

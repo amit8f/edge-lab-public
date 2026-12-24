@@ -44,3 +44,23 @@ One run. A pass or near miss goes to Amit as a proposal; nothing trades without 
 
 Each region alone; 1993-2009, 2010-2025, 2015 on; by year; months when REBAL1 was in stocks and months when it wasn't; the gain over US stocks held on the
 same days; the regions that led the bond instead; the deflated Sharpe with 250 trials.
+
+## Result (2026-12-24, run 51615166415; count 235, 250 with phase 1): NEAR-MISS (rule 19)
+
+Data check passed (five-day correlation: Europe 0.973, Pacific 0.928, Japan 0.853 against the 0.85 needed, bond 0.977). 383 months, a trade in 232.
+
+| | n | own net per trade | excess | NW t | wins |
+|---|---|---|---|---|---|
+| Primary, 1993-11 to 2025-09 | 232 | +0.46% | +0.50% | **2.89** (3 needed) | 59% |
+| Real funds, 2016 on | 53 | +0.14% | +0.09% | 0.28 | 62% |
+| 1993-2009 | 134 | +0.57% | +0.63% | 2.54 | 58% |
+| 2010-2025 | 98 | +0.32% | +0.32% | 1.44 | 60% |
+| 2015 on | 64 | +0.03% | -0.01% | -0.04 | 55% |
+| Months REBAL1 was in US stocks | 139 | +0.99% | +1.02% | 5.13 | 68% |
+| Months it wasn't | 93 | -0.32% | -0.29% | -1.16 | 46% |
+
+Placebo p 0.0009; CI +0.10% to +0.89%; deflated Sharpe 0.61. Only the t condition misses. Regions that led the bond instead: -0.07%, t -0.61.
+
+**What it means.** It's REBAL1's bet again, not a second one. The regions pay only in months when US stocks also lagged the bond, and they earn 0.19 points
+more than US stocks held on the same days, which could be luck (t 1.18). When they lag alone, buying them lost a little. Nothing is left since 2015.
+Recommendation to Amit: no paper book.
