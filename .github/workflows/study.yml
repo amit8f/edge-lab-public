@@ -56,6 +56,13 @@ jobs:
           key: m4-screen-v1-${{ github.run_id }}
           restore-keys: m4-screen-v1-
 
+      - name: Bring back the old headline months from the encrypted backup (SLOWNEWS1)
+        if: endsWith(inputs.study, 'screen_slownews')
+        env:
+          EVIDENCE_TOKEN: ${{ secrets.EVIDENCE_TOKEN }}
+          ALPACA_API_SECRET_KEY: ${{ secrets.ALPACA_API_SECRET_KEY }}
+        run: bash deploy/news_restore.sh cache/m4/news
+
       - name: Run the study
         env:
           STUDY: ${{ inputs.study }}

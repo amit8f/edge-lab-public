@@ -241,3 +241,39 @@ The veto finds the right companies but doesn't make the buys profitable. Post-ho
   group. VETO1, LONG1-5, LONG-ENS5 and COST-HI point the same way.
 
 Closed. Under $5 the gap was -2.2 points (t -1.6), which is a hint seen after the fact and not a finding. No fix is proposed.
+
+## SLOWNEWS1, monthly ranking on six months of headlines (2026-12-24)
+
+Nothing was lost to costs, because there was nothing before costs: +0.04% a month against the average stock, t 0.17. Post-hoc
+notes, not tests:
+
+- **The word model can't tell next month's winners from losers** (shown by the data): given a stock that beat the
+  month's median and one that didn't, it scores the right one higher 51% of the time, 50% in 2021, 2022 and 2025. A monthly rank correlation near 0.02 was there, but
+  not in the top 50 or the top and bottom tenths.
+- **It learned what kind of stock it was, not what the news said.** Its lowest words are biotech terms and its highest are big
+  brokers' names. That makes it a sector and size tilt, which fits a factor alpha below zero.
+- **Counting positive and negative words does no better** (-0.06% a month).
+- The paper behind this used a language model on full Reuters articles, 26 years and short positions. Ours had Benzinga
+  headlines, word counts and buys only. Which of these gaps matters is a guess. The interval's top end, +0.39% a month, still
+  allows a small effect.
+
+Closed. No fix is proposed: a better reader would need a model trained only on text from before each test year, which we don't
+have.
+
+## SLOWMIX1, slow trend and month-end book (2026-12-24, near miss) - cause: 6 for the trend half, shown
+
+- Alpha t 2.90, 3 needed. The month-end half alone has t 4.18; the trend half alone 1.66 over 1994-2025 and about zero on the real funds since 2017.
+- What trend did do is halve the largest fall (21% against 41% without it), mostly in 2000-02 and 2008.
+- Lost to holding US stocks since 2010 (11.4% against 14.2% a year) and after tax over the whole period. Sitting out rebounds is the likely reason, a guess.
+
+No fix proposed. It runs forward unchanged as a paper book (Amit, 2026-12-24).
+
+## SPYDAY1, day trading SPY out of its normal range (2026-12-24) - cause: 5, shown
+
+- +0.030% a trade before costs, 0.02% to trade it. The direction beats random sides (t 3.44), so the signal exists; it is about the size of the cost.
+- Median trade -0.04% before costs, 37% winners, and the best 5% of trades (+1.4% each) make all the profit. The worst 5% lose 0.8% each.
+- It earns in panicky years (2018, 2022) and leaks in calm ones, like insurance.
+- Same family as MKTMOM1: the published intraday follow-through is there, and too small for anyone paying a small account's costs.
+
+SPY is closed. One fix, picked from results, so forward only and only with Amit's yes: the same rule on QQQ, which moves more for the same cost
+(reported line: t 3.03). Odds that it beats T-bills after costs over the next three years: about 35%.
