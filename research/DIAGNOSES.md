@@ -291,7 +291,7 @@ Closed, no fix proposed. Judging which deals will break is an antitrust lawyer's
 ## WIDETREND1, 12-month trends in 13 markets (2026-12-24) - cause: 6, shown
 
 - It worked until 2009 and stopped: t 2.98 over 34 years, but +0.03% a month (t 0.18) since 2010. Stocks, bonds and currencies all faded together.
-- It isn't cost: without any fee the picture since 2010 is about the same size. It isn't our build either: it moves with the listed fund DBMF (0.65), and four real trend funds also trailed stocks badly.
+- It isn't cost: adding the fund fee back gives only about +0.10% a month since 2010. It isn't our build either: it moves with the listed fund DBMF (0.65), and four real trend funds also trailed stocks badly.
 - What's left is crash insurance: +25% in 2008 and +19% in 2022. Holding 30% of it cost about 3.6 points a year since 2010.
 
 Closed, no fix proposed. SLOWMIX1's paper book keeps its own small trend part unchanged; this result is a warning that the part adds safety, not profit.
