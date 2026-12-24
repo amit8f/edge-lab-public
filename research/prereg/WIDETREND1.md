@@ -51,3 +51,28 @@ The first run's 20-year bond was wrong before October 1993. FRED has no 20-year 
 never moves looks almost riskless, so the book bet on it with a huge size: +217% in 1993. The check for holes came after the filling, so it saw none.
 Fixed: a series starts after its last gap of more than 15 days, so the 20-year bond joins in late 1994. The rule, the costs and the pass conditions don't change.
 The first run said FAILED: t 2.47 over all years (inflated by the bug), t 0.18 since 2010 (not touched by it), and conditions 1, 3 and 5 missed.
+
+## Result (2026-12-24, run 51592591447, after the bug fix; count 234, 249 with phase 1): FAILED
+
+All 13 markets passed the data check (weakest: Japan 0.853 against the 0.85 needed). 409 months, 1991-09 to 2025-09, after costs and the fund fee:
+
+| | trend book | US stocks, held | 70% stocks + 30% trend |
+|---|---|---|---|
+| growth a year | 7.4% | 10.9% | 10.3% |
+| after 25% tax | - | 10.0% | 7.8% |
+| largest fall | 23.3% | 54.6% | 36.5% |
+| Sharpe | 0.53 | 0.52 | 0.65 |
+| growth a year since 2010 | 1.2% | 14.2% | 10.6% |
+| Sharpe since 2010 | 0.03 | 0.760 | 0.758 |
+
+1. +0.43% a month over T-bills, NW t **2.98** (3 needed): misses by a hair. 2. Factor alpha +0.36% a month, t 2.26: passes. 3. **Since 2010 +0.03% a month, t 0.18** (1 needed): fails.
+4. Beats all 1,000 random-direction books: passes. 5. The mix has smaller falls in both periods, and a higher Sharpe over all years but not since 2010: fails. Not a near miss, because that needs 5.
+
+- Every class faded: since 2010 stocks t 0.19, bonds t 0.33, currencies t -0.45.
+- Still useful in crashes: +25% in 2008 and +19% in 2022, when stocks lost 36% and 20%.
+- Without the fund fee t is 3.46; costs five times higher, 2.60.
+- The do-it-yourself version (same markets, long or cash): 5.5% a year, 2.7% since 2010.
+- **Real trend funds agree.** DBMF made 6.0% a year since May 2019 against 13.7% for US stocks, KMLM 5.7% against 11.3%, CTA 9.0% against 15.7%, WTMF 2.3% against 15.2%.
+  This book moves with DBMF (monthly correlation 0.65), so it is a fair stand-in for one, though it has no commodities.
+
+The prediction held: t between 1.5 and 3, most of it from before 2010, slower growth than stocks after tax with a smaller fall.
