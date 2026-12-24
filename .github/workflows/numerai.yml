@@ -1,12 +1,10 @@
 # NUM1 (research/prereg/NUM1.md): upload the Numerai Signals ranks for each daily round to model edgelab_signals.
 # Unstaked: nothing is bought and no money moves. The model comes from sector1.yml stage numeraitrain (Actions
 # cache numerai-v1-*, committed to models/num1 by stage numeraiexport); Numerai keeps the submission history, so nothing is committed here.
+# STOPPED 2026-12-24 (Amit): the timer is off because Numerai folds Signals into another contest after 2026-12-31.
 name: numerai
 
 on:
-  schedule:
-    - cron: "40 13 * * 2-6"
-    - cron: "40 19 * * 2-6"
   workflow_dispatch:
 
 permissions: {}

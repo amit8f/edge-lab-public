@@ -312,3 +312,8 @@ No fix proposed. "Foreign stocks only when US stocks lag too" is chosen from thi
 - Cost isn't the reason: 0.04% a trade.
 
 No fix proposed.
+
+## NUM1, the Numerai Signals ranker (stopped 2026-12-24, no verdict) - cause: none of the seven
+
+The contest it was scored by ends on 2026-12-31, about halfway to the 60 rounds needed. What we do know: on validation it scored 0.029 against 0.036 for Numerai's own
+free example, after training on a third of the rows and a quarter of the features. No follow-up planned.
