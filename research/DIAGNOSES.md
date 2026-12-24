@@ -259,3 +259,21 @@ notes, not tests:
 
 Closed. No fix is proposed: a better reader would need a model trained only on text from before each test year, which we don't
 have.
+
+## SLOWMIX1, slow trend and month-end book (2026-12-24, near miss) - cause: 6 for the trend half, shown
+
+- Alpha t 2.90, 3 needed. The month-end half alone has t 4.18; the trend half alone 1.66 over 1994-2025 and about zero on the real funds since 2017.
+- What trend did do is halve the largest fall (21% against 41% without it), mostly in 2000-02 and 2008.
+- Lost to holding US stocks since 2010 (11.4% against 14.2% a year), because it sat out rebounds, and after tax over the whole period.
+
+No fix proposed. It runs forward unchanged as a paper book (Amit, 2026-12-24).
+
+## SPYDAY1, day trading SPY out of its normal range (2026-12-24) - cause: 5, shown
+
+- +0.030% a trade before costs, 0.02% to trade it. The direction beats random sides (t 3.44), so the signal exists; it is about the size of the cost.
+- Median trade -0.04% before costs, 37% winners, and the best 5% of trades (+1.4% each) make all the profit. The worst 5% lose 0.8% each.
+- It earns in panicky years (2018, 2022) and leaks in calm ones, like insurance.
+- Same family as MKTMOM1: the published intraday follow-through is there, and too small for anyone paying a small account's costs.
+
+SPY is closed. One fix, picked from results, so forward only and only with Amit's yes: the same rule on QQQ, which moves more for the same cost
+(reported line: t 3.03). Odds that it beats T-bills after costs over the next three years: about 35%.

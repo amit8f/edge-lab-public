@@ -72,3 +72,29 @@ The check now needs 0.7 to 1.2 round trips a day, and Sharpe >= 1.0 as before. N
 after a check failed, and the check's Sharpe (the leveraged, no-delay, near-free version for 2020-2024) has now been seen. It matches what
 the copy had already published (1.4 to 2.0 a year), so it adds little about the primary test, which is unchanged.
 The first run's file is kept as `results/SPYDAY1/SPYDAY1_check_run1.json`.
+
+## Result (2026-12-24, run 51542220381; count 231, 246 with phase 1): fails the screen, numbers of a near miss
+
+Pipeline check passed (Sharpe 1.90, 0.88 trades a day). 2,436 sessions, 2,151 trades, 2016-01 to 2025-09:
+
+| | book | holding SPY |
+|---|---|---|
+| growth a year after costs | 2.0% | 15.6% |
+| after 25% tax | 1.4% | 13.2% |
+| largest fall | 15.2% | 33.8% |
+| Sharpe | 0.33 | 0.91 |
+
+1. Net +0.009% a day, NW t **1.12** (3 needed), 95% interval -0.008% to +0.026%: fails. 2. Better than random sides, t 3.44: passes.
+3. Factor alpha +0.29% a month, t 1.59 (2 needed): fails. 4. Positive since 2021 (+0.017% a day, t 1.68): passes.
+
+- The direction is real but tiny: +0.030% a trade before costs, against 0.02% to get in and out. At the paper's cost level (0.003% a side) it makes
+  5.2% a year (t 2.72); at 0.02% a side it loses 2.5% a year.
+- 37% of trades beat their cost. Without the best 5% the average trade is -0.04% before costs.
+- By year: 2018 +18.9% and 2022 +13.0% carry it; 2016, 2017, 2019, 2024 and 2025 lost.
+- Leverage doesn't help: 3.7% a year at up to 2x, 3.2% at up to 4x. (Their largest fall is blank in the file: the first session has no size, a
+  reporting slip fixed in the code afterwards.)
+- **QQQ, a reported line with no rule:** 7.3% a year, largest fall 11.3%, t 3.03. It was one of ten reported versions, so it is a hint and
+  not a result. A QQQ version would be a new counted idea tested only on new data (rule 23).
+
+The rule 19 numbers hold (t 3.44 against random, own mean above zero), but the hand check wasn't done, because a paper book of the
+SPY version isn't proposed: T-bills paid more than 2.0% a year over the same period with no risk. The prediction was right.

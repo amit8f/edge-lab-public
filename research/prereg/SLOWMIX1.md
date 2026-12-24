@@ -97,3 +97,23 @@ What counts against it:
 
 **What it means.** Much less risk than holding stocks, for about the same money before tax and less after it. Proposed to Amit as a
 paper book under rule 19. The prediction was right about the shape, and right that alpha would land between 2 and 4.
+
+## Amendment 1 (2026-12-24, before any forward number): the paper book
+
+Amit approved it on 2026-12-24 (card "Start a paper book for the slow portfolio in January?", "Start it"). Ledger only: no orders.
+`tracks/main/slowmix_live.py`, run after each close by `rebal1-live.yml`, state in `slowmix/` on `state-rebal1`.
+
+- The rule above, unchanged, on the real-funds version (SPY, EFA, TLT, GLD in quarters), 0.02% a side, valued with the history study's own
+  code. $5,000 start, compounded. First month January 2027: T-bills over its first session, then the trend funds at that day's close (January 4).
+- T-bills are BIL's total return, for the trend comparison and for idle money. The history used Ken French's rate, which is published
+  weeks late.
+- Each choice is logged before the close it trades at: the trend after the previous month's last close, the month-end pick after its signal
+  day. A choice logged after 4pm ET on its buy day is marked missed and that part of the month sits in T-bills.
+- Compared with $5,000 held in SPY from the same day.
+- **Verdict, read once after 36 months (the end of 2029):** passes if monthly alpha on the four funds, all over T-bills, is > 0 with
+  Newey-West t >= 2.0 (3 lags), growth is above T-bills', and the largest fall is smaller than SPY's. History's rates give an expected t
+  near 1 (long series) to 2 (funds), so a real effect would fail this more often than not. Each December the running numbers are reported
+  and decide nothing.
+- Stops early if a month ends with the book having been more than 30% below its peak; the history's worst was 20.8%.
+- It overlaps with REBAL1's own book, which trades the same month-end pick. The two count as one bet.
+- Rule 9 is unchanged: no real money without Amit's written sign-off in PROTOCOL.md.

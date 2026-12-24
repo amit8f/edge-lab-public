@@ -132,6 +132,7 @@ def after_tax(r, yearly):
 
 
 def describe(r):
+    r = r.dropna()                                  # a sized version has no size on its first session
     eq = np.r_[1.0, (1 + r).cumprod()]
     return {"growth_a_year": float(eq[-1] ** (252 / len(r)) - 1), "swing_a_year": float(r.std() * np.sqrt(252)),
             "sharpe": float(r.mean() / r.std() * np.sqrt(252)), "largest_fall": float((1 - eq / np.maximum.accumulate(eq)).max())}
