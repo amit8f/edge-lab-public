@@ -65,3 +65,6 @@ ordinary merger agreements. The flag sets the assumed time to payout, so it deci
 - Everything else in the list stays. 40 new deals are checked, now for company, all cash, price and the tender flag; at least 36 must be right on all four.
 - Data note: a document EDGAR can't serve after five tries is read as empty and logged; a month with more than 5% of them stops the job. One document was (an exhibit in July 2021).
 - The first 40 stay in `research/results/MERGER1/MERGER1_sample1.json`.
+- Correction: the old flag marked 32 of the first 40, not 35 (20 of 40 flags right). The corrected one is right on all 40.
+- **Second check, 2026-12-24: 38 of 40 right on all four, 36 needed: passed.** Wrong: ADT in 2022 (the company's offer for part of its own shares) and Desktop Metal in 2024
+  (a price that can be adjusted). Both stay, since the list may only be fixed once. 80 of the 315 deals are tender offers. The return test runs next.
