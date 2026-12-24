@@ -97,4 +97,4 @@ Pipeline check passed (Sharpe 1.90, 0.88 trades a day). 2,436 sessions, 2,151 tr
   not a result. A QQQ version would be a new counted idea tested only on new data (rule 23).
 
 The rule 19 numbers hold (t 3.44 against random, own mean above zero), but the hand check wasn't done, because a paper book of the
-SPY version isn't proposed: T-bills paid more than 2.0% a year over the same period with no risk. The prediction was right.
+SPY version isn't proposed: T-bills paid about 2% a year over the same period with no risk. The prediction was right.

@@ -264,7 +264,7 @@ have.
 
 - Alpha t 2.90, 3 needed. The month-end half alone has t 4.18; the trend half alone 1.66 over 1994-2025 and about zero on the real funds since 2017.
 - What trend did do is halve the largest fall (21% against 41% without it), mostly in 2000-02 and 2008.
-- Lost to holding US stocks since 2010 (11.4% against 14.2% a year), because it sat out rebounds, and after tax over the whole period.
+- Lost to holding US stocks since 2010 (11.4% against 14.2% a year) and after tax over the whole period. Sitting out rebounds is the likely reason, a guess.
 
 No fix proposed. It runs forward unchanged as a paper book (Amit, 2026-12-24).
 
