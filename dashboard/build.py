@@ -54,7 +54,7 @@ AI = [("AI-B", "K2", "state-ai", "ai/books.json", "B"), ("COMBO-B", "K6", "state
       ("WIDE-C-groq", "K7", "state-wide", "wide/books.json", "C-groq")]
 LIVE_IDEAS = {"P2-OWN", "NXE-EXL", "JUMP1", "NX3", "NX1", "P1", "P2", "P4", "M3", "M4", "M6", "M8", "M10", "P3", "R1", "I1F", "A1F", "META3",
               "SYS1", "SYS2", "SYS2B", "K3", "L1", "NXM", "NXR", "NX3-HI", "NX3-AGENT", "MERGE1", "NX2", "SP1", "CHR-P", "DAY1", "BOOM-SHORT", "BOOM-ALL", "BOOM1", "CRY-TREND", "CRY-TREND-VT", "REBAL1", "SLOWMIX1", "QQQDAY1", "CRY-BIG", "CRY-MEME", "CRY-NEWMEME", "CRY-DAY-FWD", "CRY-WIDE", "CRY-MOM", "PICK2-BAD",
-              "K4", "K5", "K6", "K7", "K8", "CR1", "SM1", "FLIP1", "SURV1-LONG", "COST1", "NXM-VOTE", "ENS-HI", "LONG-ENS5", "NUM1",
+              "K4", "K5", "K6", "K7", "K8", "CR1", "SM1", "FLIP1", "SURV1-LONG", "COST1", "NXM-VOTE", "ENS-HI", "LONG-ENS5",
               "AUTO1", "AUTO2", "AUTO3", "AUTO4", "AUTO5", "NX3-FRESH", "CAP1", "WIRE1", "INSTANT", "BOOM-ALL-I"}
 
 

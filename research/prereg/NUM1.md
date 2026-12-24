@@ -82,3 +82,9 @@ Validation is in-sample for Numerai's data design, so this says the pipeline wor
 
 First live submission: round 1405 (data date 2026-11-23), 7,068 tickers, submission id 0a48e16f. The forward test
 (60 resolved rounds, NW t >= 2) is the only pass/fail; the daily job on main submits once this branch is merged.
+
+## Amendment 6 (2026-12-24): stopped, no verdict
+
+Amit chose "End it" on 2026-12-24. Numerai folds Signals into another contest after 2026-12-31 (its own announcement of 2026-12-11). The first upload was on
+2026-11-24, so the 60 scored rounds this test needs can't be reached. The daily upload's timer is off; uploads made so far stay on Numerai's site. The forward scores
+were not read for this decision. A model for the new contest would be a new counted idea.
