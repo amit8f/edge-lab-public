@@ -80,3 +80,28 @@ result would give t of about 2, still short of 3. P(pass) about 0.05.
 The first run (51512031464) fitted the models and printed their AUC and rank correlations, then stopped: M3's panel already
 has a column called "score". That column is now left out. Rules, model and penalties are unchanged. The penalty chosen was
 the largest on the grid (1,000) in the years printed; the grid stays as registered.
+
+## Result (2026-12-24, run 51516322617): FAILED
+
+80 months, about 1,700 stocks a month, 1.34 million headlines in 366,000 stock-months. M3's replication passed.
+
+| Per month | Mean | NW t |
+|---|---|---|
+| Top 50 minus the universe, before costs | +0.04% | 0.17 |
+| **Top 50 minus the universe, after costs (the test)** | **-0.11%** | **-0.43** |
+| Top 50 minus SPY, after costs | -0.45% | -1.84 |
+| Simple rival: positive minus negative words, after costs | -0.06% | -0.20 |
+| Top 50 minus 50 random stocks with news | +0.34% | 1.02 |
+| Top tenth of scores minus the bottom tenth, no costs | +0.04% | 0.08 |
+
+1. Mean above 0 with t >= 3: failed. The 95% interval is -0.55% to +0.39%.
+2. Factor alpha -0.29% a month, t -1.58. Failed.
+3. Replication passed. 4. Training AUC was 0.04 above the test AUC (0.10 allowed). Passed.
+
+The random control replaces nearly every name each month, so it pays far more in costs than the picks (36% replaced); its
+line says little. The picks' own return was +0.81% a month after costs, below SPY's.
+
+Reported: one month of headlines -0.22% (t -0.92); three-month hold +0.26% (t 0.43); top 20 with IBKR's minimum -0.28%
+(t -0.76); largest 500 stocks -0.25% (t -1.63). Best year 2021 (+0.45% a month), worst 2022 (-0.50%). Deflated Sharpe
+0.0005. The model's top words are analyst and guidance terms ("raises price", "goldman", "fy"), its bottom ones mostly
+biotech ("therapeutics", "hc wainwright", "study").

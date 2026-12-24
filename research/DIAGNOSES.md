@@ -241,3 +241,21 @@ The veto finds the right companies but doesn't make the buys profitable. Post-ho
   group. VETO1, LONG1-5, LONG-ENS5 and COST-HI point the same way.
 
 Closed. Under $5 the gap was -2.2 points (t -1.6), which is a hint seen after the fact and not a finding. No fix is proposed.
+
+## SLOWNEWS1, monthly ranking on six months of headlines (2026-12-24)
+
+Nothing was lost to costs, because there was nothing before costs: +0.04% a month against the average stock, t 0.17. Post-hoc
+notes, not tests:
+
+- **The word model can't tell next month's winners from losers** (shown by the data): it picks the stock that beats the
+  median about 51% of the time on new months, 50% in 2021, 2022 and 2025. A monthly rank correlation near 0.02 was there, but
+  not in the top 50 or the top and bottom tenths.
+- **It learned what kind of stock it was, not what the news said.** Its lowest words are biotech terms and its highest are big
+  brokers' names. That makes it a sector and size tilt, which fits a factor alpha below zero.
+- **Counting positive and negative words does no better** (-0.06% a month).
+- The paper behind this used a language model on full Reuters articles, 26 years and short positions. Ours had Benzinga
+  headlines, word counts and buys only. Which of these gaps matters is a guess. The interval's top end, +0.39% a month, still
+  allows a small effect.
+
+Closed. No fix is proposed: a better reader would need a model trained only on text from before each test year, which we don't
+have.
