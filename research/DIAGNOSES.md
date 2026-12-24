@@ -247,8 +247,8 @@ Closed. Under $5 the gap was -2.2 points (t -1.6), which is a hint seen after th
 Nothing was lost to costs, because there was nothing before costs: +0.04% a month against the average stock, t 0.17. Post-hoc
 notes, not tests:
 
-- **The word model can't tell next month's winners from losers** (shown by the data): it picks the stock that beats the
-  median about 51% of the time on new months, 50% in 2021, 2022 and 2025. A monthly rank correlation near 0.02 was there, but
+- **The word model can't tell next month's winners from losers** (shown by the data): given a stock that beat the
+  month's median and one that didn't, it scores the right one higher 51% of the time, 50% in 2021, 2022 and 2025. A monthly rank correlation near 0.02 was there, but
   not in the top 50 or the top and bottom tenths.
 - **It learned what kind of stock it was, not what the news said.** Its lowest words are biotech terms and its highest are big
   brokers' names. That makes it a sector and size tilt, which fits a factor alpha below zero.
