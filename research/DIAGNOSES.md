@@ -277,3 +277,13 @@ No fix proposed. It runs forward unchanged as a paper book (Amit, 2026-12-24).
 
 SPY is closed. One fix, picked from results, so forward only and only with Amit's yes: the same rule on QQQ, which moves more for the same cost
 (reported line: t 3.03). Odds that it beats T-bills after costs over the next three years: about 35%.
+
+## MERGER1, buying companies after an all-cash takeover is signed (2026-12-24) - cause: 6, shown for this sample; why it faded is a guess
+
+- The typical deal works: 127 of 145 paid out, +2.1% each in 107 days, roughly 7% a year on the money in use.
+- The rare break pays it all back: the other 18 deals lost 5.6% each on average. CPRI (-43%), IRBT (-34%), SPA (-27%) and CCRN (-22%, not finished) alone cost 12.5% of the account.
+- What's left is 0.5 points a year over T-bills (t 0.54), with half the slots empty. Picking by spread helps little (every deal: t 0.03).
+- Guess: large funds price these gaps, so what remains is about fair pay for the risk. Published returns come mostly from before 2010.
+- Not the data: 38 of 40 deals passed the second hand check, and the one known price error in the book flatters it.
+
+Closed, no fix proposed. Judging which deals will break is an antitrust lawyer's job, and 18 bad endings are far too few to train on.
