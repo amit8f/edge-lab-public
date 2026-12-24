@@ -365,55 +365,61 @@ def poll(day, api, ses, now, finbert, last):
 _VOTE = []
 
 
-def _vote_e(inp):
-    """NXM-VOTE's score for one decided event (research/prereg/NXMVOTE.md), logged so the dashboard can show its picks
-    during the day; the book itself is still made after the close. None if the models can't load; never stops NX3."""
+def _matrix(inps):
+    """The scorers' input rows for a list of decided events; missing inputs become NaN."""
+    return np.array([[inp[k] if inp[k] is not None else np.nan for k in S.INPUTS] for inp in inps], dtype=float)
+
+
+def _vote_e(X):
+    """NXM-VOTE's score for each decided event (research/prereg/NXMVOTE.md), logged so the dashboard can show its picks
+    during the day; the book itself is still made after the close. Nones if the models can't load; never stops NX3."""
     try:
         if not _VOTE:
             _VOTE.append(VL.Vote(M.load()))
-        x = np.array([[inp[k] if inp[k] is not None else np.nan for k in S.INPUTS]], dtype=float)
-        return float(_VOTE[0].effect(x)[0])
+        return [float(v) for v in _VOTE[0].effect(X)]
     except Exception:
-        return None
+        return [None] * len(X)
 
 
-def _ens_e(inp):
-    """ENS-HI's confidence for one decided event (research/prereg/ENSHI.md: NXM's ENS effect over its fire cut), logged so
+def _ens_e(X):
+    """ENS-HI's confidence for each decided event (research/prereg/ENSHI.md: NXM's ENS effect over its fire cut), logged so
     the dashboard can show ENS-HI's picks during the day; the book is still made after the close. Never stops NX3."""
     try:
         if not _VOTE:
             _VOTE.append(VL.Vote(M.load()))
         ens = _VOTE[0].voters[VL.V.VOTERS.index("ENS")]
-        x = np.array([[inp[k] if inp[k] is not None else np.nan for k in S.INPUTS]], dtype=float)
-        return float(EH.HiEns(ens).effect(x)[0])
+        return [float(v) for v in EH.HiEns(ens).effect(X)]
     except Exception:
-        return None
+        return [None] * len(X)
 
 
 _ARMS = []
 
 
-def _arm_e(inp):
-    """Every NXM/NXR/NXK arm's effect and fire cut for one decided event ({arm: [effect, cut]}), logged so the
+def _arm_e(X):
+    """Every NXM/NXR/NXK arm's effect and fire cut for each decided event ({arm: [effect, cut]}), logged so the
     dashboard can show each arm's picks during the day; the arms' books are still made after the close from the same
     inputs. None if the models can't load; never stops NX3."""
     try:
         if not _ARMS:
             _ARMS.append(M.load())
-        x = np.array([[inp[k] if inp[k] is not None else np.nan for k in S.INPUTS]], dtype=float)
-        return {a: [float(m.effect(x)[0]), float(m.cut)] for a, m in _ARMS[0].items()}
+        arms = {a: (m.effect(X), float(m.cut)) for a, m in _ARMS[0].items()}
+        return [{a: [float(e[i]), cut] for a, (e, cut) in arms.items()} for i in range(len(X))]
     except Exception:
-        return None
+        return [None] * len(X)
 
 
 def decide(day, api, ses, ready, ctx, market, nd, short_ok, effect, now):
-    """Decides the ready events (time order, ties in symbol order) and logs each one."""
+    """Decides the ready events (time order, ties in symbol order) and logs each one. The models score the whole batch at
+    once: one event at a time, the open's 300+ events took over a minute and the orders waited for all of them."""
     ready = ready.sort_values(["t", "symbol"], kind="stable")
     syms = sorted(set(ready["symbol"]) & set(ctx))
     trades = api.last_trades(syms + ["SPY"]) if syms else {}
     bars = api.iex_bars(syms + ["SPY"], ses["open_t"], now + pd.Timedelta(minutes=1), "1Min") if syms else {}
     spy_b = bars.get("SPY", pd.DataFrame(columns=["t", "o", "c", "v"]))
-    for r in ready.to_dict("records"):
+    novelty = N.novelty(ready[["symbol", "d"]].reset_index(drop=True), nd)
+    todo = []
+    for r, nov in zip(ready.to_dict("records"), novelty):
         base = {"key": r["key"], "symbol": r["symbol"], "d": r["d"], "t": r["t"], "decided_at": now,
                 "seen_at": day.ctx.get("seen", {}).get(r["key"])}
         c = ctx.get(r["symbol"])
@@ -432,14 +438,19 @@ def decide(day, api, ses, ready, ctx, market, nd, short_ok, effect, now):
             continue        # the price at t isn't published yet (e.g. the open's first IEX bar): next read
         inp = {k: r[k] for k in N.NEWS_INPUTS} | {k: c[k] for k in N.STOCK_INPUTS}
         inp |= {"spy_r1": market["spy_r1"], "spy_r5": market["spy_r5"], "spy_open": sp["r_open"], **x}
-        inp["novelty"] = float(N.novelty(pd.DataFrame({"symbol": [r["symbol"]], "d": [r["d"]]}), nd)[0])
-        e = float(effect(np.array([[inp[k] for k in S.INPUTS]], dtype=float))[0])
+        inp["novelty"] = float(nov)
+        todo.append((base, r["symbol"], inp, entry, c))
+    if not todo:
+        return
+    X = _matrix([x[2] for x in todo])
+    for (base, sym, inp, entry, c), e, vote, ens, arm in zip(todo, effect(X), _vote_e(X), _ens_e(X), _arm_e(X)):
+        e = float(e)
         fired = bool(abs(e) >= day.ctx["cut"] and abs(e) > 0)
-        side, why = take(e, fired, r["symbol"], short_ok, day.taken())
+        side, why = take(e, fired, sym, short_ok, day.taken())
         day.log(base | {"status": "decided", "inputs": inp, "e": e, "fired": fired, "side": side, "skip": why,
-                        "vote_e": _vote_e(inp), "ens_e": _ens_e(inp), "arm_e": _arm_e(inp),
-                        "entry_iex": entry, "entry_iex_t": trades[r["symbol"]][1], "prev_c": c["prev_c"],
-                        "dv20": c["dv20"], "etb": r["symbol"] in short_ok})
+                        "vote_e": vote, "ens_e": ens, "arm_e": arm, "scored_at": alpaca.utcnow(),
+                        "entry_iex": entry, "entry_iex_t": trades[sym][1], "prev_c": c["prev_c"],
+                        "dv20": c["dv20"], "etb": sym in short_ok})
 
 
 def close_day(root, day, d, api=None):
