@@ -112,3 +112,14 @@ a market day order at each pick's decision, $500 in whole shares at the IEX pric
 above $500 a share is skipped), and a market-on-close exit on the next session. Fills are logged after the
 close as ledger kind `nx3_orders`. This changes nothing in the forward test: it stays the ledger book minus
 its same-day control, settled on SIP bars. An order error never stops the book.
+
+## Bug fix (2026-12-24; no rule above changes)
+
+- The open's events were scored one at a time: every news model and the 30-day article count ran again for each event. On
+  2026-12-18, 321 events took about 100 seconds, and the paper orders left 105 seconds after the decision time in the log. Over
+  195 matched entries from 2026-10-29 to 12-22, orders left a median 144 seconds after the 9:31 ledger entry and filled 0.76% worse than
+  the ledger price (0.2% of that is the half-spread already charged).
+- Fix: the batch is scored in one call. The scores are the same as the live log's (largest difference 1.5e-14 on the 321
+  events), and the batch takes under a second. Each decision now also logs `scored_at`, the real clock time.
+- The ledger book, its control and the forward test don't use the order times, so nothing in them changes. Fills from
+  2026-12-24 on aren't comparable with earlier ones; read the gap separately before and after.

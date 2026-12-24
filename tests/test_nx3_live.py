@@ -183,3 +183,40 @@ def test_context_is_fetched_before_the_open(tmp_path, monkeypatch):
     dec = [json.loads(x) for x in (tmp_path / "nx3" / "days" / "2026-10-26" / "decisions.jsonl").read_text().splitlines()]
     aaa = next(x for x in dec if x["symbol"] == "AAA")
     assert aaa["status"] == "decided" and pd.Timestamp(aaa["decided_at"]) < OPEN + pd.Timedelta(minutes=2)
+
+
+def test_the_batch_is_scored_in_one_call(tmp_path, monkeypatch):
+    """The open's events must not be scored one by one: 321 of them took ~100 s and held up the orders (2026-12-18)."""
+    syms = [f"S{i}" for i in range(6)]
+    ready = pd.DataFrame({"key": syms, "symbol": syms, "d": D, "t": OPEN} | {k: 0.0 for k in L.N.NEWS_INPUTS})
+    ready["fb_neg"] = np.arange(6) / 10
+    ctx = {s: {k: 0.0 for k in L.N.STOCK_INPUTS} | {"uni": s != "S5", "prev_c": 20.0, "dv20": 1e7, "iex_share": 0.02}
+           for s in syms}
+    nd = pd.DataFrame({"symbol": ["S1", "S1", "S3"], "date": D - pd.to_timedelta([1, 2, 3], "D")})
+
+    class Api:
+        def last_trades(self, symbols):
+            return {s: (20.2, "x") for s in symbols}
+
+        def iex_bars(self, symbols, start, end, timeframe):
+            return {s: bars([20.0, 20.1]) for s in symbols}
+
+    calls = []
+
+    def effect(X):
+        calls.append(len(X))
+        return X[:, S.INPUTS.index("fb_neg")]
+    monkeypatch.setattr(L, "_vote_e", lambda X: list(X[:, S.INPUTS.index("fb_neg")] * 2))
+    monkeypatch.setattr(L, "_ens_e", lambda X: [None] * len(X))
+    monkeypatch.setattr(L, "_arm_e", lambda X: [{"RIDGE": [float(i), 1.0]} for i in range(len(X))])
+    day = L.Day(tmp_path, D)
+    day.ctx["cut"] = 0.15
+    L.decide(day, Api(), {"open_t": OPEN}, ready, ctx, {"spy_r1": 0.0, "spy_r5": 0.0, "spy_prev_c": 20.0}, nd, set(syms),
+             effect, OPEN + pd.Timedelta(minutes=1))
+    assert calls == [5]
+    x = {r["symbol"]: r for r in day.decisions}
+    assert x["S5"]["status"] == "not in universe"
+    assert [round(x[s]["e"], 6) for s in syms[:5]] == [0, 0.1, 0.2, 0.3, 0.4]              # each event keeps its own score
+    assert [x[s]["inputs"]["novelty"] for s in syms[:5]] == [0, 2, 0, 1, 0]
+    assert [x[s]["arm_e"]["RIDGE"][0] for s in syms[:5]] == [0, 1, 2, 3, 4] and np.isclose(x["S4"]["vote_e"], 0.8)
+    assert [x[s]["side"] for s in syms[:5]] == [None, None, 1, 1, 1] and "scored_at" in x["S0"]
