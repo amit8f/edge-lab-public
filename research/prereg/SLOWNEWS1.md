@@ -74,3 +74,9 @@ headline ranking with word counts. A better language model would be a new idea a
 
 Rank correlation about 0.01, top 50 about +0.1% a month before costs, t under 1.5. Half the size of the paper's large-stock
 result would give t of about 2, still short of 3. P(pass) about 0.05.
+
+## Bug fix (2026-12-24, before any return of the picks was seen)
+
+The first run (51512031464) fitted the models and printed their AUC and rank correlations, then stopped: M3's panel already
+has a column called "score". That column is now left out. Rules, model and penalties are unchanged. The penalty chosen was
+the largest on the grid (1,000) in the years printed; the grid stays as registered.

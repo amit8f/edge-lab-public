@@ -168,7 +168,7 @@ def walk(docs, counts, labels, years):
 def result(uni, docs, spy_ret, factors, replication, gap, both):
     """Everything after the model: uni has date, symbol, ret1, ret3, mcap; docs has pred and tone."""
     dates = sorted(set(docs["date"]) | set(uni["date"]))
-    u = uni.copy()
+    u = uni[["symbol", "date", "ret1", "ret3", "mcap"]].copy()        # M3's panel has a "score" of its own
     for name, col, back in (("score", "pred", LOOKBACK), ("tone6", "tone", LOOKBACK), ("score1", "pred", 1)):
         s = rolling_score(docs, col, dates, back).rename(columns={"score": name})
         u = u.merge(s, on=["symbol", "date"], how="left")

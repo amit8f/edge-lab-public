@@ -68,7 +68,7 @@ def market(signal, seed=0):
         for i in range(120):
             docs.append({"symbol": f"S{i}", "date": t, "text": "strong demand" if z[i] else "weak demand", "tone": 0, "n": 1})
             uni.append({"symbol": f"S{i}", "date": t, "ret1": signal * (z[i] - 0.5) + rng.normal(0, 0.03),
-                        "ret3": rng.normal(0, 0.05), "mcap": 1e9 + i})
+                        "ret3": rng.normal(0, 0.05), "mcap": 1e9 + i, "score": 0.0})
     return pd.DataFrame(docs), pd.DataFrame(uni), me
 
 
@@ -90,6 +90,6 @@ def test_the_walk_finds_a_planted_signal_and_nothing_in_noise(monkeypatch, signa
     monkeypatch.setattr(S, "TOP_N", 20)
     rep = S.result(uni, docs, {t: 0.0 for t in me}, f, {"passes": True}, gap, 244)
     assert rep["months"] == 36
-    one = S.series(uni.merge(S.rolling_score(docs, "pred", list(me), 1), on=["symbol", "date"]), "score", n=20)
+    one = S.series(uni.drop(columns="score").merge(S.rolling_score(docs, "pred", list(me), 1), on=["symbol", "date"]), "score", n=20)
     assert (one["gross"].mean() > 0.015) == good
     assert rep["verdict"] == "failed" or good
