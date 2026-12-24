@@ -20,7 +20,7 @@ def test_offer_price(text, price):
 
 
 def test_most_frequent_price_and_flags():
-    p, cash, tender = M.offer("$20.00 in cash. $20.00 in cash. $5.00 in cash. The tender offer")
+    p, cash, tender = M.offer("$20.00 in cash. $20.00 in cash. $5.00 in cash. The Purchaser will commence a cash tender offer")
     assert (p, cash, tender) == (20.0, True, True)
     assert not M.offer("$20.00 in cash and 0.45 shares of Parent")[1]
     assert not M.offer("$20.00 in cash plus one contingent value right")[1]
@@ -28,6 +28,15 @@ def test_most_frequent_price_and_flags():
 
 
 D = pd.bdate_range("2020-01-02", periods=60)
+
+
+@pytest.mark.parametrize("text, yes", [
+    ("a tender offer (the “ Offer ”) to acquire all of the Shares at $14.00 per Share (the “ Offer Price ”)", True),
+    ("Lilly will commence a tender offer to acquire all outstanding shares", True),
+    ("“Acquisition Proposal” means any tender offer or exchange offer that would give a person 20% of the shares", False),
+    ("the Company Board shall state its position within ten days after a third party commences a tender offer", False)])
+def test_tender_means_the_deal_itself(text, yes):
+    assert M.offer("$14.00 per share in cash. " + text)[2] is yes
 
 
 def series(after=24.5, n=40):

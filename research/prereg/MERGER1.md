@@ -54,3 +54,14 @@ loss; days held; five and twenty slots; every-deal book; tender offers against m
 so ten years of data can mostly tell us whether it's worth watching.
 
 **If it passes or nearly passes:** a decision card for Amit. **If it fails:** closed, with a diagnosis.
+
+## Amendment 1 (2026-12-24, before any return was computed)
+
+The first list has 315 deals. In the hand check all 40 had the right company, an all-cash offer and the right price, but the tender-offer
+flag was wrong: it marked 35 of the 40, while about 12 are tender offers. The words "tender offer" also stand in the no-shop clause of
+ordinary merger agreements. The flag sets the assumed time to payout, so it decides which deals the book buys.
+
+- Fixed once, as the checkpoint allows: a deal is a tender offer if its filing defines "the Offer" or an "Offer Price", or says the buyer will commence one.
+- Everything else in the list stays. 40 new deals are checked, now for company, all cash, price and the tender flag; at least 36 must be right on all four.
+- Data note: a document EDGAR can't serve after five tries is read as empty and logged; a month with more than 5% of them stops the job. One document was (an exhibit in July 2021).
+- The first 40 stay in `research/results/MERGER1/MERGER1_sample1.json`.

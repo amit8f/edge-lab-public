@@ -37,7 +37,9 @@ CASH = [re.compile(AMT + r"\)?,?\s+(?:" + SHARE + r",?\s+)?(?:net\s+(?:to\s+[\w\
         re.compile(r"cash\s+(?:amount\s+)?(?:equal\s+to|of|in\s+(?:the|an)\s+amount\s+(?:of|equal\s+to))\s+" + AMT + r"\)?,?\s+" + SHARE, re.I)]
 NOT_CASH = re.compile(r"\bExchange Ratio\b(?!\s+for\s+options)|stock consideration|contingent value right|\bCVRs?\b|cash election|stock election|"
                       r"\band\s+\(?[\w\s]{0,20}\)?\s*0?\.\d{2,}\s+(?:of\s+a\s+)?(?:share|newly)", re.I)
-TENDER = re.compile(r"tender offer|offer to purchase", re.I)
+# The deal itself is a tender offer: the filing defines "the Offer" or an "Offer Price", or says the buyer will commence one. (Amendment 1:
+# the words "tender offer" alone also stand in the no-shop clause of nearly every ordinary merger agreement.)
+TENDER = re.compile(r"[“\"]\s*(?:Tender\s+)?Offer\s*[”\"]|\bOffer Price\b|\bwill\s+(?:promptly\s+)?commence\s+an?\s+(?:[\w-]+\s+){0,3}tender\s+offer\b")
 
 
 # ---------- pure helpers (tested) ----------
@@ -220,6 +222,24 @@ def prices(syms, d):
     return {s: v for s, v in out.items() if len(v) == 2}
 
 
+def texts(x):
+    return [" ".join(document(pd.Series({"cik": x.cik, "adsh": x.adsh, "file": g}, name=0)).split()) for g in x.files.split(",")]
+
+
+def tender_flags(deals, d):
+    """Amendment 1: read each listed deal's documents again for the corrected tender flag, cached by filing."""
+    f = d / "tender_a1.json"
+    got = json.loads(f.read_text()) if f.exists() else {}
+    todo = [x for x in deals.itertuples() if x.adsh not in got]
+    with ThreadPoolExecutor(6) as ex:
+        for x, t in zip(todo, ex.map(texts, todo)):
+            if not any(t):
+                raise RuntimeError(f"{x.adsh}: no readable document")
+            got[x.adsh] = any(bool(TENDER.search(y)) for y in t)
+    f.write_text(json.dumps(got))
+    return [got[a] for a in deals["adsh"]]
+
+
 def deal_list(cache):
     d = Path(cache) / "merger1"
     d.mkdir(parents=True, exist_ok=True)
@@ -244,7 +264,9 @@ def deal_list(cache):
             last[x.cik] = x.filed
             keep.append({"filed": x.filed, "symbol": x.symbol, "cik": x.cik, "name": x.name, "adsh": x.adsh, "files": x.files, "price": x.price,
                          "tender": x.tender, "close": float(raw["c"][raw.index <= x.filed].iloc[-1])})
-    return pd.DataFrame(keep), {**fun, "screens": dict(why)}, px
+    out = pd.DataFrame(keep)
+    out["tender"] = tender_flags(out, d)
+    return out, {**fun, "screens": dict(why)}, px
 
 
 # ---------- the test ----------
@@ -307,15 +329,16 @@ def run(cache, out):
         res |= got
         trades.to_csv(out / "MERGER1_trades.csv", index=False)
     else:
-        rng = np.random.default_rng(SEED)
-        pick = sorted(rng.choice(len(deals), min(40, len(deals)), replace=False))
+        first = np.random.default_rng(SEED).choice(len(deals), min(40, len(deals)), replace=False)
+        rest = np.setdiff1d(np.arange(len(deals)), first)      # Amendment 1: 40 deals the first check didn't see
+        pick = sorted(np.random.default_rng(SEED + 1).choice(rest, min(40, len(rest)), replace=False))
         rows = []
         for x in deals.iloc[pick].itertuples():
-            t = " ".join(document(pd.Series({"cik": x.cik, "adsh": x.adsh, "file": g}, name=0)) for g in x.files.split(",")[:3])
-            t = " ".join(t.split())
+            t = " ".join(texts(x))
             at = [m.start() for p in CASH for m in p.finditer(t)][:3]
             rows.append({"symbol": x.symbol, "name": x.name, "filed": str(x.filed.date()), "adsh": x.adsh, "price": x.price, "close": x.close, "tender": x.tender,
-                         "text": [t[max(0, i - 250):i + 150] for i in at]})
+                         "text": [t[max(0, i - 250):i + 150] for i in at],
+                         "tender_text": [t[max(0, m.start() - 150):m.end() + 80] for m in list(TENDER.finditer(t))[:2]]})
         (out / "MERGER1_sample.json").write_text(json.dumps(rows, indent=1))
         res["stopped"] = "deal list built; waiting for its hand check before any return"
     (out / "MERGER1_result.json").write_text(json.dumps(res, indent=1, default=float))
