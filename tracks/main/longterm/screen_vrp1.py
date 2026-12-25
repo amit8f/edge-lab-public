@@ -41,6 +41,15 @@ def fund_weights(target, days, lag=1):
     return pd.DataFrame({"SVXY": np.minimum(t.clip(lower=0) * strength, 1.0), "VIXY": (-t).clip(lower=0)}, index=days).fillna(0.0)
 
 
+def agreement(r):
+    """SVXY against minus VIXY (Amendment 1): daily correlation on each side of the strength change, and the days they disagree most."""
+    r = r[~r.index.isin(pd.to_datetime(["2018-02-05", "2018-02-06"]))]
+    early = r.index < HALF_FROM
+    miss = (r["SVXY"] + r["VIXY"] * np.where(early, 1.0, 0.5)).abs().nlargest(5)
+    return {"before": float(r["SVXY"][early].corr(-r["VIXY"][early])), "after": float(r["SVXY"][~early].corr(-r["VIXY"][~early])),
+            "largest_gaps": {str(d.date()): [float(r.at[d, "SVXY"]), float(r.at[d, "VIXY"])] for d in miss.index}}
+
+
 def simulate(want, x, rf, cost=COST, band=BAND):
     """(daily total return, weights held). Weights drift; a fund is traded when it is over `band` from target, or has to be entered or left."""
     W, X, f = want.to_numpy(), x.to_numpy(), rf.to_numpy()
@@ -75,10 +84,10 @@ def run(out):
     gap = lambda ix: int(ix.to_series().diff().dt.days.max())
     chk = {"days": len(r), "from": str(r.index[0].date()), "to": str(r.index[-1].date()), "longest_gap": {"funds": gap(r.index), "vix": gap(v.index)},
            "funds_days_without_vix": int(len(r.index.difference(v.index))), "missing_tbill_days": int(rf.isna().sum()),
-           "svxy_vs_minus_vixy": float(r["SVXY"].corr(-r["VIXY"]))}
+           "svxy_vs_minus_vixy": agreement(r)}
     res = {"idea": "VRP1", "count": "239 (254 with phase 1)", "sha256": sha, "data_check": chk}
     print(json.dumps(res, indent=1))
-    if max(chk["longest_gap"].values()) > 5 or chk["svxy_vs_minus_vixy"] < 0.95 or chk["missing_tbill_days"]:
+    if max(chk["longest_gap"].values()) > 5 or min(chk["svxy_vs_minus_vixy"][k] for k in ("before", "after")) < 0.95 or chk["missing_tbill_days"]:
         res["stopped"] = "data check failed; no strategy return was computed"
     else:
         vx = v.reindex(v.index.union(r.index)).ffill(limit=2).reindex(r.index)

@@ -36,3 +36,8 @@ to 3 with own mean > 0 and the last condition's own mean > 0 is a rule 19 near m
 ## Reported alongside (decides nothing)
 
 1994-2009, 2010 on, 2015 on, 2022 on (years of rising or high rates); by year; each of the three sessions alone; trades outside REBAL1's last five sessions; the deflated Sharpe, 253 trials.
+
+## Amendment 1, 2026-12-25 (no return had been computed)
+
+Run 51698567501 stopped at the data check: 9 meetings in 2003. The Fed's page lists "September 15 Meeting" and "September 16 Meeting" separately. The 15th was an extra session with
+no statement of its own; the 16th is the regular meeting. When the page lists meetings on two days in a row, only the later one counts. Nothing else changes.

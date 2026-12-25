@@ -49,6 +49,8 @@ def test_fed_pages_are_parsed():
     html = """<h5>February 3-4 Meeting - 1994</h5><h5 class="x">January 31-February 1 Meeting&nbsp;- 1995</h5><h5>March 28 Meeting - 1995</h5>
               <h5>April 18 Conference Call - 1994</h5><h5>October 15 (unscheduled) - 2015</h5><h5>Apr/May 30-1 Meeting - 2013</h5><p>Meeting of 2 March</p>"""
     assert [str(d.date()) for d in FED.meetings(html)] == ["1994-02-04", "1995-02-01", "1995-03-28", "2013-05-01"]
+    two = "<h5>September 15 Meeting - 2003</h5><h5>September 16 Meeting - 2003</h5>"
+    assert [str(d.date()) for d in FED.meetings(two)] == ["2003-09-16"]
 
 
 def test_fed_window_is_day_before_day_of_day_after():
@@ -103,6 +105,17 @@ def test_vrp_simulation_band_cost_and_cash():
     d, w = V.simulate(want, want * 0, pd.Series(0.001, index=days), cost=0.01)
     assert d.tolist() == pytest.approx([0.0005 - 0.005, 0.0005, 0.001 - 0.01 * w["SVXY"].iloc[1] / 1.0005, 0.001], abs=1e-5)
     assert w["SVXY"].iloc[1] == pytest.approx(0.5, abs=0.01) and w["SVXY"].iloc[2] == 0
+
+
+def test_vrp_fund_agreement_is_checked_on_each_side():
+    days = pd.bdate_range("2018-01-02", "2018-04-30")
+    v = pd.Series(np.random.default_rng(0).normal(0, 0.03, len(days)), days)
+    r = pd.DataFrame({"SVXY": -v * np.where(days < V.HALF_FROM, 1, 0.5), "VIXY": v})
+    r.loc["2018-02-06", "SVXY"] = -0.83
+    a = V.agreement(r)
+    assert a["before"] == pytest.approx(1) and a["after"] == pytest.approx(1)
+    r.loc["2018-04-02", "SVXY"] = 0.5
+    assert V.agreement(r)["after"] < 0.95 and "2018-04-02" in V.agreement(r)["largest_gaps"]
 
 
 # ---------- STACK1 ----------

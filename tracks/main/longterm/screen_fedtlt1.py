@@ -35,7 +35,7 @@ def meetings(html):
         month = m2 or slash or m1
         if month in MONTHS:
             out.add(pd.Timestamp(f"{month[:3]} {d2 or d1} {year}"))
-    return sorted(out)
+    return sorted(d for d in out if d + pd.Timedelta(days=1) not in out)        # an extra session the day before the regular one (Amendment 1)
 
 
 def fed_dates():

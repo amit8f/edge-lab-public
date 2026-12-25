@@ -36,3 +36,10 @@ times in five. Prediction: 5% pass, 30% near miss.
 
 Trading at the signal's own close; cost 0.05% and 0.15%; short side and long side apart; from March 2018 only; always short at the same average size; the slope signal
 alone; February 2018, March 2020 and August 2024; 10% of the book beside 90% SPY; growth after 25% yearly tax against holding SPY; deflated Sharpe, 254 trials.
+
+## Amendment 1, 2026-12-25 (no strategy return had been computed)
+
+Run 51698583264 stopped at the data check: SVXY against minus VIXY had a daily correlation of 0.81, below 0.95. The check was badly written. It pools two strengths of SVXY, and it
+includes 5 and 6 February 2018, when volatility futures jumped after the 16:00 close and SVXY took most of its loss a day later than VIXY's price showed. The check now asks for 0.95
+separately before and after 28 February 2018, leaving those two days out, and prints the five days where the funds disagree most. The strategy still trades through both days
+at their real prices. If the new check fails too, the run stops again. Nothing else changes.
