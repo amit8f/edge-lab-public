@@ -50,3 +50,10 @@ holding is a rule 19 near miss. A pass or near miss goes to Amit as a proposal; 
 
 2010 on; April 2023 on (after the paper's sample); buying at the signal's own close; month-end days included; the mirror (bonds when the signal is in its highest
 fifth); a plain dip rule with no fund in it (stocks minus bonds over 21 days in their lowest fifth); trades a year; dollars a year on $5,000; the deflated Sharpe with 252 trials.
+
+## Result (2026-12-25, run 51698551560, registered in commit a3cb8bf82 before the run): FAILED
+
+920 days held in 14 trades a year, 1998-2025: stocks lost 0.02% a held day after costs, 0.05 points worse than other days (t -0.90, shift p 0.79). Factor alpha -0.26% a month (t -1.78).
+SPY since 2016: -0.05% a held day. Since the paper came out: -0.41% a held day (32 days). The one condition that holds is the lie detector (nothing before 1998 either).
+
+Reported alongside: at the signal's own close the sign turns positive but stays small (+0.04 points a held day, t 0.67), so whatever is there is gone by the next close. A plain "buy the dip" rule did no better.

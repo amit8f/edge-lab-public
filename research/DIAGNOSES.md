@@ -317,3 +317,27 @@ No fix proposed.
 
 The contest it was scored by ends on 2026-12-31, about halfway to the 60 rounds needed. What we do know: on validation it scored 0.029 against 0.036 for Numerai's own
 free example, after training on a third of the rows and a quarter of the features. No follow-up planned.
+
+## THRESH1, buying stocks when balanced funds are short of them (2026-12-25) - cause: 5, partly shown
+
+- The paper measures the day right after the signal with futures. At the signal's own close we get +0.04 points a held day (t 0.67); one close later -0.05 points (t -0.90). So what little is there goes before we can trade it.
+- It held stocks through long falls: 2008 cost 28 points and 2002 13 points.
+- The paper's own year ranges look better than ours. Whether that's the futures data or the way they scale the signal is a guess; we didn't have their data.
+
+Closed. REBAL1's calendar half stays the only part of this paper that works for us.
+
+## VRP1, selling crash insurance with two funds (2026-12-25) - cause: 5 and 7, shown
+
+- One day's wait takes a third of the return: 14.3% a year at the signal's close, 9.0% a day later. The signal comes from closing prices, so the paper's version can't be traded as written.
+- What is left is mostly stock risk: beta 0.27, alpha t 0.81, and a fall as deep as SPY's.
+- The panic side (VIXY, 3% of days) made nothing. The selling side alone had a Sharpe of 0.64 and a 17% fall, better than the whole. That is picked from this result, so it's a hint, not a finding.
+
+No fix proposed. A version that trades at 15:45 on live VIX would need intraday index data we don't have.
+
+## FEDTLT1, long Treasuries around Fed meetings (2026-12-25, near miss) - cause: 7, shown
+
+- Every condition holds except t >= 3 (2.83). With 253 trades and a 1.5% swing per trade, a true edge of 0.27% gives an expected t of about 2.9, so this exam is close to a coin toss for an edge of this size.
+- It isn't fading: t 3.11 since 2015, and +0.51% over the usual window on the real TLT since 2016.
+- What could still make it false: the paper found it on most of these years, and 2019-2023 had been seen here.
+
+Only new meetings can settle it. A paper book is the honest next step, and it's Amit's call.

@@ -43,3 +43,11 @@ Run 51698583264 stopped at the data check: SVXY against minus VIXY had a daily c
 includes 5 and 6 February 2018, when volatility futures jumped after the 16:00 close and SVXY took most of its loss a day later than VIXY's price showed. The check now asks for 0.95
 separately before and after 28 February 2018, leaving those two days out, and prints the five days where the funds disagree most. The strategy still trades through both days
 at their real prices. If the new check fails too, the run stops again. Nothing else changes.
+
+## Result (2026-12-25, run 51698918369, registered in commit a3cb8bf82 before the run): FAILED
+
+116 months: +0.65% a month over T-bills, t 1.83 (3 needed); factor alpha +0.32% a month, t 0.81; shift p 0.09; largest fall 34.3% against SPY's 33.8%. All four conditions fail. By rule 19 it isn't
+a near miss either, because it fell further than SPY.
+
+Reported alongside: 9.0% a year against 15.5% for holding SPY (after tax 6.7% against 13.0%). Trading at the signal's own close, as the paper does, gives 14.3% a year; one day later it gives 9.0%, so
+a third of the paper's result is in a price nobody can both see and trade. The VIXY side earned nothing over T-bills. 90% SPY plus 10% of this book: Sharpe 0.81 against 0.78. February 2018 cost 8.8%.

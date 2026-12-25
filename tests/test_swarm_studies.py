@@ -207,3 +207,19 @@ def test_crypto_verdict():
     assert H.verdict(a, 0.001, good, bad, good, bad, 0.001)[1] == "PASS"
     assert H.verdict(a | {"t": 2.0}, 0.2, good, bad, good, bad, 0.001)[1] == "NEAR-MISS (rule 19)"
     assert H.verdict(a, 0.001, good, bad, bad, good, 0.001)[1] == "FAILED"
+
+
+def test_stack_tax_known_values():
+    from tracks.main.longterm import screen_stack1tax as X
+    ix = pd.DatetimeIndex(["2020-12-30", "2020-12-31", "2021-01-04", "2021-12-31"])
+    r = pd.DataFrame({"lev": 0.0, "stock": [0.10, 0.0, 0.0, 0.0], "bond": 0.0}, index=ix)
+    rf = pd.Series(0.0, ix)
+    all_in, out = np.array([0.0, 1.0, 0.0]), np.zeros(3)
+    kw = {"cost": 0.0, "dividend": 0.0}
+    assert X.taxed(r, rf, {0: all_in}, 0, 3, **kw) == pytest.approx(1.075)                       # one tax at the end
+    assert X.taxed(r, rf, {0: all_in, 1: out}, 0, 3, **kw) == pytest.approx(1.075)               # taxed in 2020, then nothing more
+    r2 = r.assign(stock=[-0.10, 0.0, 0.20, 0.0])
+    got = X.taxed(r2, rf, {0: all_in, 1: out, 2: all_in, 3: out}, 0, 3, **kw)
+    assert got == pytest.approx(1.08 - 0.25 * 0.08)                                              # the 2020 loss is carried: only 0.08 of the 0.18 is taxed
+    half = X.taxed(r, rf, {0: all_in, 1: all_in / 2}, 0, 3, **kw)
+    assert half == pytest.approx(1.10 - 0.25 * 0.10, abs=2e-4)                                   # half sold in 2020, the rest at the end: same total

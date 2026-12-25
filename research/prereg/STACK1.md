@@ -35,3 +35,18 @@ t from 1.5 to 3 with 2, 3 and 4 is a rule 19 near miss. A pass or near miss goes
 ## Reported alongside (decides nothing)
 
 The base without the month-end trade (what the 2x fund itself costs); 1993-2009, 2010 on; by year; if REBAL1's edge were half as big; dollars a year on $5,000.
+
+## Result (2026-12-25, run 51698599571, registered in commit a3cb8bf82 before the run): PASS
+
+| | growth a year | after 25% tax | largest fall |
+|---|---|---|---|
+| Book, 1993-11 to 2025-09 | 13.7% | 10.4% | 49% |
+| Holding US stocks | 10.8% | 9.8% | 55% |
+| Book on SSO / SPY / TLT, 2016-02 to 2025-09 | 18.0% | 13.6% | 31% |
+| Holding SPY | 14.9% | 12.5% | 34% |
+
+Monthly difference +0.22%, t 4.13 (383 months). All four conditions hold. Deflated Sharpe of the difference with 255 trials: 0.89.
+The 2x fund costs about 0.7 points a year by itself (base without the trade 10.1% against 10.8%).
+
+**What it means.** As registered, this is no new evidence: the whole gain is REBAL1's, on REBAL1's months. It says the packaging works if the edge is real. If REBAL1's edge were half as
+big, the book would earn 8.8% after tax against 9.8% for holding, so it needs most of the edge to survive.

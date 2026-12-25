@@ -41,3 +41,20 @@ to 3 with own mean > 0 and the last condition's own mean > 0 is a rule 19 near m
 
 Run 51698567501 stopped at the data check: 9 meetings in 2003. The Fed's page lists "September 15 Meeting" and "September 16 Meeting" separately. The 15th was an extra session with
 no statement of its own; the 16th is the regular meeting. When the page lists meetings on two days in a row, only the later one counts. Nothing else changes.
+
+## Result (2026-12-25, run 51698904506, registered in commit a3cb8bf82 before the run): NEAR-MISS (rule 19)
+
+| | n | own net a trade | excess over that year's usual window | NW t | wins |
+|---|---|---|---|---|---|
+| Primary, 1994-02 to 2025-09 | 253 | +0.29% | +0.27% | 2.83 (3 needed) | 57% |
+| Without 2019-2023 | 214 | +0.26% | +0.22% | 2.15 (2 needed) | 55% |
+| TLT, 2016 to 2025-09 | 77 | +0.48% | +0.51% | 2.74 | 66% |
+
+Placebo p 0.0002; 95% interval +0.07% to +0.48%. Every condition holds except t >= 3. Deflated Sharpe with 253 trials: 0.53.
+
+Reported alongside: 1994-2009 +0.20% excess (t 1.90), 2010-2025 +0.34% (t 2.16), 2015-2025 +0.45% (t 3.11), 2022-2025 +0.58% (t 1.92, 30 trades), so it didn't stop when rates rose.
+The three sessions earn about the same (0.14%, 0.10%, 0.09%, against 0.02% on a usual day). Outside REBAL1's last five sessions of a month: +0.31% (t 2.21, 159 trades).
+Worst trade -3.7%.
+
+**What it means.** It's the only one of today's ideas that adds something REBAL1 doesn't have. Eight trades a year at about 0.3% to 0.5% is $120 to $190 a year on $5,000, and most of these years are inside the
+paper's own sample. A paper book needs Amit's yes.
