@@ -54,3 +54,8 @@ longer helped longs (+0.39% a trade) and hurt shorts (-0.13%), the same split as
 different reason: BOOM1's inputs already hold the range and volume an anomaly score sees (alone it picks 41% movers
 against 37% at random from the same pool). Next time: risk tools are a choice of less loss for less return, not a
 free gain; a fix chosen from these splits (e.g. hold only longs) is a new idea tested forward only.
+
+## 12. A near miss is weak evidence on its own (V9, 2026-12-25)
+5,000 worthless calendar rules took REBAL1's exam: 1 in 500 passed, but 1 in 15 was a near miss, and the luckiest of 242 usually reaches t 2.96. So a near miss earns a paper book only when something else speaks for
+it: the rule was published before, it hasn't faded, and it holds on a fund you can buy. Next time: ask "who is forced to trade?" first, and check that the signal can be traded after it's known. Waiting one
+close removed THRESH1's effect, a third of VRP1's and about half of IBS1's.

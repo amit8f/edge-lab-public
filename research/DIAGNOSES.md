@@ -317,3 +317,43 @@ No fix proposed.
 
 The contest it was scored by ends on 2026-12-31, about halfway to the 60 rounds needed. What we do know: on validation it scored 0.029 against 0.036 for Numerai's own
 free example, after training on a third of the rows and a quarter of the features. No follow-up planned.
+
+## THRESH1, buying stocks when balanced funds are short of them (2026-12-25) - cause: 5, partly shown
+
+- The paper measures the day right after the signal with futures. At the signal's own close we get +0.04 points a held day (t 0.67); one close later -0.05 points (t -0.90). So what little is there goes before we can trade it.
+- It held stocks through long falls: 2008 cost 28 points and 2002 13 points.
+- The paper's own year ranges look better than ours. Whether that's the futures data or the way they scale the signal is a guess; we didn't have their data.
+
+Closed. REBAL1's calendar half stays the only part of this paper that works for us.
+
+## VRP1, selling crash insurance with two funds (2026-12-25) - cause: 5 and 7, shown
+
+- One day's wait takes a third of the return: 14.3% a year at the signal's close, 9.0% a day later. The signal comes from closing prices, so the paper's version can't be traded as written.
+- What is left is mostly stock risk: beta 0.27, alpha t 0.81, and a fall as deep as SPY's.
+- The panic side (VIXY, 3% of days) made nothing. The selling side alone had a Sharpe of 0.64 and a 17% fall, better than the whole. That is picked from this result, so it's a hint, not a finding.
+
+No fix proposed. A version that trades at 15:45 on live VIX would need intraday index data we don't have.
+
+## FEDTLT1, long Treasuries around Fed meetings (2026-12-25, near miss) - cause: 7, shown
+
+- Every condition holds except t >= 3 (2.83). With 253 trades and a 1.5% swing per trade, a true edge of 0.27% gives an expected t of about 2.9, so this exam is close to a coin toss for an edge of this size.
+- It isn't fading: t 3.11 since 2015, and +0.51% over the usual window on the real TLT since 2016.
+- What could still make it false: the paper found it on most of these years, and 2019-2023 had been seen here.
+
+Only new meetings can settle it. A paper book is the honest next step, and it's Amit's call.
+
+## IBS1, buying index funds that close near their low (2026-12-25) - cause: 5 and 6, shown
+
+- The effect points the right way but it's small: t 2.19 with the final close in the signal, 1.67 before costs with the 15:45 price, 1.07 after costs. So about half is lost to not knowing the close, and half of the rest to costs.
+- Most of the money came in 2017, 2020 and 2025; 2018 and 2023 lost about 3%.
+- Three Asian funds (Korea, India, Japan) had t 2.2 to 2.5 each. They trade in New York while their home market sleeps, which would be a reason, but they are the best 3 of 15 and were picked after looking.
+
+No fix proposed.
+
+## CRYHIGH1, large coins near a 20-day high (2026-12-25, near miss) - cause: 6 and 7, shown
+
+- Alpha t 2.31 over five years, but 0.74 since 2022. The money was made in 2020 and 2021 (+61% in half a year, then +238%).
+- It avoids falls better than the 28-day trend rule (52% against 70%), mainly because it holds only 30% on average.
+- Cost matters: alpha t is 2.76 with no cost, 2.31 at Alpaca's fee and 1.32 at Kraken's lowest tier.
+
+No fix proposed, no book: it moves with CRY-WIDE (0.82), which is already on paper.

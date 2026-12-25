@@ -53,7 +53,7 @@ AI = [("AI-B", "K2", "state-ai", "ai/books.json", "B"), ("COMBO-B", "K6", "state
       ("WIDE-C", "K4", "state-wide", "wide/books.json", "C"),
       ("WIDE-C-groq", "K7", "state-wide", "wide/books.json", "C-groq")]
 LIVE_IDEAS = {"P2-OWN", "NXE-EXL", "JUMP1", "NX3", "NX1", "P1", "P2", "P4", "M3", "M4", "M6", "M8", "M10", "P3", "R1", "I1F", "A1F", "META3",
-              "SYS1", "SYS2", "SYS2B", "K3", "L1", "NXM", "NXR", "NX3-HI", "NX3-AGENT", "MERGE1", "NX2", "SP1", "CHR-P", "DAY1", "BOOM-SHORT", "BOOM-ALL", "BOOM1", "CRY-TREND", "CRY-TREND-VT", "REBAL1", "SLOWMIX1", "QQQDAY1", "CRY-BIG", "CRY-MEME", "CRY-NEWMEME", "CRY-DAY-FWD", "CRY-WIDE", "CRY-MOM", "PICK2-BAD",
+              "SYS1", "SYS2", "SYS2B", "K3", "L1", "NXM", "NXR", "NX3-HI", "NX3-AGENT", "MERGE1", "NX2", "SP1", "CHR-P", "DAY1", "BOOM-SHORT", "BOOM-ALL", "BOOM1", "CRY-TREND", "CRY-TREND-VT", "REBAL1", "SLOWMIX1", "QQQDAY1", "FEDTLT1", "STACK1", "CRY-BIG", "CRY-MEME", "CRY-NEWMEME", "CRY-DAY-FWD", "CRY-WIDE", "CRY-MOM", "PICK2-BAD",
               "K4", "K5", "K6", "K7", "K8", "CR1", "SM1", "FLIP1", "SURV1-LONG", "COST1", "NXM-VOTE", "ENS-HI", "LONG-ENS5",
               "AUTO1", "AUTO2", "AUTO3", "AUTO4", "AUTO5", "NX3-FRESH", "CAP1", "WIRE1", "INSTANT", "BOOM-ALL-I"}
 
@@ -819,6 +819,51 @@ def qqqday_book(st):
         note += f" Just holding QQQ: {100 * s['hold']:+.2f}%, T-bills {100 * s['tbills']:+.2f}%."
     return [_book("QQQDAY1", "QQQDAY1", s["verdict_at"], s["sessions"], 0, realized=s["value"] - s["start_usd"], unreal=0.0,
                   size=s["start_usd"], unit="sessions", first_day=s["first_day"], note=note)]
+
+
+def fedtlt_book(st):
+    """FEDTLT1 $5,000 ledger book (research/prereg/FEDTLT1.md, Amendment 2): long US government bonds for the three sessions
+    around each Fed meeting; judged once at 48 trades."""
+    s = _json(st / "state-rebal1" / "fedtlt" / "summary.json")
+    if not s:
+        return []
+    p = s.get("next")
+    if s["stopped"]:
+        note = "Stopped: more than $1,000 below its peak."
+    elif not p:
+        note = "No later Fed meeting is listed yet."
+    elif p["status"] == "waiting":
+        note = f"Waiting for the Fed meeting that ends {p['meeting']}."
+    elif p["status"] == "missed":
+        note = f"Missed the Fed meeting that ends {p['meeting']}: it wasn't logged in time."
+    else:
+        note = f"{'Holding' if s['open'] else 'Buys'} TLT (long US government bonds), close of {p['buy']} to close of {p['sell']}, around the Fed meeting."
+    if s["closed"]:
+        note += f" Average trade {100 * s['mean_net']:+.2f}% vs {100 * s['mean_control']:+.2f}% for any three days of the same fund."
+    return [_book("FEDTLT1", "FEDTLT1", s["verdict_at"], s["closed"], s["open"], realized=s["realized"], unreal=s["unrealized"],
+                  size=5000.0, first_day="2027-01-25", note=note)]
+
+
+def stack1_book(st):
+    """STACK1 $5,000 ledger book (research/prereg/STACK1.md, Amendment 1): the S&P 500 through a 2x fund plus REBAL1's
+    month-end pick, against just holding SPY; judged once at 48 months."""
+    s = _json(st / "state-rebal1" / "stack1" / "summary.json")
+    if not s:
+        return []
+    names, p = {"SPY": "US stocks", "TLT": "long US bonds"}, s.get("pick")
+    if s["stopped"]:
+        note = "Stopped: more than 15% behind just holding the S&P 500."
+    elif "as_of" not in s:
+        note = f"Starts at the close of {s['start']}: half in a fund that moves twice the S&P 500, half in T-bills."
+    else:
+        note = "Half in a fund that moves twice the S&P 500, half in T-bills."
+        if p and p["status"] == "picked":
+            note += f" {p['month']}'s month-end pick for the T-bill half: {names[p['asset']]}."
+        note += (f" Just holding the S&P 500: {100 * (s['hold_value'] / s['start_usd'] - 1):+.2f}%. "
+                 f"Worst fall {100 * s['largest_fall']:.1f}% against {100 * s['hold_largest_fall']:.1f}%.")
+    return [_book("STACK1", "STACK1", s["verdict_at"], s["months"], int("as_of" in s and not s["stopped"]),
+                  realized=s["settled_value"] - s["start_usd"], unreal=s["value"] - s["settled_value"], size=s["start_usd"],
+                  unit="months", first_day=s["start"], note=note)]
 
 
 def crybasket_books(st):
@@ -1907,7 +1952,7 @@ def lab_tab(st):
 def build(states, out, repo_root=".", repo=None, token=None):
     st = Path(states)
     b1days = _safe(boom1_days, st)
-    books = (nx3_books(st) + _safe(fresh_books, st) + _safe(jump_books, st) + _safe(x5_books, st) + _safe(nxe_exl_book, st) + _safe(wire1_books, st) + paper_books(st) + nx1_book(st) + _safe(chrp_book, st) + _safe(day1_book, st) + _safe(boomshort_book, st) + _safe(boomall_books, st) + _safe(crytrend_book, st) + _safe(crytrendvt_book, st) + _safe(rebal1_book, st) + _safe(slowmix_book, st) + _safe(qqqday_book, st) + _safe(crybasket_books, st) + _safe(newmeme_book, st) + _safe(pick2bad_book, st) + _safe(crydayfwd_book, st) + _safe(cryslow_books, st) + _safe(boom1_book, st, None, b1days) + watch_books(st) + log_books(st) + _safe(fwd_books, st)
+    books = (nx3_books(st) + _safe(fresh_books, st) + _safe(jump_books, st) + _safe(x5_books, st) + _safe(nxe_exl_book, st) + _safe(wire1_books, st) + paper_books(st) + nx1_book(st) + _safe(chrp_book, st) + _safe(day1_book, st) + _safe(boomshort_book, st) + _safe(boomall_books, st) + _safe(crytrend_book, st) + _safe(crytrendvt_book, st) + _safe(rebal1_book, st) + _safe(slowmix_book, st) + _safe(qqqday_book, st) + _safe(fedtlt_book, st) + _safe(stack1_book, st) + _safe(crybasket_books, st) + _safe(newmeme_book, st) + _safe(pick2bad_book, st) + _safe(crydayfwd_book, st) + _safe(cryslow_books, st) + _safe(boom1_book, st, None, b1days) + watch_books(st) + log_books(st) + _safe(fwd_books, st)
              + ai_books(st))
     for b in books:
         if b["name"] in SIM_FILES:

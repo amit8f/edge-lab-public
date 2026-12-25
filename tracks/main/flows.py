@@ -1,4 +1,4 @@
-"""Shared by REBAL2 and AUCTION1: short holds on dates when big investors have to trade. Same statistics as REBAL1.
+"""Shared by REBAL2, AUCTION1 and FEDTLT1: short holds on dates when big investors have to trade. Same statistics as REBAL1.
 
 An event is one row with `b` (position of the buying close), `assets` (a tuple, held in equal parts) and `year`.
 """
@@ -10,16 +10,16 @@ from tracks.main.longterm.stats import nw_tstat
 HOLD, LAGS, N_PLACEBO, N_BOOT = 5, 3, 10_000, 10_000
 
 
-def windows(r, cost):
-    """Net return of buying each asset at each day's close and selling HOLD sessions later (NaN past the end)."""
+def windows(r, cost, hold=HOLD):
+    """Net return of buying each asset at each day's close and selling `hold` sessions later (NaN past the end)."""
     cum = np.log1p(r).cumsum()
-    return np.expm1(cum.shift(-HOLD) - cum) - cost
+    return np.expm1(cum.shift(-hold) - cum) - cost
 
 
-def measure(r, ev, cost, rng=None):
+def measure(r, ev, cost, rng=None, hold=HOLD):
     """Per-event net and excess over the same assets' average window that year; with rng also the placebo p-value.
     A placebo event holds the same assets over one random window that starts on a non-event day of the same year."""
-    w, year = windows(r, cost), r.index.year
+    w, year = windows(r, cost, hold), r.index.year
     is_buy = np.zeros(len(r), bool)
     is_buy[ev["b"].to_numpy()] = True
     avg = w.groupby(year).mean()

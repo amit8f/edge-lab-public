@@ -2,7 +2,7 @@
 # Runs after each close: logs the month's pick after the signal day and the result after the month's last close. A run
 # GitHub skips is caught up by the next one. State lives on the orphan branch `state-rebal1`.
 # Also runs SLOWMIX1's paper book (tracks/main/slowmix_live.py, research/prereg/SLOWMIX1.md Amendment 1) and QQQDAY1's
-# (tracks/main/qqqday_live.py) on the same state.
+# (tracks/main/qqqday_live.py), FEDTLT1's (tracks/main/fedtlt_live.py) and STACK1's (tracks/main/stack1_live.py) on the same state.
 name: rebal1-live
 
 on:
@@ -72,6 +72,22 @@ jobs:
           ALPACA_API_KEY_ID: ${{ secrets.ALPACA_API_KEY_ID }}
           ALPACA_API_SECRET_KEY: ${{ secrets.ALPACA_API_SECRET_KEY }}
         run: PYTHONPATH=. .venv/bin/python -m tracks.main.qqqday_live --state state
+
+      - name: Log the trade around the next Fed meeting (FEDTLT1)
+        if: always() && steps.restore.outcome == 'success'
+        env:
+          PYTHONUNBUFFERED: "1"
+          ALPACA_API_KEY_ID: ${{ secrets.ALPACA_API_KEY_ID }}
+          ALPACA_API_SECRET_KEY: ${{ secrets.ALPACA_API_SECRET_KEY }}
+        run: PYTHONPATH=. .venv/bin/python -m tracks.main.fedtlt_live --state state
+
+      - name: Log the stacked month-end book (STACK1)
+        if: always() && steps.restore.outcome == 'success'
+        env:
+          PYTHONUNBUFFERED: "1"
+          ALPACA_API_KEY_ID: ${{ secrets.ALPACA_API_KEY_ID }}
+          ALPACA_API_SECRET_KEY: ${{ secrets.ALPACA_API_SECRET_KEY }}
+        run: PYTHONPATH=. .venv/bin/python -m tracks.main.stack1_live --state state
 
       - name: Save the state
         if: always()
