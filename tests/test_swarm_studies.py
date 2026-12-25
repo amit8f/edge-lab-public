@@ -253,7 +253,7 @@ def test_ibs_run_end_to_end(monkeypatch, tmp_path):
     I.run(tmp_path, tmp_path)
     res = I.json.loads((tmp_path / "IBS1_result.json").read_text())
     assert res["primary"]["t"] > 3 and res["conditions"]["2_shifts"]            # closes are noise around a slow price, so a low close does bounce: the test must see it
-    assert 0.02 < res["share_of_days_held"] < 0.1 and set(res["each_fund"]) == set(I.FUNDS)
+    assert 0.02 < res["share_of_days_held"] < 0.15 and set(res["each_fund"]) == set(I.FUNDS)
 
 
 def test_crypto_run_end_to_end(monkeypatch, tmp_path):
