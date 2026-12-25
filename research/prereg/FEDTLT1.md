@@ -58,3 +58,6 @@ Worst trade -3.7%.
 
 **What it means.** It's the only one of today's ideas that adds something REBAL1 doesn't have. Eight trades a year at about 0.3% to 0.5% is $120 to $190 a year on $5,000, and most of these years are inside the
 paper's own sample. A paper book needs Amit's yes.
+
+**Note from V9 (2026-12-25):** the luckiest of 242 worthless calendar rules typically reaches t 2.96. So 2.83 doesn't stand out by itself; what speaks for FEDTLT1 is that the rule was published beforehand, it didn't fade, and it holds on
+the real fund.

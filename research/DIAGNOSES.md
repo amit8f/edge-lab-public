@@ -349,3 +349,11 @@ Only new meetings can settle it. A paper book is the honest next step, and it's 
 - Three Asian funds (Korea, India, Japan) had t 2.2 to 2.5 each. They trade in New York while their home market sleeps, which would be a reason, but they are the best 3 of 15 and were picked after looking.
 
 No fix proposed.
+
+## CRYHIGH1, large coins near a 20-day high (2026-12-25, near miss) - cause: 6 and 7, shown
+
+- Alpha t 2.31 over five years, but 0.74 since 2022. The money was made in 2020 and 2021 (+61% in half a year, then +238%).
+- It avoids falls better than the 28-day trend rule (52% against 70%), mainly because it holds only 30% on average.
+- Cost matters: alpha t is 2.76 with no cost, 2.31 at Alpaca's fee and 1.32 at Kraken's lowest tier.
+
+No fix proposed, no book: it moves with CRY-WIDE (0.82), which is already on paper.

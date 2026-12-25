@@ -36,3 +36,20 @@ Alpha t from 1.5 to 3 with 3 and 4 is a rule 19 near miss. A pass or near miss g
 
 CRY-WIDE's 28-day rule on the same 20 coins and costs, and the correlation between the two; cost 0.10% and 0.80% a side (a cheap exchange, and Kraken's lowest tier); by year;
 round trips a year; the deflated Sharpe, 257 trials.
+
+## Result (2026-12-25, run 51699332767, registered in commit a3cb8bf82): NEAR-MISS (rule 19)
+
+(The first run, 51698629752, stopped on a dropped download before any number. Only a retry was added.)
+
+| July 2020 to September 2025, after 0.25% a side | growth a year | Sharpe | largest fall | since 2022, growth a year |
+|---|---|---|---|---|
+| This rule | 42% | 1.16 | 52% | 4% |
+| Holding the 20 coins | 15% | 0.61 | 92% | -28% |
+| CRY-WIDE's 28-day trend on the same coins | 27% | 0.73 | 70% | -10% |
+| Bitcoin | 62% | 1.11 | 77% | 27% |
+
+Alpha +0.07% a day, t 2.31 (3 needed); shift p 0.016 (0.01 needed). It beats holding the 20 coins on Sharpe and largest fall over both periods, and its mean is above zero since 2022. Alpha since 2022: t 0.74.
+At Kraken's lowest tier (0.80% a side) alpha t is 1.32. On average 30% of the money was invested. 160 coins were in the universe at some point; 97% of days had all 20.
+
+**What it means.** Most of the profit is 2020 and 2021. Since 2022 it earned about what T-bills paid, with a 50% fall on the way, while Bitcoin made 27% a year. It moves with CRY-WIDE (0.82), which already has a
+paper book, so a second book would be the same bet. No book recommended.
