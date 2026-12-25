@@ -37,3 +37,12 @@ t from 1.5 to 3 with 3 holding is a rule 19 near miss. A pass or near miss goes 
 
 The same before costs; with the final close in the signal instead of 15:45 (what the books test); bought at the next open; QQQ and IWM against the 13 country funds; each fund;
 2020 on; trades a year; dollars a year on $5,000; the deflated Sharpe, 256 trials.
+
+## Result (2026-12-25, run 51699888660, registered in commit a3cb8bf82): FAILED
+
+(The first run, 51698614691, passed the cost check and then crashed in a reporting line before showing any return. Only that line was fixed.)
+
+Costs passed: 0.039% a round trip on average (QQQ 0.015%, Hong Kong 0.056%). Value added +1.5% a year over holding the same average weights, t 1.07 (3 needed); shift p 0.023; factor alpha t 0.46.
+After costs the book earned 2.4% a year over T-bills, $118 on $5,000, with money at work 9% of the time.
+
+Reported alongside: before costs t 1.67; with the final close in the signal, as the books test it, t 2.19; since 2020 t 1.27; QQQ and IWM t 1.49, the 13 country funds t 0.92. Costs are included except in the first.

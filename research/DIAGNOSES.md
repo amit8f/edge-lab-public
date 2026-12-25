@@ -341,3 +341,11 @@ No fix proposed. A version that trades at 15:45 on live VIX would need intraday 
 - What could still make it false: the paper found it on most of these years, and 2019-2023 had been seen here.
 
 Only new meetings can settle it. A paper book is the honest next step, and it's Amit's call.
+
+## IBS1, buying index funds that close near their low (2026-12-25) - cause: 5 and 6, shown
+
+- The effect points the right way but it's small: t 2.19 with the final close in the signal, 1.67 before costs with the 15:45 price, 1.07 after costs. So about half is lost to not knowing the close, and half of the rest to costs.
+- Most of the money came in 2017, 2020 and 2025; 2018 and 2023 lost about 3%.
+- Three Asian funds (Korea, India, Japan) had t 2.2 to 2.5 each. They trade in New York while their home market sleeps, which would be a reason, but they are the best 3 of 15 and were picked after looking.
+
+No fix proposed.
