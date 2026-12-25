@@ -4,11 +4,13 @@ Usage: python -m tracks.crypto.slow.screen_cryhigh1 [--cache cache/m4] [--out re
 """
 import argparse
 import json
+import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import requests
 
 from core import stats
 from tracks.crypto import cdata as C
@@ -58,10 +60,15 @@ def load(cache):
     syms = C.list_symbols()
 
     def get(s):
-        try:
-            C.download("futures/um", s, "1d", C.FIRST, folder / f"{s}.parquet")
-        except RuntimeError:
-            pass                                    # listed after the study period
+        for wait in (5, 20, 60, None):
+            try:
+                return C.download("futures/um", s, "1d", C.FIRST, folder / f"{s}.parquet")
+            except RuntimeError:
+                return                              # listed after the study period
+            except requests.RequestException:       # a dropped connection
+                if wait is None:
+                    raise
+                time.sleep(wait)
     with ThreadPoolExecutor(4) as ex:
         list(ex.map(get, syms))
     bars = {f.stem: pd.read_parquet(f) for f in sorted(folder.glob("*.parquet"))}
