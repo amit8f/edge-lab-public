@@ -131,7 +131,7 @@ def run(cache, out):
         p = T.shift_p(w, over, np.random.default_rng(SEED))
         c, v = verdict(T.mean_t(add, LAGS), p, own, alpha)
         line = lambda ww, xx=x, cc=cost: {"added": T.mean_t(book(ww, xx, cc, rf)[0], LAGS), "over_tbills_a_year": float(book(ww, xx, cc, rf)[1].mean() * 252)}
-        only = lambda names: line(w.where(w.columns.isin(names), 0.0))
+        only = lambda names: line(w * w.columns.isin(names))
         hi, lo = (pd.DataFrame({s: daily[s][k] for s in FUNDS}).reindex(days) for k in "hl")
         final = ((close - lo) / (hi - lo)).where(hi > lo)
         final.loc[~days.isin(full)] = np.nan

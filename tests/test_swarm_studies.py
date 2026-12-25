@@ -223,3 +223,47 @@ def test_stack_tax_known_values():
     assert got == pytest.approx(1.08 - 0.25 * 0.08)                                              # the 2020 loss is carried: only 0.08 of the 0.18 is taxed
     half = X.taxed(r, rf, {0: all_in, 1: all_in / 2}, 0, 3, **kw)
     assert half == pytest.approx(1.10 - 0.25 * 0.10, abs=2e-4)                                   # half sold in 2020, the rest at the end: same total
+
+
+def fake_french(rng):
+    days, months = pd.bdate_range("2015-01-01", "2025-09-30"), pd.period_range("2015-01", "2025-09", freq="M")
+
+    def get(name):
+        daily = name.endswith("_daily")
+        ix = days.date if daily else months
+        cols = ["Mom"] if name == I.stats.UMD else ["Mkt-RF", "SMB", "HML", "RMW", "CMA"]
+        d = pd.DataFrame(rng.normal(0, 0.01, (len(ix), len(cols))), index=ix, columns=cols)
+        return (d if name == I.stats.UMD else d.assign(RF=0.0001)), "x"
+    return get
+
+
+def test_ibs_run_end_to_end(monkeypatch, tmp_path):
+    rng = np.random.default_rng(0)
+    days = pd.bdate_range("2018-01-01", "2020-12-31")
+    monkeypatch.setattr(I, "LAST", days[-1])
+    monkeypatch.setattr(I, "alpaca_headers", dict)
+    monkeypatch.setattr(I.alpaca, "trading_calendar", lambda a, b: pd.DataFrame({"date": days, "open": "09:30", "close": "16:00"}))
+    monkeypatch.setattr(I, "spreads", lambda full, h: (pd.Series(0.0002, index=I.FUNDS), pd.Series(60, index=I.FUNDS)))
+    monkeypatch.setattr(I, "fetch_daily_bars", lambda *a: None)
+    px = {s: pd.DataFrame({"o": (p := 50 * np.exp(rng.normal(0, 0.01, len(days)).cumsum())), "h": p * 1.01, "l": p * 0.99, "c": p * rng.uniform(0.99, 1.01, len(days))}, index=days) for s in I.FUNDS}
+    monkeypatch.setattr(I, "to_frames", lambda raw: px)
+    monkeypatch.setattr(I, "fetch15", lambda s, y, c, h: pd.DataFrame({"t": ["x"]}))
+    monkeypatch.setattr(I, "day_points", lambda b, it=iter(I.FUNDS): (lambda d: pd.DataFrame({"high": d["h"], "low": d["l"], "price": d["c"]}))(px[next(it)]))
+    monkeypatch.setattr(I.stats, "fetch_french", fake_french(rng))
+    I.run(tmp_path, tmp_path)
+    res = I.json.loads((tmp_path / "IBS1_result.json").read_text())
+    assert res["primary"]["t"] > 3 and res["conditions"]["2_shifts"]            # closes are noise around a slow price, so a low close does bounce: the test must see it
+    assert 0.02 < res["share_of_days_held"] < 0.1 and set(res["each_fund"]) == set(I.FUNDS)
+
+
+def test_crypto_run_end_to_end(monkeypatch, tmp_path):
+    rng = np.random.default_rng(0)
+    days = pd.date_range("2020-01-01", "2025-09-30")
+    coins = ["BTCUSDT", *[f"C{i}USDT" for i in range(21)]]
+    o = pd.DataFrame(np.exp(rng.normal(0, 0.03, (len(days), 22)).cumsum(axis=0)), index=days, columns=coins)
+    uni = {str(m): coins[:20] for m in pd.period_range("2020-02", "2025-09", freq="M")}
+    monkeypatch.setattr(H, "load", lambda cache: (uni, o, o.shift(-1).ffill(), 22))
+    monkeypatch.setattr(H, "BTC_YEARS", {y: float(o["BTCUSDT"].asof(pd.Timestamp(f"{y + 1}-01-01")) / o["BTCUSDT"].asof(pd.Timestamp(f"{y}-01-01")) - 1) for y in H.BTC_YEARS})
+    H.run(tmp_path, tmp_path)
+    res = H.json.loads((tmp_path / "CRYHIGH1_result.json").read_text())
+    assert res["verdict"] == "FAILED" and res["data_check"]["share_of_days_with_20"] == 1 and 0.2 < res["average_invested"] < 0.8
