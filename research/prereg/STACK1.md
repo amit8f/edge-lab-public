@@ -57,3 +57,21 @@ big, the book would earn 8.8% after tax against 9.8% for holding, so it needs mo
 **After tax on gains actually taken (POST-HOC, run 51699474543, `STACK1_tax_posthoc.json`).** The registered test taxes the book on all of each year's gain, which is too harsh, because half of it sits in a fund that
 is mostly just held. Taxing only realised gains, dividends and interest, 1993-2025: book 10.8% a year, holding 9.5%. If REBAL1 keeps 80% of its edge, 10.2%; 66%, 9.7%; 50%, 9.2%; none, 7.5%.
 So the book needs about 60% of REBAL1's historical edge to beat holding, and our own rough shrinkage says to expect 39% to 66%. That is close to a coin toss, with a somewhat smaller largest fall.
+
+## Amendment 1 (2026-12-25, before any forward number): the paper book
+
+Amit approved it on 2026-12-25 (card "Start two new paper books in January?", "Both"). Ledger only: no orders. `tracks/main/stack1_live.py`, run after each close by `rebal1-live.yml`, state in
+`stack1/` on `state-rebal1`.
+
+- The rule above, unchanged, on SSO, SPY and TLT (Alpaca SIP, adjustment=all), idle money in BIL's total return, 0.02% of every dollar traded, valued with the history study's own code. $5,000
+  start, compounded.
+- It starts at the close of January 4 2027, the year's first session: half SSO, half T-bills. The start day (`stack_start`) is logged before that close; if the first run comes later, the
+  book starts at the next close still ahead. Compared with $5,000 held in SPY from the same close.
+- The month's pick (`stack_pick`) is REBAL1's rule on SPY and TLT, logged after its signal day. If it's logged after 4pm ET on the buy day, or a close is missing, that month is marked missed
+  and the half stays in T-bills. A month whose buy day isn't after the start is skipped the same way.
+- **Verdict, read once after 48 month ends (the end of 2030), like REBAL1's:** passes if the mean of the book's monthly return minus SPY's has a Newey-West t >= 2.0 (3 lags), growth after 25%
+  tax is above SPY's by the study's own `after_tax`, and the largest fall is at most 5 points deeper than SPY's. The same after-tax comparison on gains actually taken is reported next to
+  it. History's rates give an expected t of about 1.5 to 2.4. Each December the running numbers are reported and decide nothing.
+- Stops early if a month ends with the book worth less than 85% of the SPY holding. In the history's yearly numbers it was never more than 8% behind its best lead.
+- It trades the same month-end pick as REBAL1 and SLOWMIX1. The three count as one bet.
+- Rule 9 is unchanged. Before any real money Amit also has to say whether a fund that borrows inside itself fits "no margin".

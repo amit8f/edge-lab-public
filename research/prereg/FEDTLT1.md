@@ -61,3 +61,21 @@ paper's own sample. A paper book needs Amit's yes.
 
 **Note from V9 (2026-12-25):** the luckiest of 242 worthless calendar rules typically reaches t 2.96. So 2.83 doesn't stand out by itself; what speaks for FEDTLT1 is that the rule was published beforehand, it didn't fade, and it holds on
 the real fund.
+
+## Amendment 2 (2026-12-25, before any forward trade): the paper book
+
+Amit approved it on 2026-12-25 (card "Start two new paper books in January?", "Both"). Ledger only: no orders. `tracks/main/fedtlt_live.py`, run after each close by `rebal1-live.yml`,
+state in `fedtlt/` on `state-rebal1`.
+
+- The rule above, unchanged, on TLT (Alpaca SIP, adjustment=all): $5,000 a trade, not compounded, 0.04% round trip, bought and sold at the official daily closes. First trade: the
+  January 26-27 2027 meeting, bought at the close of Monday January 25 and sold at the close of Thursday January 28.
+- Meetings: `tracks/main/fed_meetings.txt`, the last day of each one on the Fed's calendar page (read 2026-12-25: all of 2027 and January 2028). The Fed calls each date tentative until the
+  meeting before it, so a moved date is corrected in that file before the trade is logged. The job fails, which sends an alert, once the last listed meeting is less than 60 days away.
+- Each trade's days (`fed_plan`) are logged from three sessions before the buy. A plan logged after 4pm ET on its buy day is marked missed and never traded. A missing close also
+  marks it missed. Emergency meetings are never traded.
+- Control, logged with each result (`fed_settle`): the mean net of all 3-session windows of TLT over the 252 sessions up to the buy close. (The history test's same-year mean needs the
+  year's future.)
+- **Verdict, read once at 48 trades (about the end of 2032):** passes if the mean of net minus control has a Newey-West t >= 2.0 (3 lags) and own mean net > 0. History's rates give an expected
+  t of about 1.2 (all years) to 2.2 (TLT since 2016), so a real effect could well fail. Each December the running numbers are reported and decide nothing.
+- Stops early only if the book is more than $1,000 (20%) below its peak; the history's worst fall, trades added up, was 17%.
+- Rule 9 is unchanged: no real money without Amit's written sign-off in PROTOCOL.md.
