@@ -50,3 +50,10 @@ The 2x fund costs about 0.7 points a year by itself (base without the trade 10.1
 
 **What it means.** As registered, this is no new evidence: the whole gain is REBAL1's, on REBAL1's months. It says the packaging works if the edge is real. If REBAL1's edge were half as
 big, the book would earn 8.8% after tax against 9.8% for holding, so it needs most of the edge to survive.
+
+**Correction (2026-12-25, from the blind rebuild V8):** the real-fund lines above start in January 2016, not February as registered. From February: book 18.7% a year (14.1% after tax), SPY 15.4%
+(13.0% after tax), monthly difference t 3.70. The condition holds either way.
+
+**After tax on gains actually taken (POST-HOC, run 51699474543, `STACK1_tax_posthoc.json`).** The registered test taxes the book on all of each year's gain, which is too harsh, because half of it sits in a fund that
+is mostly just held. Taxing only realised gains, dividends and interest, 1993-2025: book 10.8% a year, holding 9.5%. If REBAL1 keeps 80% of its edge, 10.2%; 66%, 9.7%; 50%, 9.2%; none, 7.5%.
+So the book needs about 60% of REBAL1's historical edge to beat holding, and our own rough shrinkage says to expect 39% to 66%. That is close to a coin toss, with a somewhat smaller largest fall.
