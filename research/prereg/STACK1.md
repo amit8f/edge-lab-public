@@ -1,0 +1,37 @@
+# STACK1: stay in the S&P 500 and run the month-end trade on top (main track)
+
+Registered 2026-12-25, before any STACK1 number was computed. Source: the 2026-12-24 research search Amit asked for. His bar for any book is "beat holding the S&P 500
+after 25% Israeli tax", and SLOWMIX1 missed it because it was often out of stocks. Count 239 -> 240 (255 with phase 1).
+
+**Seen before.** REBAL1's result on these same months (+0.63% a trade). So the only new question is whether that edge survives being packaged this way. A pass is a better
+package, never new proof of the edge, and only the paper record can confirm it (rule 23).
+
+## Mechanism (PROTOCOL rule 10)
+
+SSO moves twice the S&P 500 each day, so half the money in SSO gives about full stock exposure and the other half is free for REBAL1's pick. **Counterparty:** REBAL1's, the
+balanced funds that must rebalance near month end. **Cost:** SSO's 0.89% fee and the borrowing inside the fund. **Decay:** as REBAL1.
+
+## Data
+
+REBAL1's: Ken French's US market and T-bills, the 20-year bond from FRED's DGS20, November 1993 to September 2025. The 2x fund before SSO is
+2 x the stock return minus T-bills, minus 1.19% a year (0.89% fee and 0.30% borrowing margin). Real funds SPY, SSO and TLT from Alpaca, 2016 on.
+Data check, the run stops if it fails: REBAL1's checks, and the made-up 2x of SPY against SSO, daily correlation >= 0.99 and yearly growth within 0.75 points.
+
+## Rule
+
+- Base: 50% 2x fund, 50% T-bills. At the close of day N - 5: 50% 2x fund, 50% REBAL1's pick (US stocks or the bond). At the close of day N: back to base. Both times the 2x
+  fund is reset to 50%. Cost 0.02% of every dollar traded. So for five sessions a month the book can hold 150% stocks.
+
+## Primary test (one run). All must hold:
+
+1. monthly book return minus holding US stocks: mean > 0, Newey-West t >= 3.0 (6 lags);
+2. growth after 25% tax above holding's (book taxed on every year's gain, holding taxed once at the end);
+3. largest fall at most 5 points deeper than holding's;
+4. on the real funds, 2016-02 to 2025-09, growth after costs above SPY's.
+
+t from 1.5 to 3 with 2, 3 and 4 is a rule 19 near miss. A pass or near miss goes to Amit as a proposal. He also has to say whether a fund that borrows inside itself fits
+"no margin". Prediction: 25%.
+
+## Reported alongside (decides nothing)
+
+The base without the month-end trade (what the 2x fund itself costs); 1993-2009, 2010 on; by year; if REBAL1's edge were half as big; dollars a year on $5,000.
