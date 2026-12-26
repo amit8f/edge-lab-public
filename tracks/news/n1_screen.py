@@ -45,7 +45,8 @@ MODELS_FILE = Path("research/results/N1/models.json")
 IDEAS = {
     "n1": {"name": "N1", "models": MODELS_FILE, "prefix": "labels_", "sample": None, "seed": SEED, "max_req": {}},
     "n1b": {"name": "N1B", "models": Path("research/results/N1B/models.json"), "prefix": "labels_n1b_",
-            "sample": 15_000, "seed": 20261107, "max_req": {"gemini": 20}},
+            "sample": 15_000, "seed": 20261107, "max_req": {"gemini": 20},
+            "keys": Path("research/results/N1B/sample_keys.json")},       # N1B Amendment 2: the frozen sample
 }
 GAPS = {"gemini": 6.5, "groq": 2.5}                   # seconds between requests (free-tier per-minute limits)
 
@@ -212,7 +213,12 @@ def items_in_universe(cache, models, cfg=IDEAS["n1"]):
     ok = set(zip(uni["date"], uni["symbol"]))
     inu = rows[[(p, s) in ok for p, s in zip(rows["prev"], rows["symbol"])]].reset_index(drop=True)
     funnel = {"single_symbol_headlines_in_window": int(len(rows)), "in_universe": int(len(inu))}
-    if cfg["sample"] and len(inu) > cfg["sample"]:
+    kf = cfg.get("keys")
+    if kf and kf.exists():
+        keys = set(json.loads(kf.read_text()))
+        inu = rows[rows["key"].isin(keys)].reset_index(drop=True)
+        funnel.update(sampled=int(len(inu)), frozen_keys=len(keys))
+    elif cfg["sample"] and len(inu) > cfg["sample"]:
         inu = inu.sample(cfg["sample"], random_state=cfg["seed"]).sort_index().reset_index(drop=True)
         funnel["sampled"] = int(len(inu))
     return inu, funnel
@@ -221,6 +227,8 @@ def items_in_universe(cache, models, cfg=IDEAS["n1"]):
 def stage_labels(cache, out, models, budget_min, cfg=IDEAS["n1"]):
     inu, funnel = items_in_universe(cache, models, cfg)
     print(f"funnel: {funnel}")
+    if cfg.get("keys") and not cfg["keys"].exists():
+        cfg["keys"].write_text(json.dumps(sorted(inu["key"]), indent=0))
     deadline = time.monotonic() + budget_min * 60
     items = list(zip(inu["key"], inu["symbol"], inu["headline"]))
     pre = cfg["prefix"]
