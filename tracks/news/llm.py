@@ -69,10 +69,10 @@ def _post(url, headers, body, provider):
     raise RuntimeError(f"{provider}: no answer after retries")
 
 
-def gemini(model, text):
+def gemini(model, text, system=SYSTEM):
     key = os.environ["GEMINI_API_KEY"].strip()
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-    body = {"systemInstruction": {"parts": [{"text": SYSTEM}]},
+    body = {"systemInstruction": {"parts": [{"text": system}]},
             "contents": [{"role": "user", "parts": [{"text": text}]}],
             "generationConfig": {"temperature": 0, "thinkingConfig": {"thinkingBudget": 0}}}
     j = _post(url, {"x-goog-api-key": key}, body, "gemini")
@@ -80,10 +80,10 @@ def gemini(model, text):
     return "".join(p.get("text", "") for p in parts)
 
 
-def groq(model, text):
+def groq(model, text, system=SYSTEM):
     key = os.environ["GROQ_API_KEY"].strip()
     body = {"model": model, "temperature": 0, **({"reasoning_effort": "low"} if "gpt-oss" in model else {}),
-            "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": text}]}
+            "messages": [{"role": "system", "content": system}, {"role": "user", "content": text}]}
     j = _post("https://api.groq.com/openai/v1/chat/completions", {"Authorization": f"Bearer {key}"}, body, "groq")
     return j["choices"][0]["message"]["content"]
 

@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       stage:
-        description: "data, labels or returns"
+        description: "data, labels, returns, years or years_test (V10: research/prereg/V10.md)"
         required: true
         default: labels
       idea:
@@ -102,7 +102,13 @@ jobs:
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-        run: .venv/bin/python -m tracks.news.n1_screen --stage "$STAGE" --idea "$IDEA" --cache cache/n1 --out "research/results/${IDEA^^}" --budget-min 90
+        run: |
+          if [ "$STAGE" = years ] || [ "$STAGE" = years_test ]; then
+            .venv/bin/python -m tracks.news.v10_year_check --stage "$STAGE" --cache cache/n1 --news cache/nx1/g1/news \
+              --out research/results/V10
+            exit 0
+          fi
+          .venv/bin/python -m tracks.news.n1_screen --stage "$STAGE" --idea "$IDEA" --cache cache/n1 --out "research/results/${IDEA^^}" --budget-min 90
 
       - name: Save the data cache (also after a failure)
         if: always()
@@ -125,7 +131,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add research/results/N1 research/results/N1B
+          mkdir -p research/results/V10
+          git add research/results/N1 research/results/N1B research/results/V10
           if git diff --cached --quiet; then echo "no new results"; exit 0; fi
           git commit -q -m "${IDEA^^} screen output (run ${{ github.run_id }})"
           auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"

@@ -43,3 +43,16 @@ Its cutoff (June 2024) is earlier than Gemini's, so the screen window is unchang
 Gemini labels made so far (1,150) used the unchanged model and prompt and are kept. Labelling now runs daily at
 08:15 UTC, right after Gemini's quota resets, with at most 20 Gemini requests (1,000 labels) a run: after the US close
 the live bots leave about 150 labels of quota, which would take 100 days. Count unchanged (no result, no Groq label).
+
+## Amendment 2 (2026-12-26, before any N1B return existed): the sample moved, now frozen
+
+The 15,000 headlines were meant to be fixed on 2026-11-07. The code redrew them with the same seed from the list of
+in-universe headlines on every run, and that list changed when GitHub deleted the data and it was rebuilt: 69,938
+headlines at registration, 69,605 on 2026-12-03, 69,398 by 2026-12-23. A different list gives a different draw, which is
+why Groq holds 31,356 labels for a sample of 15,000. Each draw was random and didn't look at labels, and no return
+exists, so nothing was chosen on results. The next labels run writes the current draw to
+`research/results/N1B/sample_keys.json`, and every later run uses that file. Labels of headlines outside it are ignored.
+Count unchanged.
+
+`research/prereg/V10.md` (also written today) checks whether the two models recognise the year of these headlines. It
+doesn't change this test.
