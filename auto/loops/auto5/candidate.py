@@ -71,18 +71,13 @@ def score(model, frame):
     X = f[INPUTS].to_numpy(float)
     s = model.effect_raw(X) / (BAR * model.cut)
     
-    # Penalize intraday buys (-1 <= s < 0 or s > 0 with mins_open > 90) and earnings shorts
-    mins = f["mins_open"].to_numpy(float)
-    earn = f["f_earnings"].to_numpy(float)
+    # Penalize post-open (mins > 0) or small-jump (jump < 0.01) buys; penalize earnings or low-volatility (vol20 < 0.015) shorts
+    m, j, e, v = f["mins_open"].to_numpy(float), f["jump"].to_numpy(float), f["f_earnings"].to_numpy(float), f["vol20"].to_numpy(float)
     
-    # Reduce buy score for midday/late news
     is_buy = s > 0
-    intraday_buy = is_buy & (mins > 90)
-    s = np.where(intraday_buy, s * 0.5, s)
+    s = np.where(is_buy & ((m > 0) | (j < 0.01)), s * 0.5, s)
     
-    # Reduce short score for earnings news
     is_short = s < 0
-    earnings_short = is_short & (earn > 0)
-    s = np.where(earnings_short, s * 0.5, s)
+    s = np.where(is_short & ((e > 0) | (v < 0.015)), s * 0.5, s)
     
     return s
