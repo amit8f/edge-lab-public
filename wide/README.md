@@ -1,23 +1,24 @@
 # $10,000 AI bot C: whole market, up to 5 stocks (paper, K4)
 
-Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-28 13:47 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
+Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-28 13:57 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
 
 | Book | Equity | Return | Closed trades | Won | Holding now |
 |---|---|---|---|---|---|
-| AI bot C (whole market, up to 5 stocks) | $5977.99 | -40.22% | 382 | 116 | long ANT, long ASML, long FTNT, long GILD, short MRNA |
-| Coin flip on C's picks | $6842.65 | -31.57% | 380 | 178 | short ANT, long ASML, long FTNT, long GILD, long MRNA |
-| C's prompt on Groq (K7) | $4688.42 | -53.12% | 798 | 210 | long ASML, short CRDO, long FTNT, long PANW, long RBLX |
-| Coin flip on C-groq's picks | $7896.55 | -21.03% | 794 | 374 | short ASML, long CRDO, long FTNT, short PANW, long RBLX |
-| C-groq's answers, acted on once a day (K8) | $8607.49 | -13.93% | 87 | 36 | long AKAM, short COIN, long FTNT, short IREN, long NET |
-| Coin flip on C-groq-slow's picks | $13650.16 | +36.50% | 87 | 53 | long AKAM, short COIN, long FTNT, long IREN, short NET |
-| C's answers, acted on once a day (K8) | $9157.76 | -8.42% | 79 | 39 | long AKAM, long FTNT, long NET, long PANW, long SNDK |
-| Coin flip on C-slow's picks | $9726.28 | -2.74% | 78 | 40 | short AKAM, short FTNT, short NET, short PANW, long SNDK |
-| Just hold SPY | $9617.43 | -3.83% | 0 | 0 | long SPY |
+| AI bot C (whole market, up to 5 stocks) | $5967.76 | -40.32% | 382 | 116 | long ANT, long ASML, long FTNT, long GILD, short MRNA |
+| Coin flip on C's picks | $6852.91 | -31.47% | 380 | 178 | short ANT, long ASML, long FTNT, long GILD, long MRNA |
+| C's prompt on Groq (K7) | $4686.37 | -53.14% | 798 | 210 | long ASML, short CRDO, long FTNT, long PANW, long RBLX |
+| Coin flip on C-groq's picks | $7898.57 | -21.01% | 794 | 374 | short ASML, long CRDO, long FTNT, short PANW, long RBLX |
+| C-groq's answers, acted on once a day (K8) | $8604.57 | -13.95% | 87 | 36 | long AKAM, short COIN, long FTNT, short IREN, long NET |
+| Coin flip on C-groq-slow's picks | $13659.77 | +36.60% | 87 | 53 | long AKAM, short COIN, long FTNT, long IREN, short NET |
+| C's answers, acted on once a day (K8) | $9160.25 | -8.40% | 79 | 39 | long AKAM, long FTNT, long NET, long PANW, long SNDK |
+| Coin flip on C-slow's picks | $9727.68 | -2.72% | 78 | 40 | short AKAM, short FTNT, short NET, short PANW, long SNDK |
+| Just hold SPY | $9611.44 | -3.89% | 0 | 0 | long SPY |
 
 ## C's decisions, newest first
 
 | Time (ET) | Wants | Trades | Why |
 |---|---|---|---|
+| 2026-12-28 13:57 | long ANT, long ASML, long FTNT, long GILD, short MRNA | none | Maintaining current positions as they align with strong relative trends and short targets. |
 | 2026-12-28 13:47 | long ANT, long ASML, long FTNT, long GILD, short MRNA | none | Maintaining current positions as market shows mixed intraday moves. |
 | 2026-12-28 13:37 | long ANT, long ASML, long FTNT, long GILD, short MRNA | none | Maintaining current portfolio of four longs and one short based on established momentum. |
 | 2026-12-28 13:27 | long ANT, long ASML, long FTNT, long GILD, short MRNA | none | Maintaining all existing positions. |
@@ -77,4 +78,3 @@ Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-28 13:4
 | 2026-12-04 15:59 | long AKAM, long FTNT, long NET, long PANW, long SNDK | none | Maintaining current portfolio of 5 strong long positions with positive momentum. |
 | 2026-12-04 15:57 | long AKAM, long FTNT, long NET, long PANW, long SNDK | none | Holding all current long positions as they show relative strength. |
 | 2026-12-04 15:47 | long AKAM, long FTNT, long NET, long PANW, long SNDK | none | Holding existing strong momentum positions to let them run. |
-| 2026-12-04 15:37 | long AKAM, long FTNT, long NET, long PANW, long SNDK | none | Holding current profitable momentum portfolio |
