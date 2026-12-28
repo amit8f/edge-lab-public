@@ -248,7 +248,7 @@ def stage_labels(cache, out, models, budget_min, cfg=IDEAS["n1"]):
         "counts": {p: inu[p].value_counts().to_dict() for p in ("gemini", "groq")},
         "both_neg": int(((inu["gemini"] == "NEG") & (inu["groq"] == "NEG")).sum()),
         "both_pos": int(((inu["gemini"] == "POS") & (inu["groq"] == "POS")).sum()),
-        "sample": [{"symbol": r.symbol, "t": f"{r.t:%Y-%m-%d %H:%M}", "headline": r.headline,
+        "sample": [{"key": r.key, "symbol": r.symbol, "t": f"{r.t:%Y-%m-%d %H:%M}",      # no text: public repo
                     "gemini": r.gemini, "groq": r.groq} for r in s.itertuples()]}, indent=1))
     print(f"labels complete; sample written to {out / 'label_sample.json'} for the hand check")
 

@@ -306,6 +306,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           mkdir -p research/results/NUM1 research/results/LIT1 research/results/HI3 research/results/HI3K research/results/JUMP1 models/num1 && git add research/results/SECTOR1 research/results/NUM1 research/results/LIT1 research/results/HI3 research/results/HI3K research/results/JUMP1 models/num1
+          python3 deploy/no_headlines.py
           git diff --cached --quiet && { echo "Nothing new to commit"; exit 0; }
           git commit -q -m "SECTOR1 stage ${{ inputs.stage }} results (run ${{ github.run_id }})"
           auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"

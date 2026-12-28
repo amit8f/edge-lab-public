@@ -118,6 +118,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           mkdir -p research/results/DIR
           git add research/results/DIR
+          python3 deploy/no_headlines.py
           git diff --cached --quiet && { echo "Nothing new"; exit 0; }
           git commit -q -m "DIR-LLM ${{ inputs.stage || 'calls' }} (run ${{ github.run_id }})"
           auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"

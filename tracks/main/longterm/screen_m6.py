@@ -52,6 +52,7 @@ def run(cache, out, budget_min=280):
     res["funnel"] = funnel
     print("FUNNEL", json.dumps(funnel, indent=1))
     sample = ev.sample(min(50, len(ev)), random_state=SEED)
+    sample = sample.drop(columns="headline")      # public repo: no headline text in results or logs
     res["classification_sample"] = sample.assign(day=sample["day"].dt.strftime("%Y-%m-%d")).to_dict("records")
     print("SAMPLE", json.dumps(res["classification_sample"], indent=1))
 

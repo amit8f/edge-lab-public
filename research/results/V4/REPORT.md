@@ -28,3 +28,6 @@ last 10 minutes of exit day (SIP quotes).
 
 200 headlines were sampled (100 classified as analyst actions out of 289,045; 100 unclassified with an
 analyst word out of 148,924) in `headlines_to_label.csv`. Blind labelling and precision are next.
+
+2026-12-28: the headline text was taken out of that file because this repo is public. `news_id` in
+`headlines_regex.csv` finds it.
