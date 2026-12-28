@@ -357,3 +357,14 @@ No fix proposed.
 - Cost matters: alpha t is 2.76 with no cost, 2.31 at Alpaca's fee and 1.32 at Kraken's lowest tier.
 
 No fix proposed, no book: it moves with CRY-WIDE (0.82), which is already on paper.
+
+## N1B, shorting stocks when two AIs both call a headline bad news (2026-12-28) - cause: 5, partly shown, and 7
+
+- The labels are fine: the hand check found all 15 headlines that both called bad really were bad. The price just doesn't keep falling much after we can trade.
+- Before costs a trade day made +0.14% over three days, against a cost of 0.24%. That +0.14% is itself not clearly above zero (t about 0.7).
+- The entry is the next open at least 30 minutes after the headline. That most of the fall is over by then is a guess that fits the published work named in the registration; this test didn't measure the first minutes.
+- The buying side didn't work either: good-news stocks lost 0.11% after costs (4,431 trades). One-day and five-day holds lose too, and so does each AI alone.
+- The AI isn't shown to beat a word list from 2011 on the same headlines (+0.16 points a day, t 0.61).
+- Eight months is a short exam: with this much noise the average had to be about +0.58% a trade day to reach t 3. So it rules out a big edge and can't rule out a small one, and a small one wouldn't cover the cost.
+
+No fix proposed. New models on the 2015-2025 headlines are paused until 2027-03-24 (Amit, 2026-12-24).
