@@ -71,13 +71,19 @@ def score(model, frame):
     X = f[INPUTS].to_numpy(float)
     s = model.effect_raw(X) / (BAR * model.cut)
     
-    # Penalize post-open (mins > 0) or small-jump (jump < 0.01) buys; penalize earnings or low-volatility (vol20 < 0.015) shorts
-    m, j, e, v = f["mins_open"].to_numpy(float), f["jump"].to_numpy(float), f["f_earnings"].to_numpy(float), f["vol20"].to_numpy(float)
+    # Extract features for filtering
+    m = f["mins_open"].to_numpy(float)
+    j = f["jump"].to_numpy(float)
+    e = f["f_earnings"].to_numpy(float)
+    v = f["vol20"].to_numpy(float)
+    px = f["log_px"].to_numpy(float)
     
+    # Penalize post-open (mins > 0) or small-jump (jump < 0.012) buys
     is_buy = s > 0
-    s = np.where(is_buy & ((m > 0) | (j < 0.01)), s * 0.5, s)
+    s = np.where(is_buy & ((m > 0) | (j < 0.012)), s * 0.5, s)
     
+    # Penalize earnings, low-volatility (vol20 < 0.02), or high-price (log_px > 4.0) shorts
     is_short = s < 0
-    s = np.where(is_short & ((e > 0) | (v < 0.015)), s * 0.5, s)
+    s = np.where(is_short & ((e > 0) | (v < 0.02) | (px > 4.0)), s * 0.5, s)
     
     return s
