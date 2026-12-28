@@ -1,23 +1,24 @@
 # $10,000 AI bot C: whole market, up to 5 stocks (paper, K4)
 
-Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-28 14:47 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
+Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-28 14:57 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
 
 | Book | Equity | Return | Closed trades | Won | Holding now |
 |---|---|---|---|---|---|
-| AI bot C (whole market, up to 5 stocks) | $5970.67 | -40.29% | 382 | 116 | long ANT, long ASML, long FTNT, long GILD, short MRNA |
-| Coin flip on C's picks | $6869.51 | -31.30% | 380 | 178 | short ANT, long ASML, long FTNT, long GILD, long MRNA |
-| C's prompt on Groq (K7) | $4662.62 | -53.37% | 804 | 211 | long ASML, short CRDO, long FTNT, short MRNA, long PANW |
-| Coin flip on C-groq's picks | $7871.65 | -21.28% | 800 | 375 | short ASML, short CRDO, long FTNT, short MRNA, short PANW |
-| C-groq's answers, acted on once a day (K8) | $8566.31 | -14.34% | 87 | 36 | long AKAM, short COIN, long FTNT, short IREN, long NET |
-| Coin flip on C-groq-slow's picks | $13686.77 | +36.87% | 87 | 53 | long AKAM, short COIN, long FTNT, long IREN, short NET |
-| C's answers, acted on once a day (K8) | $9155.76 | -8.44% | 79 | 39 | long AKAM, long FTNT, long NET, long PANW, long SNDK |
-| Coin flip on C-slow's picks | $9739.68 | -2.60% | 78 | 40 | short AKAM, short FTNT, short NET, short PANW, long SNDK |
-| Just hold SPY | $9619.00 | -3.81% | 0 | 0 | long SPY |
+| AI bot C (whole market, up to 5 stocks) | $5966.57 | -40.33% | 382 | 116 | long ANT, long ASML, long FTNT, long GILD, short MRNA |
+| Coin flip on C's picks | $6866.32 | -31.34% | 380 | 178 | short ANT, long ASML, long FTNT, long GILD, long MRNA |
+| C's prompt on Groq (K7) | $4657.35 | -53.43% | 805 | 211 | long ASML, short CRDO, long FTNT, long MU, long PANW |
+| Coin flip on C-groq's picks | $7868.21 | -21.32% | 801 | 375 | short ASML, short CRDO, long FTNT, short MU, short PANW |
+| C-groq's answers, acted on once a day (K8) | $8553.34 | -14.47% | 87 | 36 | long AKAM, short COIN, long FTNT, short IREN, long NET |
+| Coin flip on C-groq-slow's picks | $13683.76 | +36.84% | 87 | 53 | long AKAM, short COIN, long FTNT, long IREN, short NET |
+| C's answers, acted on once a day (K8) | $9139.01 | -8.61% | 79 | 39 | long AKAM, long FTNT, long NET, long PANW, long SNDK |
+| Coin flip on C-slow's picks | $9755.45 | -2.45% | 78 | 40 | short AKAM, short FTNT, short NET, short PANW, long SNDK |
+| Just hold SPY | $9615.55 | -3.84% | 0 | 0 | long SPY |
 
 ## C's decisions, newest first
 
 | Time (ET) | Wants | Trades | Why |
 |---|---|---|---|
+| 2026-12-28 14:57 | long ANT, long ASML, long FTNT, long GILD, short MRNA | none | Maintaining current balanced portfolio of strong longs and one short position. |
 | 2026-12-28 14:47 | long ANT, long ASML, long FTNT, long GILD, short MRNA | none | Retaining all current positions as they show stable trends and performance. |
 | 2026-12-28 14:37 | long ANT, long ASML, long FTNT, long GILD, short MRNA | none | Holding current positions across winners and one short. |
 | 2026-12-28 14:27 | long ANT, long ASML, long FTNT, long GILD, short MRNA | none | Maintaining current portfolio of 4 longs and 1 short as positions perform well and align with momentum. |
@@ -77,4 +78,3 @@ Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-28 14:4
 | 2026-12-07 10:37 | long AKAM, long FTNT, long NET, long PANW, long SHOP | none | Maintaining current winning cybersecurity and e-commerce positions. |
 | 2026-12-07 10:27 | long AKAM, long FTNT, long NET, long PANW, long SHOP | none | Maintaining current winning cybersecurity and e-commerce long positions. |
 | 2026-12-07 10:17 | long AKAM, long FTNT, long NET, long PANW, long SHOP | none | maintaining current winning portfolio |
-| 2026-12-07 10:07 | long AKAM, long FTNT, long NET, long PANW, long SHOP | sold RBLX @ $64.43; bought SHOP @ $155.74 | Maintained strong cyber/tech momentum longs, added SHOP on breakout. |
