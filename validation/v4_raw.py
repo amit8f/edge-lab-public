@@ -190,7 +190,7 @@ def run(cache, out, budget_min=290, get=alpaca.get):
     hl = out / "headlines_to_label.csv"
     if not hl.exists():
         to_label, regex, counts = headline_sample(cache / "news")
-        to_label.to_csv(hl, index=False)
+        to_label.drop(columns="headline").to_csv(hl, index=False)      # public repo: text stays out, news_id finds it
         regex.to_csv(out / "headlines_regex.csv", index=False)
         (out / "headline_pool_sizes.json").write_text(json.dumps(counts, indent=1))
         print("HEADLINES", counts)

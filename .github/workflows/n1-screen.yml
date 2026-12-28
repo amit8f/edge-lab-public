@@ -133,6 +133,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           mkdir -p research/results/V10
           git add research/results/N1 research/results/N1B research/results/V10
+          python3 deploy/no_headlines.py
           if git diff --cached --quiet; then echo "no new results"; exit 0; fi
           git commit -q -m "${IDEA^^} screen output (run ${{ github.run_id }})"
           auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
