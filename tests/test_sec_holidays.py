@@ -14,6 +14,7 @@ def test_executive_order_closures():
     # EDGAR closed 2025-12-24..26; the 24th's index request got 403 and stalled SP1's scan every night
     assert sec.edgar_holiday("2025-12-24") and sec.edgar_holiday("2025-12-26")
     assert sec.edgar_holiday("2025-01-09")
+    assert sec.edgar_holiday("2026-12-24") and not sec.edgar_holiday("2026-12-23")
     assert not sec.edgar_holiday("2025-12-23") and not sec.edgar_holiday("2025-12-29")
 
 

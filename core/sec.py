@@ -63,8 +63,9 @@ def parse_form_index(text):
 
 # One-off closures by executive order, which the holiday calendar doesn't know: the day of mourning for
 # President Carter, and the 2025 Christmas closure (sec.gov "EDGAR will be closed December 24, 2025 through
-# December 26, 2025"). Markets traded on 2025-12-24 and 2025-12-26.
-EDGAR_CLOSED = {pd.Timestamp(x) for x in ("2025-01-09", "2025-12-24", "2025-12-26")}
+# December 26, 2025"), and 2026's ("EDGAR Will Be Closed Dec. 24, 2026 and Dec. 25, 2026", sec.gov, Dec. 15, 2026).
+# Markets traded on 2025-12-24, 2025-12-26 and 2026-12-24.
+EDGAR_CLOSED = {pd.Timestamp(x) for x in ("2025-01-09", "2025-12-24", "2025-12-26", "2026-12-24")}
 
 
 def edgar_holiday(d):
