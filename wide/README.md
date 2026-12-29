@@ -1,23 +1,24 @@
 # $10,000 AI bot C: whole market, up to 5 stocks (paper, K4)
 
-Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-29 12:37 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
+Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-29 12:47 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
 
 | Book | Equity | Return | Closed trades | Won | Holding now |
 |---|---|---|---|---|---|
-| AI bot C (whole market, up to 5 stocks) | $5862.35 | -41.38% | 390 | 119 | long ANT, long FTNT, long MRNA, long OKTA, long RBRK |
-| Coin flip on C's picks | $6911.09 | -30.89% | 388 | 183 | short ANT, long FTNT, long MRNA, short OKTA, short RBRK |
-| C's prompt on Groq (K7) | $4621.68 | -53.78% | 822 | 214 | short CRDO, long FTNT, long IONQ, long MRNA, long PANW |
-| Coin flip on C-groq's picks | $7842.41 | -21.58% | 818 | 378 | short CRDO, long FTNT, short IONQ, short MRNA, short PANW |
-| C-groq's answers, acted on once a day (K8) | $8557.77 | -14.42% | 91 | 39 | long ANT, long ASML, long FTNT, long MU, long PANW |
-| Coin flip on C-groq-slow's picks | $13884.59 | +38.85% | 91 | 54 | short ANT, long ASML, long FTNT, short MU, long PANW |
-| C's answers, acted on once a day (K8) | $9048.65 | -9.51% | 83 | 42 | long ANT, long ASML, long FTNT, long GILD, short MRNA |
-| Coin flip on C-slow's picks | $9779.39 | -2.21% | 82 | 40 | short ANT, long ASML, short FTNT, short GILD, long MRNA |
-| Just hold SPY | $9581.23 | -4.19% | 0 | 0 | long SPY |
+| AI bot C (whole market, up to 5 stocks) | $5857.32 | -41.43% | 390 | 119 | long ANT, long FTNT, long MRNA, long OKTA, long RBRK |
+| Coin flip on C's picks | $6900.26 | -31.00% | 388 | 183 | short ANT, long FTNT, long MRNA, short OKTA, short RBRK |
+| C's prompt on Groq (K7) | $4607.38 | -53.93% | 823 | 214 | short CDE, long FTNT, long IONQ, long MRNA, long PANW |
+| Coin flip on C-groq's picks | $7840.24 | -21.60% | 819 | 378 | short CDE, long FTNT, short IONQ, short MRNA, short PANW |
+| C-groq's answers, acted on once a day (K8) | $8555.55 | -14.44% | 91 | 39 | long ANT, long ASML, long FTNT, long MU, long PANW |
+| Coin flip on C-groq-slow's picks | $13882.67 | +38.83% | 91 | 54 | short ANT, long ASML, long FTNT, short MU, long PANW |
+| C's answers, acted on once a day (K8) | $9052.08 | -9.48% | 83 | 42 | long ANT, long ASML, long FTNT, long GILD, short MRNA |
+| Coin flip on C-slow's picks | $9775.60 | -2.24% | 82 | 40 | short ANT, long ASML, short FTNT, short GILD, long MRNA |
+| Just hold SPY | $9583.84 | -4.16% | 0 | 0 | long SPY |
 
 ## C's decisions, newest first
 
 | Time (ET) | Wants | Trades | Why |
 |---|---|---|---|
+| 2026-12-29 12:47 | long ANT, long FTNT, long MRNA, long OKTA, long RBRK | none | Maintaining current portfolio of 5 long positions. |
 | 2026-12-29 12:37 | long ANT, long FTNT, long MRNA, long OKTA, long RBRK | sold IONQ @ $32.47; bought OKTA @ $241.08 | Replaced IONQ with OKTA while keeping winning long positions. |
 | 2026-12-29 12:27 | long ANT, long FTNT, long IONQ, long MRNA, long RBRK | sold OKTA @ $241.01; bought RBRK @ $149.50 | Rebalanced portfolio into top momentum names including IONQ, MRNA, FTNT, ANT, and RBRK. |
 | 2026-12-29 12:17 | long ANT, long FTNT, long IONQ, long MRNA, long OKTA | none | Maintaining current winning long positions in tech and biotech. |
@@ -77,4 +78,3 @@ Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-29 12:3
 | 2026-12-28 09:48 | long ANT, long ASML, long GILD, long ROST, long TGT | sold BE @ $208.00; sold CRWV @ $55.85; sold EQT @ $48.34; bought ASML @ $1,373.09; bought ROST @ $197.28; bought TGT @ $163.25 | Adjusted holdings to focus on outperforming longs. |
 | 2026-12-23 14:35 | long ANT, long BE, long CRWV, long EQT, long GILD | bought ANT @ $152.64; bought BE @ $213.76; bought CRWV @ $55.88 | Maintaining EQT and GILD, adding ANT, CRWV, and BE for strong momentum. |
 | 2026-12-22 14:54 | long EQT, long GILD | sold ALAB @ $207.92; sold AXON @ $432.92; sold CHTR @ $174.21; sold IONQ @ $32.96; sold RDDT @ $112.65; bought EQT @ $48.40; bought GILD @ $161.63 | Rebalancing portfolio to take profits on surviving tech/growth and switching to resilient performers like GILD. |
-| 2026-12-18 13:06 | long ALAB, long AXON, long CHTR, long IONQ, long RDDT | sold BE @ $211.97; sold CRDO @ $102.66; sold MPWR @ $1,527.92; sold MRNA @ $245.57; bought AXON @ $437.19; bought CHTR @ $185.06; bought IONQ @ $36.08; bought RDDT @ $108.75 | Rebalanced portfolio into strong momentum leaders while cutting underperformers. |
