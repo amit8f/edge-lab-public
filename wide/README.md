@@ -1,23 +1,24 @@
 # $10,000 AI bot C: whole market, up to 5 stocks (paper, K4)
 
-Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-29 11:17 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
+Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-29 11:27 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
 
 | Book | Equity | Return | Closed trades | Won | Holding now |
 |---|---|---|---|---|---|
-| AI bot C (whole market, up to 5 stocks) | $5894.66 | -41.05% | 388 | 118 | long ANT, long FTNT, long IONQ, long MRNA, long OKTA |
-| Coin flip on C's picks | $6894.56 | -31.05% | 386 | 182 | short ANT, long FTNT, long IONQ, long MRNA, long OKTA |
-| C's prompt on Groq (K7) | $4640.21 | -53.60% | 819 | 214 | short CRDO, long FTNT, long IONQ, long OKTA, long PANW |
-| Coin flip on C-groq's picks | $7858.12 | -21.42% | 815 | 377 | short CRDO, long FTNT, short IONQ, long OKTA, short PANW |
-| C-groq's answers, acted on once a day (K8) | $8626.94 | -13.73% | 91 | 39 | long ANT, long ASML, long FTNT, long MU, long PANW |
-| Coin flip on C-groq-slow's picks | $13813.04 | +38.13% | 91 | 54 | short ANT, long ASML, long FTNT, short MU, long PANW |
-| C's answers, acted on once a day (K8) | $9105.94 | -8.94% | 83 | 42 | long ANT, long ASML, long FTNT, long GILD, short MRNA |
-| Coin flip on C-slow's picks | $9718.76 | -2.81% | 82 | 40 | short ANT, long ASML, short FTNT, short GILD, long MRNA |
-| Just hold SPY | $9591.39 | -4.09% | 0 | 0 | long SPY |
+| AI bot C (whole market, up to 5 stocks) | $5867.60 | -41.32% | 388 | 118 | long ANT, long FTNT, long IONQ, long MRNA, long OKTA |
+| Coin flip on C's picks | $6891.44 | -31.09% | 386 | 182 | short ANT, long FTNT, long IONQ, long MRNA, long OKTA |
+| C's prompt on Groq (K7) | $4619.99 | -53.80% | 821 | 214 | short CRDO, long FTNT, long MRNA, long NTSK, long PANW |
+| Coin flip on C-groq's picks | $7855.98 | -21.44% | 817 | 378 | short CRDO, long FTNT, short MRNA, long NTSK, short PANW |
+| C-groq's answers, acted on once a day (K8) | $8597.97 | -14.02% | 91 | 39 | long ANT, long ASML, long FTNT, long MU, long PANW |
+| Coin flip on C-groq-slow's picks | $13819.87 | +38.20% | 91 | 54 | short ANT, long ASML, long FTNT, short MU, long PANW |
+| C's answers, acted on once a day (K8) | $9079.32 | -9.21% | 83 | 42 | long ANT, long ASML, long FTNT, long GILD, short MRNA |
+| Coin flip on C-slow's picks | $9744.93 | -2.55% | 82 | 40 | short ANT, long ASML, short FTNT, short GILD, long MRNA |
+| Just hold SPY | $9594.64 | -4.05% | 0 | 0 | long SPY |
 
 ## C's decisions, newest first
 
 | Time (ET) | Wants | Trades | Why |
 |---|---|---|---|
+| 2026-12-29 11:27 | long ANT, long FTNT, long IONQ, long MRNA, long OKTA | none | Maintaining current strong momentum portfolio with IONQ, MRNA, OKTA, FTNT, and ANT. |
 | 2026-12-29 11:17 | long ANT, long FTNT, long IONQ, long MRNA, long OKTA | none | Maintaining all five current long positions as they show solid performance and upward hourly closes. |
 | 2026-12-29 11:07 | long ANT, long FTNT, long IONQ, long MRNA, long OKTA | none | Keeping current long positions as they demonstrate strong upward momentum. |
 | 2026-12-29 10:57 | long ANT, long FTNT, long IONQ, long MRNA, long OKTA | none | Maintaining current strong long positions with positive momentum. |
@@ -77,4 +78,3 @@ Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-29 11:1
 | 2026-12-07 13:37 | long AKAM, long CHTR, long COIN, long NET, long PANW | sold FTNT @ $168.89; sold SHOP @ $149.10; bought CHTR @ $158.00; bought COIN @ $98.92 | Maintaining strong cybersecurity and momentum holdings, adding COIN and CHTR for positive intraday strength. |
 | 2026-12-07 13:27 | long AKAM, long FTNT, long NET, long PANW, long SHOP | none | Maintaining current positions to let winning trends run. |
 | 2026-12-07 13:17 | long AKAM, long FTNT, long NET, long PANW, long SHOP | none | Maintaining current portfolio of strong secular tech and cybersecurity winners as they consolidate. |
-| 2026-12-07 13:07 | long AKAM, long FTNT, long NET, long PANW, long SHOP | none | Maintaining current portfolio of 5 long positions. |
