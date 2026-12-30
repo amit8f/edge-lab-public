@@ -39,3 +39,23 @@ One run. A pass or near miss goes to Amit as a proposal; nothing trades without 
 
 1993-2009, 2010 on, 2015 on, 2022 on, and before and after August 2002; by year; each of the five sessions alone; the same short in every month and in the months when bonds had won;
 buying stocks over the same windows; the deflated Sharpe with 258 trials.
+
+## Result (2026-12-30, run 52710169077, registered in commit a5a6d4f07 before the run; count 243, 258 with phase 1): FAILED
+
+Data check passed: stocks against SPY 0.992 daily; the made-up bond against TLT 0.977 over five days; 235 events, 64 of them before August 2002.
+
+| | n | own net a trade | excess over that year's usual short | NW t | wins |
+|---|---|---|---|---|---|
+| Primary, 1993-11 to 2025-09 | 235 | +0.21% | +0.34% | 3.07 (3 needed) | 54% |
+| **Before August 2002 (the source never saw it)** | 64 | **-0.08%** (above 0 needed) | +0.11% | 0.61 | 44% |
+| Since August 2002 | 171 | +0.32% | +0.43% | 3.19 | 58% |
+| TLT, 2016 to 2025-09 | 78 | +0.40% | +0.47% | 1.79 | 56% |
+
+Placebo p 0.0002; 95% interval +0.16% to +0.52%. Every condition holds except own net above 0 in the years the source never saw. Deflated Sharpe with 258 trials: 0.54.
+
+Reported alongside: 1993-2009 excess +0.24% (t 1.74), 2010-2025 +0.44% (t 2.56), 2015-2025 +0.44% (t 1.97), 2022-2025 +0.41% (t 0.94, 29 trades). In months when bonds had won, the same
+short has no excess (+0.05%, t 0.36), as the mechanism says. The bond falls most on the first session (-0.13%), then the third and fifth (-0.07% and -0.06%); a usual day is +0.02%. Worst trade -6.8%
+(February 28 to March 6, 2020); worst fall, trades added up, 20%.
+
+**What it means.** The pattern is there in the years its author searched and too weak to pay in the years nobody had. No paper book is proposed: this plan says anything but a pass or a near
+miss is a failure, and the condition that failed was put in to catch exactly this.
