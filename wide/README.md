@@ -1,23 +1,24 @@
 # $10,000 AI bot C: whole market, up to 5 stocks (paper, K4)
 
-Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-30 12:37 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
+Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-30 12:47 ET.** Paper money only; fills use real-time IEX prices (16-minute-old SIP prices when IEX has nothing newer) with costs. The coin-flip book buys or shorts the same stocks at the same moments in a random direction: C has to beat it to show skill (research/prereg/K4.md).
 
 | Book | Equity | Return | Closed trades | Won | Holding now |
 |---|---|---|---|---|---|
-| AI bot C (whole market, up to 5 stocks) | $6191.36 | -38.09% | 398 | 125 | long NET, long NTSK, long OKTA, long RBRK, long ZS |
-| Coin flip on C's picks | $6753.87 | -32.46% | 396 | 186 | long NET, short NTSK, short OKTA, short RBRK, long ZS |
-| C's prompt on Groq (K7) | $4872.35 | -51.28% | 841 | 223 | short ASTS, long FTNT, long NET, long NTSK, long RBRK |
-| Coin flip on C-groq's picks | $7576.80 | -24.23% | 837 | 388 | short ASTS, short FTNT, long NET, short NTSK, short RBRK |
-| C-groq's answers, acted on once a day (K8) | $8993.95 | -10.06% | 94 | 39 | long FTNT, long MRNA, long NTSK, long PANW, long RBRK |
-| Coin flip on C-groq-slow's picks | $14219.00 | +42.19% | 94 | 56 | long FTNT, short MRNA, short NTSK, long PANW, long RBRK |
-| C's answers, acted on once a day (K8) | $9553.97 | -4.46% | 87 | 42 | long FTNT, long IONQ, long MRNA, long OKTA, long RBRK |
-| Coin flip on C-slow's picks | $9832.70 | -1.67% | 86 | 42 | short FTNT, long IONQ, short MRNA, short OKTA, long RBRK |
-| Just hold SPY | $9524.32 | -4.76% | 0 | 0 | long SPY |
+| AI bot C (whole market, up to 5 stocks) | $6183.22 | -38.17% | 398 | 125 | long NET, long NTSK, long OKTA, long RBRK, long ZS |
+| Coin flip on C's picks | $6752.61 | -32.47% | 396 | 186 | long NET, short NTSK, short OKTA, short RBRK, long ZS |
+| C's prompt on Groq (K7) | $4870.45 | -51.30% | 842 | 223 | short ASTS, long NET, long NTSK, long RBRK, long ZS |
+| Coin flip on C-groq's picks | $7578.11 | -24.22% | 838 | 389 | short ASTS, long NET, short NTSK, short RBRK, short ZS |
+| C-groq's answers, acted on once a day (K8) | $8985.90 | -10.14% | 94 | 39 | long FTNT, long MRNA, long NTSK, long PANW, long RBRK |
+| Coin flip on C-groq-slow's picks | $14220.65 | +42.21% | 94 | 56 | long FTNT, short MRNA, short NTSK, long PANW, long RBRK |
+| C's answers, acted on once a day (K8) | $9530.24 | -4.70% | 87 | 42 | long FTNT, long IONQ, long MRNA, long OKTA, long RBRK |
+| Coin flip on C-slow's picks | $9822.84 | -1.77% | 86 | 42 | short FTNT, long IONQ, short MRNA, short OKTA, long RBRK |
+| Just hold SPY | $9516.38 | -4.84% | 0 | 0 | long SPY |
 
 ## C's decisions, newest first
 
 | Time (ET) | Wants | Trades | Why |
 |---|---|---|---|
+| 2026-12-30 12:47 | long NET, long NTSK, long OKTA, long RBRK, long ZS | none | Maintaining all current strong long positions based on continued positive momentum. |
 | 2026-12-30 12:37 | long NET, long NTSK, long OKTA, long RBRK, long ZS | none | Maintaining current portfolio of strong long positions with positive momentum. |
 | 2026-12-30 12:27 | long NET, long NTSK, long OKTA, long RBRK, long ZS | none | Maintaining current winning portfolio of long positions in tech and cybersecurity. |
 | 2026-12-30 12:17 | long NET, long NTSK, long OKTA, long RBRK, long ZS | none | Maintaining current winning long positions in top momentum cybersecurity and cloud names. |
@@ -77,4 +78,3 @@ Started 2026-10-19 09:48 ET with $10,000 per book. **Last update 2026-12-30 12:3
 | 2026-12-29 09:47 | long ANT, long ASML, long FTNT, long IONQ, long OKTA | sold GILD @ $165.84; bought MRNA @ $244.04; bought IONQ @ $33.44; bought OKTA @ $238.73 | Rotated out of losing short on MRNA, added OKTA and IONQ, kept top performing longs. |
 | 2026-12-28 15:59 | long ANT, long ASML, long FTNT, long GILD, short MRNA | none | Maintaining current portfolio positions as trends hold steady. |
 | 2026-12-28 15:57 | long ANT, long ASML, long FTNT, long GILD, short MRNA | none | Keeping current portfolio of 4 longs and 1 short as positions remain aligned with trends. |
-| 2026-12-28 15:47 | long ANT, long ASML, long FTNT, long GILD, short MRNA | none | Maintaining current portfolio with minor adjustments reflecting ongoing trends. |
