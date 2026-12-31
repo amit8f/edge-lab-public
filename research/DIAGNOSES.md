@@ -342,6 +342,16 @@ No fix proposed. A version that trades at 15:45 on live VIX would need intraday 
 
 Only new meetings can settle it. A paper book is the honest next step, and it's Amit's call.
 
+## BONDFADE1, shorting long Treasuries after month end (2026-12-30) - cause: 7, partly shown
+
+- Before costs the short made 0.26% a trade, 0.21% after. The typical trade made 0.21% too, so no few trades carry it. The five worst lost 4% to 7%, the five best made 4% to 5%.
+- It failed on the 64 trades before August 2002: -0.08% each after costs, against +0.32% since. The gap between the two periods is only 1.6 standard errors, so 64 trades can't prove the effect was missing then.
+- Bonds were rising in the 1990s, which eats a short's return: against that year's usual short those trades were still 0.11 points ahead (t 0.61).
+- The part since 2002 looks good partly because the source chose the five days on those same years. How much of it is that choice is a guess.
+- It only works after months when stocks won, so it does look like the other side of REBAL1's trade and wouldn't spread the risk much.
+
+No fix proposed: dropping the early years or shorting only the first session would be picked from this result.
+
 ## IBS1, buying index funds that close near their low (2026-12-25) - cause: 5 and 6, shown
 
 - The effect points the right way but it's small: t 2.19 with the final close in the signal, 1.67 before costs with the 15:45 price, 1.07 after costs. So about half is lost to not knowing the close, and half of the rest to costs.
