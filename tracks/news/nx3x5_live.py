@@ -16,6 +16,7 @@ from core.ledger import Ledger
 from tracks.news import nx1_study as N
 
 FIRST_DAY = "2026-11-30"
+LAST_DAY = "2026-12-31"         # failed its forward test, stopped by Amit 2027-01-01
 LONGS, SHORTS = 5, 5
 SEED_ADD = 300
 SLIM = ["symbol", "t", "side", "e", "prev_c", "dv20"]
@@ -42,10 +43,10 @@ def book(decided, seed, longs=LONGS, shorts=SHORTS):
 
 
 def close_day(root, decisions, d, seed, cut):
-    """After the close: the day's book (kind nx3x5_day). None before FIRST_DAY or if already logged."""
+    """After the close: the day's book (kind nx3x5_day). None outside FIRST_DAY..LAST_DAY or if already logged."""
     day_s = f"{pd.Timestamp(d):%Y-%m-%d}"
     led = Ledger(root)
-    if day_s < FIRST_DAY or led.has("nx3x5_day", day_s):
+    if not FIRST_DAY <= day_s <= LAST_DAY or led.has("nx3x5_day", day_s):
         return None
     dec = [x for x in decisions if x["status"] == "decided"]
     picks, ctrl = book(dec, seed + SEED_ADD)

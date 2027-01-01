@@ -17,6 +17,7 @@ from tracks.news import nx1_study as N
 from tracks.news import nx3_study as S
 
 FIRST_DAY = "2026-11-25"
+LAST_DAY = "2026-12-31"         # failed its forward test, stopped by Amit 2027-01-01
 C = 0.005                       # chosen on 2019-2023 (research/results/MODELS5/COST1_result.json)
 BOOK = 5000.0
 
@@ -55,7 +56,7 @@ def settle(root, api, cal, today, quotes=None):
     ses = S.sessions(cal).set_index("date")
     caldates = pd.DatetimeIndex(cal["date"])
     out = []
-    for e in [x for x in led.entries() if x["kind"] == "nx3allhi_settle" and x["date"] >= FIRST_DAY]:
+    for e in [x for x in led.entries() if x["kind"] == "nx3allhi_settle" and FIRST_DAY <= x["date"] <= LAST_DAY]:
         if led.has("cost1_settle", e["date"]):
             continue
         d = pd.Timestamp(e["date"])

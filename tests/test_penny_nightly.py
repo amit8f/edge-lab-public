@@ -243,3 +243,51 @@ def test_p2own_book_holds_only_p2_with_its_control(tmp_path, monkeypatch):
     assert [p["symbol"] for p in rec2["p2own_book"]["open"]] == ["YPEN"]
     assert N._read(led, "paper_day", "2026-10-30").get("p2own_book") is None
     assert led.verify() == []
+
+
+def test_p1all_takes_every_borrowable_short_at_100_dollars(tmp_path, monkeypatch):
+    monkeypatch.setattr(N, "P1ALL_START", NIGHT)
+    api = standard_api()
+    N.run(tmp_path, now=et("2026-11-03 05:00"), api=api, start=NIGHT)
+    led = Ledger(tmp_path / "paper")
+    rec = N._read(led, "paper_day", "2026-11-02")
+    got = rec["p1all_book"]["pending_entries"]
+    assert got and {e["idea"] for e in got} == {"P1"} and {e["notional"] for e in got} == {100.0}
+    assert [e["symbol"] for e in got] == [e["symbol"] for e in rec["book"]["pending_entries"] if e["idea"] == "P1"]
+    assert {e["notional"] for e in rec["book"]["pending_entries"]} != {100.0}        # the frozen book keeps its own sizes
+    assert {c["idea"] for c in rec["p1all_controls"]} == {"P1c"} and len(api.sent) == 2
+    N.run(tmp_path, now=et("2026-11-04 05:00"), api=api, start=NIGHT)
+    rec2 = N._read(led, "paper_day", "2026-11-03")
+    assert {p["notional"] for p in rec2["p1all_book"]["open"]} == {100.0}
+    assert N._read(led, "paper_day", "2026-10-30").get("p1all_book") is None and led.verify() == []
+
+
+def test_p1all_has_no_position_limit():
+    days = [f"{d:%Y-%m-%d}" for d in DAYS]
+    d, cfg = NIGHT, N.control_cfg(N.B.load_config())
+    sig = [{"track": "penny", "idea": "P1", "symbol": f"S{i}", "side": "short", "hold_days": 20, "atr20": 0.2, "close": 3.0,
+            "shortable": True, "easy_to_borrow": i != 0, "event_id": f"e{i}"} for i in range(12)]
+    u = pd.DataFrame({"symbol": ["C1"], "series_id": ["C1"], "close": [2.0], "atr_ratio": [0.1], "shortable": [True], "etb": [True]})
+    a, c, ctrl = N.p1all_day(N.B.new_state(cfg), N.B.new_state(cfg), cfg, f"{d:%Y-%m-%d}", d, {}, sig, u, pd.DataFrame(), list(DAYS), days)
+    assert len(a["pending_entries"]) == 11 and a["rejected"][0]["reason"].startswith("not shortable")
+    assert [x["notional"] for x in c["pending_entries"]] == [100.0] and sum(x["symbol"] is None for x in ctrl) == 10
+
+
+def test_split_held_in_several_books_is_applied_once(tmp_path, monkeypatch):
+    monkeypatch.setattr(N, "P1ALL_START", NIGHT)
+    api, real = standard_api(), FakeApi.bars
+
+    def bars(symbols, start, end, adjustment):         # XPEN: 1-for-2 reverse split on 2026-11-04
+        b = real(api, symbols, start, end, adjustment).copy()
+        b[["o", "h", "l", "c"]] = b[["o", "h", "l", "c"]].astype(float)
+        m = (b["symbol"] == "XPEN") & ((b["date"] >= "2026-11-04") | (adjustment == "all"))
+        b.loc[m, ["o", "h", "l", "c"]] *= 2
+        return b
+    api.bars = bars
+    for t in ("2026-11-03 05:00", "2026-11-04 05:00", "2026-11-05 05:00"):
+        N.run(tmp_path, now=et(t), api=api, start=NIGHT)
+    rec = N._read(Ledger(tmp_path / "paper"), "paper_day", "2026-11-04")
+    assert [x["symbol"] for x in rec["splits"]] == ["XPEN"]
+    for k in ("book", "limit_book", "p1all_book"):
+        p = [x for x in rec[k]["open"] if x["symbol"] == "XPEN"][0]
+        assert p["entry_price"] == pytest.approx(6.0) and p["last_price"] == pytest.approx(6.0)

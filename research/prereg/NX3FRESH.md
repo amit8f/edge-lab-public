@@ -34,3 +34,8 @@ made +$127 together (NX3-FRESH -$57 vs NX3 +$70), while NX3-HI's 27 stale picks 
 
 P(pass) 0.3. Stale picks are mostly pre-open news on thin stocks, which LONG1 found to be NX3's better buys, so
 skipping them may cost as much as it saves.
+
+## Stopped (2027-01-01, after the forward verdict)
+
+NX3-FRESH failed its forward test (row NX3-FRESH in IDEAS.md). Amit chose to stop it on 2027-01-01. NX3-HI-FRESH, which was only reported beside it, ends too. Last
+signal day 2026-12-31 for both cards.
