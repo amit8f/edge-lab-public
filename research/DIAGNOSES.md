@@ -378,3 +378,21 @@ No fix proposed, no book: it moves with CRY-WIDE (0.82), which is already on pap
 - Eight months is a short exam: with this much noise the average had to be about +0.58% a trade day to reach t 3. So it rules out a big edge and can't rule out a small one, and a small one wouldn't cover the cost.
 
 No fix proposed. New models on the 2015-2025 headlines are paused until 2027-03-24 (Amit, 2026-12-24).
+
+## COST1, NX3-5X5 and NX3-FRESH, three trims of the news books (live, 2027-01-01) - cause: 5 and 6, shown
+
+- All three helped a little and none was enough, because the trades underneath lost money. In December the nine 3 + 3 news books lost $3,109 together, after making $1,628 in November (same $5,000 size each, signal days to Dec 30).
+- COST1: wide-spread entries really are worse (-2.2% a trade against -1.2% for the kept ones), so the history was right about that. It was wrong about the kept ones: +0.65% a trade in 2024-Sep 2025, -1.2% live.
+- NX3-FRESH: picks decided on an old price lost 1.0% each, no worse than the rest (-1.3%). It lost less because it traded less.
+- NX3-5X5 lost 0.59% a trade against NX3's 1.27% on the same days. It differs in two ways (more names, and shorts only where the stock is easy to borrow), so which one helped isn't shown.
+- The random same-day trades lost about as much in December (-1.2% against NX3's -1.3%), so most of the loss is what any trade on these news stocks would have lost after costs. In November the picks were better than random; in December they weren't.
+
+No fix proposed: a filter that only loses less isn't an edge, and picking a fourth trim from these weeks would fit noise. New news models are paused until 2027-03-24 (Amit, 2026-12-24).
+
+## AUTO5-AUTO7, self-improving loops with stricter rules (2027-01-01) - cause: 7, shown
+
+- 200 tries each. The stricter rules worked as a brake: the Ensemble and LightGBM loops and the shuffled control kept nothing. The NX3-HI loop kept four changes.
+- Those four looked like a large gain on 2020-2022 (Sharpe 0.20 to 2.37) and were a small loss on 2023 (1.40 to 0.97). Same story as AUTO2-4 on 2026-12-17: the loop learned those three years.
+- At double costs the tuned recipe loses money in 2023 (-0.21% a day); the start breaks even.
+
+Closed. Seven loops and about 1,400 tries found nothing that held in a new year, so the limit is the signal in the data, not the search.
