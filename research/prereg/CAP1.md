@@ -66,3 +66,8 @@ orders), from 2026-11-30: NX3's decided events, first 5 fired longs and 5 fired 
 where easy to borrow), $500 a trade, control seed offset 300. Verdict at 4 weeks and 30 trades: NX3-5X5 minus
 NX3's daily book P&L on the same days > 0 with NW t >= 1.5, and NX3-5X5's own net > 0. Written before any
 forward NX3-5X5 day exists. Count stays 207.
+
+## Stopped (2027-01-01, after the forward verdict)
+
+NX3-5X5 failed its forward test (row CAP1 in IDEAS.md). Amit chose to stop it on 2027-01-01. Last signal day 2026-12-31; its open trades settle and the record
+stays.

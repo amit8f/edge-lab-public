@@ -281,3 +281,8 @@ pass. They fill in details the text above leaves open and change nothing it fixe
 - Why: the stops of 2026-10-26, 10-27 and 10-28 all came from scout answers that only said "none" (horizon 0,
   five "none" lines, or the book names in place of symbols), read from the evidence branch. All three parse
   under the rule above.
+
+## SCOUT-MAIN stopped (2027-01-01, after its 100-trade check)
+
+SCOUT-MAIN failed its check (row SYS2B in IDEAS.md) and had been paused since 2026-11-23 with no open positions. Amit chose to stop it for good on 2027-01-01, so
+the pause is now permanent. SCOUT-PENNY stays paused with no verdict. The scouts job goes on for the measurements that read it (CR1, FLIP1).

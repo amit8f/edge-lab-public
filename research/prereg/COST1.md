@@ -67,3 +67,8 @@ nets with measured spreads, and the skip at c = 0.5% (`tracks/news/cost1_live.py
 the paper accounts keep trading NX3-ALL as registered. Forward test after 100 kept trades: the sized daily gain of
 the copy over NX3-ALL-HI, both with measured spreads, has mean > 0 with NW t >= 2, and the kept trades' own net > 0.
 Also logged: NX3-ALL-HI's own P&L with measured against flat spreads, which is the cost check real money needs.
+
+## Stopped (2027-01-01, after the forward verdict)
+
+The forward copy failed its test (row COST1 in IDEAS.md). Amit chose to stop it on 2027-01-01. Last signal day 2026-12-31; the record stays. NX3-ALL-HI's log
+goes on only for SURV1-LONG.
