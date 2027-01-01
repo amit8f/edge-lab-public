@@ -35,6 +35,8 @@ ET = ZoneInfo("America/New_York")
 NX3_DAYS, STALE_DAYS = 7, 7
 NX3HI_FIRST_DAY = "2026-11-04"          # NX3-HI and NX3-ALL-HI have no picks before this day
 STOP_NOTE = "Stopped after 23 Dec 2026 (your decision); the record stays"      # research/prereg/MERGE1.md
+JAN_LAST_DAY = "2026-12-31"           # COST1, NX3-FRESH, NX3-5X5 and SCOUT-MAIN stopped after their forward tests
+JAN_NOTE = "Failed its forward test and stopped after 31 Dec 2026 (your decision); the record stays. "
 NX3ALL_FIRST_DAY = "2026-11-02"      # the NX3-ALL book has no picks before this day
 NX3ALL_LAST_DAY = "2026-12-23"       # or after this one
 MERGE1_FIRST_DAY = "2026-12-24"
@@ -52,10 +54,10 @@ WATCH = [("PICK-MAIN", "SYS2", "state-watch", "watch/books.json", 30), ("PICK-PE
 AI = [("AI-B", "K2", "state-ai", "ai/books.json", "B"), ("COMBO-B", "K6", "state-ai", "combo/books.json", "B"),
       ("WIDE-C", "K4", "state-wide", "wide/books.json", "C"),
       ("WIDE-C-groq", "K7", "state-wide", "wide/books.json", "C-groq")]
-LIVE_IDEAS = {"P2-OWN", "NXE-EXL", "JUMP1", "NX3", "NX1", "P1", "P2", "P4", "M3", "M4", "M6", "M8", "M10", "P3", "R1", "I1F", "A1F", "META3",
+LIVE_IDEAS = {"P2-OWN", "P1-ALL", "NXE-EXL", "JUMP1", "NX3", "NX1", "P1", "P2", "P4", "M3", "M4", "M6", "M8", "M10", "P3", "R1", "I1F", "A1F", "META3",
               "SYS1", "SYS2", "SYS2B", "K3", "L1", "NXM", "NXR", "NX3-HI", "NX3-AGENT", "MERGE1", "NX2", "SP1", "CHR-P", "DAY1", "BOOM-SHORT", "BOOM-ALL", "BOOM1", "CRY-TREND", "CRY-TREND-VT", "REBAL1", "SLOWMIX1", "QQQDAY1", "FEDTLT1", "STACK1", "CRY-BIG", "CRY-MEME", "CRY-NEWMEME", "CRY-DAY-FWD", "CRY-WIDE", "CRY-MOM", "PICK2-BAD",
-              "K4", "K5", "K6", "K7", "K8", "CR1", "SM1", "FLIP1", "SURV1-LONG", "COST1", "NXM-VOTE", "ENS-HI", "LONG-ENS5",
-              "AUTO1", "AUTO2", "AUTO3", "AUTO4", "AUTO5", "NX3-FRESH", "CAP1", "WIRE1", "INSTANT", "BOOM-ALL-I"}
+              "K4", "K5", "K6", "K7", "K8", "CR1", "SM1", "FLIP1", "SURV1-LONG", "NXM-VOTE", "ENS-HI", "LONG-ENS5",
+              "AUTO1", "AUTO2", "AUTO3", "AUTO4", "AUTO5", "WIRE1", "INSTANT", "BOOM-ALL-I"}
 
 
 def _json(p):
@@ -193,7 +195,7 @@ def nx3_books(st):
     glast = _json(gdays[-1]) if gdays and gdays[-1].stem > max((x["day"] for x in gsettled if x), default="") else None
     out.append(_book("NX3-ALL-HI", "NX3-ALL-HI", 30, len(gtr), len((glast or {}).get("picks", [])),
                      realized=sum(5000 * (t.get("w") or 0) * (t.get("net") or 0) for t in gtr), size=5000.0,
-                     first_day="2026-11-04", note=STOP_NOTE + "; still logged for COST1 and SURV1-LONG",
+                     first_day="2026-11-04", note=STOP_NOTE + "; still logged for SURV1-LONG",
                      drift=_safe(drift_check, [t.get("net") for t in gtr], 1.5)))
     lsettled = [_json(f) for f in sorted((root / "surv1long" / "settled").glob("*.json"))]
     ltr = [t for x in lsettled if x for t in x.get("trades", [])]
@@ -205,7 +207,7 @@ def nx3_books(st):
     ctr = [t for x in csettled for t in x.get("trades", []) if t.get("kept")]
     out.append(_book("COST1", "COST1", 100, len(ctr), 0, realized=sum(x.get("book_pnl_cost1") or 0 for x in csettled),
                      size=5000.0, first_day="2026-11-25", unit="kept trades",
-                     note="NX3-ALL-HI with real quoted spreads, skipping entries whose half-spread is above 0.5%",
+                     note=JAN_NOTE + "NX3-ALL-HI with real quoted spreads, skipping entries whose half-spread is above 0.5%",
                      measured_all_usd=sum(x.get("book_pnl_measured") or 0 for x in csettled),
                      flat_all_usd=sum(x.get("book_pnl_flat") or 0 for x in csettled)))
     vsettled = [x for x in (_json(f) for f in sorted((root / "nxvote" / "settled").glob("*.json"))) if x]
@@ -433,7 +435,7 @@ def fresh_books(st, first_day=FRESH_FIRST_DAY):
         kept, all_ = [], []
         for f in sorted(sdir.glob("*.json")):
             x = _json(f)
-            if not x or x.get("excluded") or x.get("day", "") < first_day:
+            if not x or x.get("excluded") or not first_day <= x.get("day", "") <= JAN_LAST_DAY:
                 continue
             bad = stale_keys(root / "days" / x["day"])
             for t in x.get("trades", []):
@@ -444,7 +446,7 @@ def fresh_books(st, first_day=FRESH_FIRST_DAY):
                     kept.append(t)
         out.append(_book(name, "NX3-FRESH", 30, len(kept), 0, realized=sum(500 * (t.get("net") or 0) for t in kept),
                          size=5000.0, first_day=first_day, base=base,
-                         note="NX3's picks minus those decided on an IEX price from an earlier day",
+                         note=JAN_NOTE + "NX3's picks minus those decided on an IEX price from an earlier day",
                          base_usd=sum(500 * (t.get("net") or 0) for t in all_), skipped=len(all_) - len(kept)))
     return out
 
@@ -499,7 +501,7 @@ def x5_books(st):
     base = [t for f in sorted((root / "nx3" / "settled").glob("*.json")) for x in [_json(f)]
             if x and x.get("day") in days for t in x.get("trades", []) if t.get("role") == "picks"]
     return [_book("NX3-5X5", "CAP1", 30, len(tr), 0, realized=sum(500 * (t.get("net") or 0) for t in tr), size=5000.0,
-                  first_day="2026-11-30", base="NX3", note="NX3 with 5 buys + 5 shorts a day instead of 3 + 3",
+                  first_day="2026-11-30", base="NX3", note=JAN_NOTE + "NX3 with 5 buys + 5 shorts a day instead of 3 + 3",
                   base_usd=sum(500 * (t.get("net") or 0) for t in base))]
 
 
@@ -1225,6 +1227,19 @@ def paper_books(st):
                      size=None, note=note,
                      positions=[{"symbol": x["symbol"], "side": x.get("side"), "entry": x.get("entry_price"),
                                  "last": x.get("last_price"), "stop": x.get("stop_price")} for x in op]))
+    # P1-ALL (research/prereg/P1ALL.md): P1's shorts without the position limits, ledger only
+    ab, ac = last.get("p1all_book") or {}, last.get("p1all_control_book") or {}
+    cl, op = ab.get("closed", []), ab.get("open", [])
+    un = sum((x.get("notional") or 0) * (1 - x["last_price"] / x["entry_price"])
+             for x in op if x.get("last_price") and x.get("entry_price"))
+    m, mc = mean(cl), mean(ac.get("closed", []))
+    note = "P1's shorts with no limit on positions, $100 each, ledger only, from Jan 2027. Judged on the first 100 trades by signal date."
+    if m is not None:
+        note += f" Mean {m * 100:+.2f}% a trade" + (f"; random control {mc * 100:+.2f}%." if mc is not None else ".")
+    out.append(_book("P1-ALL", "P1-ALL", 100, len(cl), len(op), realized=sum(x.get("pnl") or 0 for x in cl), unreal=un,
+                     size=None, note=note,
+                     positions=[{"symbol": x["symbol"], "side": x.get("side"), "entry": x.get("entry_price"),
+                                 "last": x.get("last_price"), "stop": x.get("stop_price")} for x in op]))
     return out
 
 
@@ -1241,7 +1256,7 @@ def watch_books(st):
             out.append(_book(nm, idea, target, len(b.get("trips", [])), len(pos),
                              realized=sum(t.get("net") or 0 for t in b.get("trips", [])), unreal=un,
                              size=b.get("start"), control=nm.endswith("-coin"),
-                             note="also needs 4 weeks and to beat its frozen copy"))
+                             note=JAN_NOTE if nm.startswith("SCOUT-MAIN") else "also needs 4 weeks and to beat its frozen copy"))
     return out
 
 
@@ -1708,7 +1723,7 @@ def arm_picks(root, day, rows=()):
     if cst.get("trades"):
         out["COST1"] = {t["symbol"]: {"side": t.get("side"), "net": t.get("net_m"), "w": t.get("w")}
                         for t in cst["trades"] if t.get("kept")}
-    elif allhi and day >= VOTE_FIRST_DAY:     # before the quotes are read (after settlement): NX3-ALL-HI's picks so far
+    elif allhi and VOTE_FIRST_DAY <= day <= JAN_LAST_DAY:     # before the quotes are read (after settlement): NX3-ALL-HI's picks so far
         out["COST1"] = {k: dict(v, net=None, pending="spread not read yet") for k, v in allhi.items()}
     sst = _json(root / "surv1long" / "settled" / f"{day}.json") or {}  # SURV1-LONG: NX3-ALL-HI, longs held by the model
     if sst.get("trades"):

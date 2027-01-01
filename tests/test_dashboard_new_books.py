@@ -118,3 +118,18 @@ def test_longens5_cards(tmp_path):
     books = {b["name"]: b for b in nx3_books(tmp_path)}
     assert books["LONG-ENS5 A"]["closed"] == 3 and books["LONG-ENS5 B"]["closed"] == 5
     assert books["LONG-ENS5 C"]["realized"] == 25.0 and books["LONG-ENS5 B"]["control_usd"] == 1.0
+
+
+def test_p1all_card(tmp_path):
+    book = {"closed": [{"idea": "P1", "pnl": 4.0, "notional": 100.0}],
+            "open": [{"symbol": "AAA", "side": "short", "notional": 100.0, "entry_price": 2.0, "last_price": 1.8}]}
+    _w(tmp_path / "state/paper/days/2027-01-05.json", {"book": {"closed": [], "open": []}, "p1all_book": book, "p1all_control_book": {}})
+    b = {x["name"]: x for x in B.paper_books(tmp_path)}["P1-ALL"]
+    assert (b["closed"], b["open"], b["target"], b["realized"]) == (1, 1, 100, 4.0) and round(b["unrealized"], 2) == 10.0
+    assert "+4.00%" in b["note"]
+
+
+def test_cost1_leaves_the_live_tab_after_its_last_day(tmp_path):
+    _w(tmp_path / "nx3allhi/days/2027-01-04.json", {"picks": [{"symbol": "EEE", "side": 1, "w": 0.08}]})
+    out = B.arm_picks(tmp_path, "2027-01-04")
+    assert "COST1" not in out and "EEE" in out["SURV1"]

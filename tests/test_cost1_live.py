@@ -52,3 +52,10 @@ def test_before_first_day_is_ignored(tmp_path):
     led = Ledger(tmp_path)
     led.write_json("nx3allhi_settle", "2026-11-20", "nx3allhi/settled/2026-11-20.json", {"day": "2026-11-20"})
     assert CL.settle(tmp_path, Api(), cal, pd.Timestamp("2026-12-01"), quotes=lambda s, t: {}) == []
+
+
+def test_stopped_after_last_day(tmp_path):
+    cal = pd.DataFrame({"date": pd.bdate_range("2026-12-01", "2027-01-15"), "open": "09:30", "close": "16:00"})
+    led = Ledger(tmp_path)
+    led.write_json("nx3allhi_settle", "2027-01-04", "nx3allhi/settled/2027-01-04.json", {"day": "2027-01-04"})
+    assert CL.settle(tmp_path, Api(), cal, pd.Timestamp("2027-01-08"), quotes=lambda s, t: {}) == []

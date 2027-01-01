@@ -30,3 +30,7 @@ def test_logs_from_first_day_once():
     assert X.close_day(root, d, pd.Timestamp("2026-11-30"), 1, 0.01) is None
     rec = json.loads((root / Ledger(root).entry("nx3x5_day", "2026-11-30")["file"]).read_text())
     assert rec["longs"] == 5 and [p["symbol"] for p in rec["picks"]] == ["A"]
+
+
+def test_stopped_after_last_day():
+    assert X.close_day(Path(tempfile.mkdtemp()), [dec("A", 32, 0.02)], pd.Timestamp("2027-01-04"), 1, 0.01) is None
