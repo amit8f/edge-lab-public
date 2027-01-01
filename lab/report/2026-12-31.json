@@ -1,0 +1,212 @@
+{
+ "ai": {
+  "model": "gemini-3.5-flash-lite",
+  "text": "This trading lab report is dated 2026-12-31 with health listed as ok. \nIn the 8% movers table, the thin tier shows 168 up and 215 down. \nFor main and penny movers with no news, the observation is 72 or 87%. \nEntering 5 minutes after the 8% touch resulted in -1.58% a trade after costs over 83 movers, with 23% positive. \nThe NX3 attribution data from 2026-12-30 shows 0 orders rejected."
+ },
+ "attrib": {
+  "backfill": false,
+  "day": "2026-12-30",
+  "execution": {
+   "entry_slip": 0.0015464915797125764,
+   "exit_slip": -0.001481032479436641,
+   "n_compared": 6,
+   "orders": 6,
+   "rejected": []
+  },
+  "kind": "lab_attrib",
+  "n": {
+   "decided": 268,
+   "fired": 16,
+   "picked": 6,
+   "with_outcome": 258
+  },
+  "prediction": {
+   "below_bar_net": 0.004683906923008671,
+   "fired_hit": 0.5333333333333333,
+   "fired_net": -0.016422190297975047,
+   "ic": -0.08288947452824025
+  },
+  "prev_sha256": "b5eae2b421b920c6c6d6d057c6b8b2751ef50b9404b9c5949a1e294c2257d650",
+  "selection": {
+   "all_fired_net": -0.016422190297975047,
+   "cap_effect": -0.012904885425357244,
+   "order_effect": -0.023485988168008044,
+   "picked_net": -0.02932707572333229,
+   "picked_were_top_ranked": 3,
+   "ranked_net": -0.005841087555324247,
+   "side_full": 10
+  },
+  "verdict": "Biggest drag: selection (first-come picks vs score-ranked picks -2.35%).",
+  "written_utc": "2027-01-01T04:01:05.413873Z"
+ },
+ "backfill": false,
+ "day": "2026-12-31",
+ "health": {
+  "backfill": false,
+  "day": "2026-12-31",
+  "inputs": [
+   {
+    "item": "NX3 day log",
+    "note": "622 events, 292 decided, 40 fired, 0 missed, written 2026-12-31T21:20:16.202211Z",
+    "status": "ok"
+   },
+   {
+    "item": "BOOM1 picks",
+    "note": "20 picks, decided 2026-12-31T09:28:00.835413",
+    "status": "ok"
+   },
+   {
+    "item": "Daily bars",
+    "note": "5121 of 5271 symbols have a bar (97%)",
+    "status": "ok"
+   },
+   {
+    "item": "Minute bars for movers",
+    "note": "466 movers, 0 without minute bars",
+    "status": "ok"
+   }
+  ],
+  "jobs": {
+   "failed_24h": [],
+   "last": [
+    {
+     "at": "2027-01-01T03:59:51Z",
+     "conclusion": "success",
+     "name": "boom-short"
+    },
+    {
+     "at": "2026-12-31T20:55:48Z",
+     "conclusion": "success",
+     "name": "chr-live"
+    },
+    {
+     "at": "2027-01-01T03:55:38Z",
+     "conclusion": "in_progress",
+     "name": "dashboard"
+    },
+    {
+     "at": "2026-12-31T20:54:59Z",
+     "conclusion": "success",
+     "name": "day1-live"
+    },
+    {
+     "at": "2027-01-01T04:00:36Z",
+     "conclusion": "success",
+     "name": "instant-early"
+    },
+    {
+     "at": "2027-01-01T02:00:43Z",
+     "conclusion": "in_progress",
+     "name": "kick"
+    },
+    {
+     "at": "2027-01-01T04:00:34Z",
+     "conclusion": "in_progress",
+     "name": "lab"
+    },
+    {
+     "at": "2027-01-01T01:20:44Z",
+     "conclusion": "success",
+     "name": "listen"
+    },
+    {
+     "at": "2026-12-31T20:56:23Z",
+     "conclusion": "success",
+     "name": "nx3-live"
+    },
+    {
+     "at": "2026-12-31T20:56:27Z",
+     "conclusion": "success",
+     "name": "scouts"
+    },
+    {
+     "at": "2026-12-31T20:57:28Z",
+     "conclusion": "success",
+     "name": "watch"
+    },
+    {
+     "at": "2027-01-01T00:16:01Z",
+     "conclusion": "in_progress",
+     "name": "wire1-live"
+    }
+   ],
+   "status": "ok"
+  },
+  "kind": "lab_health",
+  "overall": "ok",
+  "prev_sha256": "1826bfb4255a1cd326c1c0f7803d0d83467e8e9f751f193e02ae204f0a040fe4",
+  "written_utc": "2027-01-01T04:01:19.489855Z"
+ },
+ "kind": "lab_report",
+ "markdown": "# Lab report 2026-12-31\n\nHealth: **ok**\n\n## What moved 8%\n\n| tier | up | down |\n|---|---|---|\n| main | 13 | 18 |\n| penny | 14 | 38 |\n| thin | 168 | 215 |\n\nMain and penny movers by where we lost them:\n\n- observation: no news: 72 (87%)\n- prediction: below bar: 8 (10%)\n- observation: late: 2 (2%)\n- observation: filtered: 1 (1%)\n\nEntering 5 minutes after the 8% touch and holding to the close: -1.58% a trade after costs over 83 movers, 23% positive.\n\n## NX3 attribution (2026-12-30)\n\n| step | measure | value |\n|---|---|---|\n| prediction | rank correlation of score and outcome, all scored events | -0.083 |\n| prediction | everything fired, per trade after costs | -1.64% |\n| prediction | below the bar, per trade if taken | +0.47% |\n| selection | the 6 picked, per trade | -2.93% |\n| selection | the 6 a score ranking would have picked | -0.58% |\n| selection | picks that were also top-ranked | 3 of 6 |\n| execution | paper entry fill vs ledger price | +0.15% |\n| execution | paper exit fill vs ledger price | -0.15% |\n| execution | orders rejected | 0 |\n\nBiggest drag: selection (first-come picks vs score-ranked picks -2.35%).\n",
+ "movers": {
+  "boom": {
+   "picks_that_moved": 11
+  },
+  "by_label": {
+   "observation: filtered": 1,
+   "observation: late": 2,
+   "observation: no news": 72,
+   "prediction: below bar": 8
+  },
+  "by_tier": {
+   "main": {
+    "down": 18,
+    "up": 13
+   },
+   "penny": {
+    "down": 38,
+    "up": 14
+   },
+   "thin": {
+    "down": 215,
+    "up": 168
+   }
+  },
+  "movers": 466,
+  "reactive": {
+   "1m": {
+    "mean_net": -0.01714915893096348,
+    "n": 83,
+    "share_positive": 0.24096385542168675
+   },
+   "5m": {
+    "mean_net": -0.015811937004645223,
+    "n": 83,
+    "share_positive": 0.2289156626506024
+   }
+  }
+ },
+ "news": {
+  "by_reason": {
+   "observation: not in universe": {
+    "mean_net": null,
+    "n": 234,
+    "n_outcome": 0
+   },
+   "picked": {
+    "mean_net": -0.02932707572333229,
+    "n": 6,
+    "n_outcome": 6
+   },
+   "prediction: below bar": {
+    "mean_net": 0.004683906923008671,
+    "n": 252,
+    "n_outcome": 243
+   },
+   "selection: side full": {
+    "mean_net": -0.007818933347736878,
+    "n": 10,
+    "n_outcome": 9
+   }
+  },
+  "decided": 268,
+  "events": 502,
+  "fired": 16,
+  "picked": 6,
+  "with_outcome": 258
+ },
+ "prev_sha256": "4092b02a6cdafde7c9bc3be97335f52ebb66daf848fe78b5988ceeca0cdf43fd",
+ "verdict": "Biggest drag: selection (first-come picks vs score-ranked picks -2.35%).",
+ "written_utc": "2027-01-01T04:01:21.183667Z"
+}
