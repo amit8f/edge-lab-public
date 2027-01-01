@@ -396,3 +396,10 @@ No fix proposed: a filter that only loses less isn't an edge, and picking a four
 - At double costs the tuned recipe loses money in 2023 (-0.21% a day); the start breaks even.
 
 Closed. Seven loops and about 1,400 tries found nothing that held in a new year, so the limit is the signal in the data, not the search.
+
+## SCOUT-MAIN, AI scouts that argue cases and a picker that decides (live, 2027-01-01) - cause: 5, partly shown
+
+- It beat its coin twin (same stocks and moments, random side) by $4.48 a day, t 0.83, and lost $281 over 102 trades. The twin lost more, so entering these stocks at these moments costs money whichever side you take.
+- The book was 10% below its peak on 2026-11-23 and paused itself, so the sample stops there.
+
+No fix proposed. Its jobs still run on market days without being able to trade; stopping them is Amit's call.
