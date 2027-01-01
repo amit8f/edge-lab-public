@@ -446,7 +446,7 @@ def fresh_books(st, first_day=FRESH_FIRST_DAY):
                     kept.append(t)
         out.append(_book(name, "NX3-FRESH", 30, len(kept), 0, realized=sum(500 * (t.get("net") or 0) for t in kept),
                          size=5000.0, first_day=first_day, base=base,
-                         note=JAN_NOTE + "NX3's picks minus those decided on an IEX price from an earlier day",
+                         note=(JAN_NOTE if name == "NX3-FRESH" else "Stopped with NX3-FRESH after 31 Dec 2026; the record stays. ") + "NX3's picks minus those decided on an IEX price from an earlier day",
                          base_usd=sum(500 * (t.get("net") or 0) for t in all_), skipped=len(all_) - len(kept)))
     return out
 
